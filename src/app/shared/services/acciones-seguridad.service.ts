@@ -1,3 +1,4 @@
+import { descargarCodigosRespaldo } from 'src/app/shared/utils/descargar-codigos';
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2';
 import { Observable } from 'rxjs';
@@ -16,6 +17,33 @@ const BASE = { background: '#0d121d', confirmButtonColor: '#e40041', cancelButto
  * Acciones de seguridad que se disparan desde los grids (ESPECIFICACION_FRONT §7, §10, §13).
  * Todo con diálogos homologados para no repetir lógica en cada pantalla.
  */
+/** Casillas de código (6 dígitos) dentro de una alerta: un input transparente encima de 6 cajas. */
+function htmlOtp(id: string): string {
+  const cajas = Array.from({ length: 6 }, () => '<span class="otp6-caja"></span>').join('');
+  return `<label class="otp6" for="${id}"><input id="${id}" class="otp6-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />${cajas}</label>`;
+}
+
+/** Dibuja lo tecleado en las casillas y marca la activa. */
+function activarOtp(id: string): void {
+  const input = document.getElementById(id) as HTMLInputElement | null;
+  if (!input) return;
+  const cajas = Array.from(input.parentElement!.querySelectorAll<HTMLElement>('.otp6-caja'));
+  const pintar = () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    const v = input.value;
+    const foco = document.activeElement === input;
+    cajas.forEach((c, i) => {
+      c.textContent = v[i] || '';
+      c.classList.toggle('otp6-caja--llena', i < v.length);
+      c.classList.toggle('otp6-caja--activa', foco && i === v.length);
+    });
+  };
+  input.addEventListener('input', pintar);
+  input.addEventListener('focus', pintar);
+  input.addEventListener('blur', pintar);
+  setTimeout(() => { input.focus(); pintar(); }, 50);
+}
+
 @Injectable({ providedIn: 'root' })
 export class AccionesSeguridadService {
   constructor(
@@ -160,9 +188,24 @@ export class AccionesSeguridadService {
         const res = await Swal.fire({
           ...BASE, title: 'Segundo Factor',
           html: st?.activo
-            ? `<p style="color:#34d399"><i class="fas fa-shield-alt"></i> Activo ${desde ? 'desde ' + desde : ''}</p>
-               <p style="color:#ccc">Códigos de respaldo restantes: <strong>${st.codigosRespaldoRestantes ?? 0}</strong></p>`
-            : `<p style="color:#ffc94d">No está activo.</p><p style="color:#ccc">${st?.obligatorio ? 'Tu rol lo requiere.' : 'Es opcional para tu rol.'}</p>`,
+            ? (() => {
+                const quedan = Number(st.codigosRespaldoRestantes ?? 0);
+                const nivel = quedan <= 2 ? 'bajo' : quedan <= 5 ? 'medio' : 'ok';
+                return `<div class="sfp">
+                  <span class="sfp-estado sfp-estado--on"><i class="fas fa-shield-alt"></i>Activo${desde ? ` desde <b>${desde}</b>` : ''}</span>
+                  <div class="sfp-codigos sfp-codigos--${nivel}">
+                    <span class="sfp-codigos-ico"><i class="fas fa-life-ring"></i></span>
+                    <span class="sfp-codigos-txt"><small>Códigos de Respaldo Restantes</small><b>${quedan}<em> / 10</em></b></span>
+                    <span class="sfp-barra"><i style="width:${Math.min(100, quedan * 10)}%"></i></span>
+                  </div>
+                  ${quedan <= 2 ? '<p class="sfp-alerta"><i class="fas fa-exclamation-triangle"></i>Te quedan pocos códigos: genera unos nuevos.</p>' : ''}
+                  <p class="sfp-nota"><i class="fas fa-info-circle"></i><span><b>Regenerar Códigos</b> crea 10 códigos de respaldo nuevos y los anteriores dejan de servir. Úsalo si ya gastaste varios o si crees que alguien los vio.</span></p>
+                </div>`;
+              })()
+            : `<div class="sfp">
+                <span class="sfp-estado sfp-estado--off"><i class="fas fa-shield-alt"></i>No Está Activo</span>
+                <p class="sfp-nota"><i class="fas fa-info-circle"></i><span>${st?.obligatorio ? 'Tu rol lo requiere para entrar al sistema.' : 'Es opcional para tu rol, pero protege mejor tu cuenta.'}</span></p>
+              </div>`,
           showDenyButton: !!st?.activo && !st?.obligatorio,
           showCancelButton: true,
           confirmButtonText: st?.activo ? 'Regenerar Códigos' : 'Activar',
@@ -178,13 +221,42 @@ export class AccionesSeguridadService {
   }
 
   private async regenerarCodigos() {
-    const r = await Swal.fire({ ...BASE, title: 'Regenerar Códigos', text: 'Captura el código de 6 dígitos de tu app. Los códigos anteriores dejarán de servir.', input: 'text', inputAttributes: { inputmode: 'numeric', maxlength: '6' }, showCancelButton: true, confirmButtonText: 'Regenerar', cancelButtonText: 'Cancelar', inputValidator: (v) => (/^\d{6}$/.test(v) ? null : 'Código de 6 dígitos.') });
+    const r = await Swal.fire({
+      ...BASE, title: 'Regenerar Códigos',
+      html: `<div class="sfp">
+        <p class="sfp-lbl">Escribe el código de 6 dígitos que muestra tu app ahora.</p>
+        ${htmlOtp('otpRegenerar')}
+        <p class="sfp-alerta sfp-alerta--oro"><i class="fas fa-exclamation-triangle"></i>Los códigos de respaldo anteriores dejarán de servir.</p>
+      </div>`,
+      showCancelButton: true, confirmButtonText: 'Regenerar', cancelButtonText: 'Cancelar',
+      didOpen: () => activarOtp('otpRegenerar'),
+      preConfirm: () => {
+        const v = (document.getElementById('otpRegenerar') as HTMLInputElement).value;
+        if (!/^\d{6}$/.test(v)) { Swal.showValidationMessage('Escribe los 6 dígitos de tu app.'); return false; }
+        return v;
+      },
+    });
     if (!r.isConfirmed) return;
     this.segundoFactor.regenerarCodigos(r.value).subscribe({
       next: (x: any) => {
         const codigos: string[] = (x?.data ?? x)?.codigosRespaldo ?? (Array.isArray(x) ? x : []);
-        Swal.fire({ ...BASE, icon: 'success', title: 'Códigos Nuevos', html: `<p style="color:#ccc">Guárdalos: solo se muestran esta vez.</p><pre style="color:#ffc94d;font-size:16px;text-align:left;display:inline-block">${codigos.join('\n')}</pre>`, confirmButtonText: 'Copiar y Cerrar' })
-          .then(() => navigator.clipboard?.writeText(codigos.join('\n')));
+        const lista = codigos.map((c, i) => `<li class="rc-codigo"><span class="rc-n">${i + 1}</span><code>${c}</code></li>`).join('');
+        Swal.fire({
+          ...BASE, icon: 'success', title: 'Códigos Nuevos', width: 560,
+          html: `<div class="rc">
+            <div class="rc-aviso">
+              <span class="rc-aviso-ico"><i class="fas fa-life-ring"></i></span>
+              <span class="rc-aviso-txt"><b>Guarda tus Códigos de Respaldo</b>Úsalos si no tienes tu teléfono. <strong>Solo se muestran esta vez</strong> y cada uno sirve una sola vez.</span>
+            </div>
+            <ol class="rc-codigos">${lista}</ol>
+          </div>`,
+          confirmButtonText: '<i class="fas fa-copy"></i> Copiar y Cerrar', showDenyButton: true, denyButtonText: '<i class="fas fa-download"></i> Descargar .txt',
+          customClass: { confirmButton: 'rc-btn rc-btn--azul', denyButton: 'rc-btn rc-btn--oro' }, buttonsStyling: false,
+        })
+          .then((r) => {
+            if (r.isDenied) descargarCodigosRespaldo(codigos);
+            else navigator.clipboard?.writeText(codigos.join('\n'));
+          });
       },
       error: (e) => this.error(e, 'No se pudieron regenerar los códigos.'),
     });
@@ -193,8 +265,17 @@ export class AccionesSeguridadService {
   private async desactivarSegundoFactor() {
     const r = await Swal.fire({
       ...BASE, title: 'Desactivar Segundo Factor',
-      html: '<input id="sfPass" type="password" class="swal2-input" placeholder="Tu contraseña"><input id="sfCod" class="swal2-input" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos">',
+      html: `<div class="sfp">
+        <label class="sfp-campo">
+          <span class="sfp-lbl">Tu Contraseña</span>
+          <span class="sfp-input"><span class="sfp-input-ico"><i class="fas fa-key"></i></span><input id="sfPass" type="password" placeholder="••••••••" autocomplete="current-password" /></span>
+        </label>
+        <span class="sfp-lbl">Código de tu App</span>
+        ${htmlOtp('sfCod')}
+        <p class="sfp-alerta"><i class="fas fa-exclamation-triangle"></i>Tu cuenta quedará protegida solo con la contraseña.</p>
+      </div>`,
       showCancelButton: true, confirmButtonText: 'Desactivar', cancelButtonText: 'Cancelar',
+      didOpen: () => activarOtp('sfCod'),
       preConfirm: () => {
         const password = (document.getElementById('sfPass') as HTMLInputElement).value;
         const codigo = (document.getElementById('sfCod') as HTMLInputElement).value;

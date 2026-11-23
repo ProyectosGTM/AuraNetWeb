@@ -34,7 +34,7 @@
     <!-- ================= Listado ================= -->
     <div class="ap-grid-wrap mt-4">
                     <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
-                        [showColumnLines]="true" [showRowLines]="true" [rowAlternationEnabled]="'true'"
+                        [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="'true'"
                         [dataSource]="bitacoraList" [keyExpr]="'id'" [width]="'100%'"
                         [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
                                 showPageSizeSelector: true, 

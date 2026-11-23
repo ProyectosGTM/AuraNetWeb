@@ -1,3 +1,4 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
@@ -43,18 +44,22 @@ export class CambiarContrasenaComponent implements OnInit, OnDestroy {
     const userName = user?.userName ?? user?.correo ?? user?.email ?? '';
     this.guardando = true;
     this.error = null;
+    CargandoGlobal.mostrar('Guardando Contraseña');
     this.usuarios.cambiarContrasenaSesion({ userName, password: this.password, passwordActual: this.passwordActual }).subscribe({
-      next: () => {
+      next: async () => {
+            await CargandoGlobal.terminar();
         this.guardando = false;
         this.passwordActual = this.password = this.confirmar = '';
         const u: any = this.auth.getUser();
         if (u) { u.debeCambiarPassword = false; sessionStorage.setItem('user', JSON.stringify(u)); }
-        Swal.fire({ background: '#0d121d', icon: 'success', title: '¡Contraseña Actualizada!', text: 'Ya puedes usar el sistema.', confirmButtonText: 'Continuar' });
+        alertaTrasCargando({ background: '#0d121d', icon: 'success', title: '¡Contraseña Actualizada!', text: 'Ya puedes usar el sistema.', confirmButtonText: 'Continuar' });
         this.router.navigate([u?.debeConfigurarSegundoFactor ? '/account/segundo-factor' : '/dashboard']);
       },
-      error: (e) => {
+      error: async (e) => {
+            await CargandoGlobal.terminar();
         this.guardando = false;
         this.error = mensajeError(e, 'No se pudo cambiar la contraseña.');
+        await alertaTrasCargando({ background: '#0d121d', icon: 'error', title: '¡Ops!', text: this.error, confirmButtonText: 'Confirmar' });
       },
     });
   }

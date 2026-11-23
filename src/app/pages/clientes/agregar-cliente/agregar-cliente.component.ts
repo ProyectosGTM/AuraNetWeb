@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
@@ -434,11 +436,12 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
       logotipo: logoForm || logoPadre || null,
     };
 
+    CargandoGlobal.mostrar('Guardando');
     this.clieService.agregarCliente(payload).subscribe(
       () => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Se agregó un nuevo cliente de manera exitosa.',
@@ -451,10 +454,10 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
       (error: any) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -561,6 +564,7 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
       actaConstitutiva: this.resolveUrlForField('actaConstitutiva', v.actaConstitutiva),
     });
 
+    CargandoGlobal.mostrar('Actualizando');
     urls$
       .pipe(finalize(() => { }))
       .subscribe({
@@ -591,7 +595,7 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
             () => {
               this.submitButton = 'Actualizar';
               this.loading = false;
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Operación Exitosa!',
                 background: '#0d121d',
                 text: 'Los datos del cliente se actualizaron correctamente.',
@@ -604,10 +608,10 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
             (error) => {
               this.submitButton = 'Actualizar';
               this.loading = false;
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
                 background: '#0d121d',
-                text: error.error,
+                text: mensajeError(error),
                 icon: 'error',
                 confirmButtonColor: '#3085d6',
                 confirmButtonText: 'Confirmar',
@@ -618,7 +622,7 @@ export class AgregarClienteComponent implements OnInit, OnDestroy {
         error: () => {
           this.submitButton = 'Actualizar';
           this.loading = false;
-          Swal.fire({
+          alertaTrasCargando({
             title: '¡Ops!',
             background: '#0d121d',
             text: 'No fue posible preparar los documentos para actualizar.',

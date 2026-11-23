@@ -1,3 +1,5 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -331,8 +333,8 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         console.error('Error al obtener máquina:', error);
-        Swal.fire({
-          title: '¡Error!',
+        alertaTrasCargando({
+          title: '¡Ops!',
           text: 'No se pudo cargar la información de la máquina.',
           icon: 'error',
           background: '#0d121d',
@@ -616,11 +618,12 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
 
   agregarMaquina(): void {
     const payload = this.buildPayloadMaquina();
+    CargandoGlobal.mostrar('Guardando');
     this.maquinasService.agregarMaquina(payload).subscribe({
       next: () => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Se agregó una nueva máquina de manera exitosa.',
@@ -633,10 +636,10 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
       error: (error) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -647,11 +650,12 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
 
   actualizarMaquina(): void {
     const payload = this.buildPayloadMaquina();
+    CargandoGlobal.mostrar('Actualizando');
     this.maquinasService.actualizarMaquina(this.idMaquina, payload).subscribe({
       next: () => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Los datos de la máquina se actualizaron correctamente.',
@@ -664,10 +668,10 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
       error: (error) => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',

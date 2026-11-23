@@ -1,44 +1,39 @@
-<div class="container-fluid" [@fadeInRight]>
-    <div class="row">
-        <div class="col-12">
-            <div class="title-banner-card shadow-sm">
-                <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="title-icon">
-                            <i class="fas fa-cash-register"></i>
-                        </div>
-                        <div>
-                            <h4 class="title-title">Administración de Cajas</h4>
-                            <p class="title-subtitle">
-                                Control y configuración de los registros de cajas
-                            </p>
-                        </div>
-                    </div>
-                    <div class="title-actions">
-                        <div class="title-tagline">
-                            <span class="line"></span>
-                            <span class="text">Control y configuración centralizada</span>
-                        </div>
-                        <div class="title-buttons">
-                            <button type="button" (click)="agregar()" class="btn-title btn-title--primary">
-                                <i class="fas fa-plus"></i>
-                                <span>Nuevo</span>
-                            </button>
-                            <button (click)="toggleExpandGroups()" type="button" class="btn-title btn-title--ghost">
-                                <i class="fas fa-expand"></i>
-                                <span>Contraer Grid</span>
-                            </button>
-                            <button (click)="limpiarCampos()" type="button" class="btn-title btn-title--danger">
-                                <i class="fas fa-sync-alt"></i>
-                                <span>Restablecer</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-3 gy-4">
-                    <dx-data-grid #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
-                        [showColumnLines]="true" [dataSource]="listaCajas" [showRowLines]="true" [rowAlternationEnabled]="'true'"[keyExpr]="'id'" [width]="'100%'"
-                        [remoteOperations]="{ paging: true }" [paging]="{ pageSize: pageSize }" 
+<div class="container-fluid ap-page" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero mb-4">
+    <span class="ap-corner tl">Q<br>♦</span><span class="ap-corner br">Q<br>♦</span>
+    <div class="row g-4 align-items-center">
+      <div class="col-12 col-xl-7">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="ap-hero-icon"><i class="fas fa-cash-register"></i></div>
+          <div class="min-w-0 flex-grow-1">
+            <nav class="ap-crumbs mb-1" aria-label="Ruta">
+              <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i><span class="now">Cajas</span>
+            </nav>
+            <h1 class="ap-title mb-1">Apartado de Cajas</h1>
+            <p class="ap-sub mb-0">Control de las cajas de cada sala</p>
+          </div>
+          <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
+            <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Nueva Caja</span><span class="ap-btn-desc">Registrar una caja</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="col-12 col-xl-5">
+        <div class="row g-2 g-sm-3">
+          <div class="col-4"><app-stat-card label="Registradas" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card></div>
+          <div class="col-4"><app-stat-card label="Activas en Página" icon="fas fa-check-circle" tone="green" [value]="activosPagina"></app-stat-card></div>
+          <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+        </div>
+      </div>
+    </div>
+
+                
+                <div class="ap-grid-wrap mt-4">
+                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
+                        [showColumnLines]="false" [dataSource]="listaCajas" [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
+                        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" 
                         [pager]="{ 
                             showPageSizeSelector: true, 
                             allowedPageSizes: [20], 
@@ -51,19 +46,37 @@
                         <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
                         <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
                         <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+                        <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
+                        <dxo-toolbar>
+                            <dxi-item name="groupPanel" location="before"></dxi-item>
+                            <dxi-item location="after" template="tbContraer"></dxi-item>
+                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                            <dxi-item name="searchPanel" location="after"></dxi-item>
+                        </dxo-toolbar>
+                        <div *dxTemplate="let t of 'tbContraer'">
+                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
+                            </button>
+                        </div>
+                        <div *dxTemplate="let t of 'tbRestablecer'">
+                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
+                            </button>
+                        </div>
                         <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string" [width]="180"></dxi-column>
-                        <dxi-column caption="Estatus Caja" cellTemplate="EstatusCaja" alignment="center" dataType="string"
-                            [width]="150" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="codigo" caption="Código" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="nombre" caption="Nombre" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="descripcion" caption="Descripción" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="nombreZona" caption="Zona" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="nombreTipoCaja" caption="Tipo Caja" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="limiteEfectivo" caption="Límite Efectivo" alignment="center" dataType="number" [allowSearch]="true" [format]="'currency'"></dxi-column>
-                        <dxi-column dataField="requiereArqueoTexto" caption="Requiere Arqueo" alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="string">
+                        <dxi-column caption="Estatus de Caja" cellTemplate="EstatusCaja" alignment="center" dataType="string"
+                            [width]="150"></dxi-column>
+                        <dxi-column dataField="codigo" caption="Código" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="nombre" caption="Nombre" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="descripcion" caption="Descripción" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="nombreZona" caption="Zona" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="nombreTipoCaja" caption="Tipo de Caja" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="limiteEfectivo" caption="Límite Efectivo" alignment="center" dataType="number" [format]="'currency'"></dxi-column>
+                        <dxi-column dataField="requiereArqueoTexto" caption="Requiere Arqueo" alignment="center" dataType="string"></dxi-column>
+                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="number">
+                            <dxo-lookup [dataSource]="lookupEstatus" valueExpr="valor" displayExpr="texto"></dxo-lookup>
                             <div *dxTemplate="let f of 'est'">
                                 <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
                                     Activo
@@ -107,7 +120,9 @@
                         </div>
                     </dx-data-grid>
                 </div>
-            </div>
-        </div>
-    </div>
+            
+  </section>
 </div>
+
+
+<app-cargando [visible]="loading" texto="Cargando Cajas"></app-cargando>

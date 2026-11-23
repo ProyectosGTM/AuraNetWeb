@@ -1,3 +1,4 @@
+import { dosDecimales } from 'src/app/shared/utils/validadores-monto';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -163,31 +164,31 @@ export class ListaTurnosComponent {
       idCaja: [null, Validators.required],
       idTesoreria: [null, Validators.required],
       idEstatusTurno: [null, Validators.required],
-      fondoInicial: ['', [Validators.required, Validators.min(0)]]
+      fondoInicial: ['', [Validators.required, Validators.min(0), dosDecimales]]
     });
 
     this.cerrarTurnoForm = this.fb.group({
       idCaja: [null, Validators.required],
-      fondoContado: ['', [Validators.required, Validators.min(0)]],
+      fondoContado: ['', [Validators.required, Validators.min(0), dosDecimales]],
       observaciones: ['']
     });
 
     this.reponerTurnoForm = this.fb.group({
       idCaja: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]],
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]],
       motivo: ['', Validators.required]
     });
 
     this.retirarTurnoForm = this.fb.group({
       idCaja: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]],
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]],
       motivo: ['', Validators.required]
     });
 
     this.suspenderTurnoForm = this.fb.group({
       idCaja: [null, Validators.required],
       motivo: ['', [Validators.required, Validators.minLength(1)]],
-      efectivoContado: ['', [Validators.required, Validators.min(0)]]
+      efectivoContado: ['', [Validators.required, Validators.min(0), dosDecimales]]
     });
 
     this.reactivarTurnoForm = this.fb.group({
@@ -197,7 +198,7 @@ export class ListaTurnosComponent {
 
     this.corteParcialForm = this.fb.group({
       idCaja: [null, Validators.required],
-      efectivoContado: ['', [Validators.required, Validators.min(0)]],
+      efectivoContado: ['', [Validators.required, Validators.min(0), dosDecimales]],
       observaciones: ['']
     });
 

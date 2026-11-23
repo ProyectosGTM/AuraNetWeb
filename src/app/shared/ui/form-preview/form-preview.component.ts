@@ -42,6 +42,21 @@ export class FormPreviewComponent {
   @Input() badges: string[] = [];
   @Input() sections: PreviewSection[] = [];
   @Input() loading = false;
+  /** Si se indica, muestra un plano de la zona en lugar de la credencial. */
+  @Input() zona: { ancho?: any; alto?: any; area?: any; personas?: any; maquinas?: any; sala?: string; tipo?: string; nivel?: any } | null = null;
+
+  /** Proporción ancho/alto del plano, acotada para que siempre se lea bien. */
+  get zonaProporcion(): string {
+    const a = Number(this.zona?.ancho) || 1, b = Number(this.zona?.alto) || 1;
+    const r = Math.min(2.2, Math.max(.6, a / b));
+    return r + ' / 1';
+  }
+
+  /** Máquinas a dibujar en el plano (máximo 24). */
+  get zonaMaquinas(): number[] {
+    const n = Math.min(24, Math.max(0, Math.floor(Number(this.zona?.maquinas) || 0)));
+    return Array.from({ length: n }, (_, i) => i);
+  }
 
   @Output() confirmar = new EventEmitter<void>();
   @Output() regresar = new EventEmitter<void>();

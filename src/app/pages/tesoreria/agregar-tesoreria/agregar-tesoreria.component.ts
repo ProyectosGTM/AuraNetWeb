@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -219,7 +220,7 @@ export class AgregarTesoreriaComponent implements OnInit, AfterViewInit {
         this.loading = false;
         Swal.fire({
           title: '¡Error!',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -249,7 +250,7 @@ export class AgregarTesoreriaComponent implements OnInit, AfterViewInit {
         this.loading = false;
         Swal.fire({
           title: '¡Error!',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',

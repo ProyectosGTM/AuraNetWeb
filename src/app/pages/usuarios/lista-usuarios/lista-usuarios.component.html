@@ -39,7 +39,7 @@
     <!-- ================= Listado ================= -->
     <div class="ap-grid-wrap mt-4">
                     <dx-data-grid (onCellPrepared)="celdaVacia($event)" id="gridContainer" [columnHidingEnabled]="true" [showBorders]="true"
-                        [showColumnLines]="true" [showRowLines]="true" [rowAlternationEnabled]="true"
+                        [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="true"
                         [dataSource]="listaUsuarios" [keyExpr]="'Id'" [remoteOperations]="{ paging: true, filtering: true }"
                         [width]="'100%'" [paging]="{ pageSize: pageSize }" [pager]="{ 
                                 showPageSizeSelector: true, 

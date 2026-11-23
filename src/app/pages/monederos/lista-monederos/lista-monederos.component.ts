@@ -1,3 +1,6 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
+import { dosDecimales } from 'src/app/shared/utils/validadores-monto';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -39,6 +42,14 @@ const promoTabPanelAnimation = trigger('promoTabPanel', [
   animations: [fadeInRightAnimation, promoTabPanelAnimation],
 })
 export class ListaMonederosComponent {
+  /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
+  /** Registros activos en la página cargada (encabezado). */
+  get activosPagina(): number {
+    return (this.paginaActualData || []).filter((r: any) => Number(r?.idEstatusMonedero ?? r?.estatus) === 1).length;
+  }
   public mensajeAgrupar: string = 'Arrastre un encabezado de columna aquí para agrupar por esa columna';
   public listaMonederos: any;
   public showFilterRow: boolean;
@@ -153,12 +164,12 @@ export class ListaMonederosComponent {
     this.cargarMonederoForm = this.fb.group({
       idCaja: [null, Validators.required],
       idMonedero: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]]
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]]
     });
     this.descargarMonederoForm = this.fb.group({
       idCaja: [null],
       idMonedero: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]],
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]],
       pin: ['']
     });
     this.consultarSaldoForm = this.fb.group({
@@ -174,7 +185,7 @@ export class ListaMonederosComponent {
       idTurnoCaja: [null],
       idMonederoOrigen: [null, Validators.required],
       idMonederoDestino: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]],
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]],
       pin: ['']
     });
     this.monederosPorAfiliadoForm = this.fb.group({
@@ -192,7 +203,7 @@ export class ListaMonederosComponent {
       idMonedero: [null, Validators.required],
       tipoAjuste: ['positivo', Validators.required],
       idTipoSaldo: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]],
+      monto: ['', [Validators.required, Validators.min(0.01), dosDecimales]],
       motivo: [null, Validators.required],
       justificacion: ['', [Validators.required, Validators.minLength(1)]],
       autUserName: [''],
@@ -267,10 +278,12 @@ export class ListaMonederosComponent {
     if (this.exigePin && !PinSalaService.esPinValido(pin)) return;
     this.generandoVinculacion = true;
     this.pinVinculacion = '';
+    CargandoGlobal.mostrar('Generando Vinculación');
     this.monederosService.generarVinculacionDigital(Number(this.monederoDigital.id), pin)
       .pipe(finalize(() => (this.generandoVinculacion = false)))
       .subscribe({
-        next: (r: any) => {
+        next: async (r: any) => {
+        await CargandoGlobal.terminar();
           this.vinculacion = r?.data ?? r;
           clearInterval(this.timerVinculacion);
           const tick = () => {
@@ -281,8 +294,9 @@ export class ListaMonederosComponent {
           tick();
           this.timerVinculacion = setInterval(tick, 1000);
         },
-        error: (error) => {
-          Swal.fire({
+        error: async (error) => {
+        await CargandoGlobal.terminar();
+          alertaTrasCargando({
           title: '¡Error!',
           text: mensajeError(error, 'No se pudo generar el código de vinculación.'),
           icon: 'error',
@@ -316,13 +330,16 @@ export class ListaMonederosComponent {
       confirmButtonColor: '#e40041',
     }).then((r) => {
       if (!r.isConfirmed) return;
+      CargandoGlobal.mostrar('Revocando Teléfono');
       this.monederosService.revocarDispositivoDigital(Number(d.id ?? d.idDispositivo), String(r.value).trim()).subscribe({
-        next: () => {
-          Swal.fire({ title: '¡Teléfono Revocado!', icon: 'success', background: '#0d121d', confirmButtonColor: '#3085d6' });
+        next: async () => {
+          await CargandoGlobal.terminar();
+          alertaTrasCargando({ title: '¡Teléfono Revocado!', icon: 'success', background: '#0d121d', confirmButtonColor: '#3085d6' });
           this.cargarDispositivos();
         },
-        error: (error) => {
-          Swal.fire({
+        error: async (error) => {
+          await CargandoGlobal.terminar();
+          alertaTrasCargando({
           title: '¡Error!',
           text: mensajeError(error, 'No se pudo revocar el teléfono.'),
           icon: 'error',
@@ -405,9 +422,11 @@ export class ListaMonederosComponent {
       background: '#0d121d'
     }).then((result) => {
       if (result.value) {
+        CargandoGlobal.mostrar('Activando');
         this.monederosService.updateEstatus(rowData.id, 1).subscribe({
-          next: (response) => {
-            Swal.fire({
+          next: async (response) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Confirmación Realizada!',
               html: `El monedero ha sido activado.`,
               icon: 'success',
@@ -420,10 +439,11 @@ export class ListaMonederosComponent {
               this.dataGrid.instance.refresh();
             }
           },
-          error: (error) => {
-            Swal.fire({
+          error: async (error) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Error!',
-              text: error.error || 'No se pudo activar el monedero.',
+              text: mensajeError(error, 'No se pudo activar el monedero.'),
               icon: 'error',
               background: '#0d121d',
               confirmButtonColor: '#3085d6',
@@ -588,12 +608,14 @@ export class ListaMonederosComponent {
     // La contraseña y el código de quien autoriza no se conservan.
     this.ajusteMonederoForm.patchValue({ autPassword: '', autCodigo: '' });
     this.guardandoAjusteMonedero = true;
+    CargandoGlobal.mostrar('Aplicando Ajuste');
     this.monederosService
       .ajusteMonedero(payload)
       .pipe(finalize(() => (this.guardandoAjusteMonedero = false)))
       .subscribe({
-      next: () => {
-        Swal.fire({
+      next: async () => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha realizado el ajuste de saldo correctamente.',
           icon: 'success',
@@ -608,19 +630,20 @@ export class ListaMonederosComponent {
         this.setupDataSource();
         if (this.dataGrid?.instance) this.dataGrid.instance.refresh();
       },
-      error: (error) => {
+      error: async (error) => {
+        await CargandoGlobal.terminar();
         // Arriba del tope: pedir la segunda autorización y reenviar (§4).
         if (error?.codigo === 'AJUSTE_REQUIERE_AUTORIZACION') {
           this.requiereAutorizacionAjuste = true;
-          Swal.fire({ title: 'Se Requiere Autorización', text: 'El ajuste supera el tope. Otro Gerente o Administrador debe capturar su usuario y contraseña.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
+          alertaTrasCargando({ title: 'Se Requiere Autorización', text: 'El ajuste supera el tope. Otro Gerente o Administrador debe capturar su usuario y contraseña.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
           return;
         }
         if (error?.codigo === 'CODIGO_2FA_REQUERIDO') {
           this.requiereCodigoAutorizacion = true;
-          Swal.fire({ title: 'Falta el Código', text: 'Quien autoriza tiene segundo factor: captura el código de 6 dígitos de su app.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
+          alertaTrasCargando({ title: 'Falta el Código', text: 'Quien autoriza tiene segundo factor: captura el código de 6 dígitos de su app.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
           return;
         }
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Error!',
           text: mensajeError(error, 'No se pudo realizar el ajuste.'),
           icon: 'error',
@@ -653,7 +676,7 @@ export class ListaMonederosComponent {
       error: (error) => {
         Swal.fire({
           title: '¡Error!',
-          text: error?.error?.message || error?.error || 'No se pudo obtener el historial.',
+          text: mensajeError(error, 'No se pudo obtener el historial.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -766,12 +789,14 @@ export class ListaMonederosComponent {
     if (vr.pinNuevo) payload.pin = String(vr.pinNuevo);
     this.reemplazarMonederoForm.patchValue({ pinActual: '', pinNuevo: '' });
     this.guardandoReemplazarMonedero = true;
+    CargandoGlobal.mostrar('Reemplazando Monedero');
     this.monederosService
       .reemplazarMonedero(payload)
       .pipe(finalize(() => (this.guardandoReemplazarMonedero = false)))
       .subscribe({
-      next: () => {
-        Swal.fire({
+      next: async () => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha reemplazado el monedero correctamente.',
           icon: 'success',
@@ -785,8 +810,9 @@ export class ListaMonederosComponent {
         this.setupDataSource();
         if (this.dataGrid?.instance) this.dataGrid.instance.refresh();
       },
-      error: (error) => {
-        Swal.fire({
+      error: async (error) => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Error!',
           text: mensajeError(error, 'No se pudo reemplazar el monedero.'),
           icon: 'error',
@@ -818,12 +844,14 @@ export class ListaMonederosComponent {
 
     const enviar = () => {
       this.guardandoCambiarEstatusMonedero = true;
+      CargandoGlobal.mostrar('Cambiando Estatus');
       this.monederosService
         .cambiarEstatus(payload)
         .pipe(finalize(() => (this.guardandoCambiarEstatusMonedero = false)))
         .subscribe({
-          next: () => {
-            Swal.fire({
+          next: async () => {
+          await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Operación Exitosa!',
               text: 'Se ha cambiado el estatus del monedero.',
               icon: 'success',
@@ -837,8 +865,9 @@ export class ListaMonederosComponent {
             this.setupDataSource();
             if (this.dataGrid?.instance) this.dataGrid.instance.refresh();
           },
-          error: (error) => {
-            Swal.fire({
+          error: async (error) => {
+          await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Error!',
               text: mensajeError(error, 'No se pudo cambiar el estatus del monedero.'),
               icon: 'error',
@@ -905,7 +934,7 @@ export class ListaMonederosComponent {
           error: (error) => {
             Swal.fire({
               title: '¡Error!',
-              text: error.error || 'No se pudo desactivar el monedero.',
+              text: mensajeError(error, 'No se pudo desactivar el monedero.'),
               icon: 'error',
               background: '#0d121d',
               confirmButtonColor: '#3085d6',
@@ -980,8 +1009,8 @@ export class ListaMonederosComponent {
           this.paginaActualData = dataTransformada;
 
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (err) {
           this.loading = false;
@@ -1323,12 +1352,14 @@ export class ListaMonederosComponent {
     };
 
     this.guardandoCargarMonedero = true;
+    CargandoGlobal.mostrar('Cargando Saldo');
     this.monederosService
       .cargarMonedero(payload)
       .pipe(finalize(() => (this.guardandoCargarMonedero = false)))
       .subscribe({
-      next: (response) => {
-        Swal.fire({
+      next: async (response) => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha cargado efectivo al monedero de manera exitosa.',
           icon: 'success',
@@ -1343,10 +1374,11 @@ export class ListaMonederosComponent {
           this.dataGrid.instance.refresh();
         }
       },
-      error: (error) => {
-        Swal.fire({
+      error: async (error) => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Error!',
-          text: error.error || 'No se pudo cargar el monedero.',
+          text: mensajeError(error, 'No se pudo cargar el monedero.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -1598,7 +1630,7 @@ export class ListaMonederosComponent {
       error: (error) => {
         Swal.fire({
           title: '¡Error!',
-          text: error.error || 'No se pudo consultar el saldo del monedero.',
+          text: mensajeError(error, 'No se pudo consultar el saldo del monedero.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -1682,12 +1714,14 @@ export class ListaMonederosComponent {
     this.descargarMonederoForm.patchValue({ pin: '' });
 
     this.guardandoDescargarMonedero = true;
+    CargandoGlobal.mostrar('Descargando Saldo');
     this.monederosService
       .descargarMonedero(payload)
       .pipe(finalize(() => (this.guardandoDescargarMonedero = false)))
       .subscribe({
-      next: (response) => {
-        Swal.fire({
+      next: async (response) => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha descargado efectivo del monedero de manera exitosa.',
           icon: 'success',
@@ -1698,8 +1732,9 @@ export class ListaMonederosComponent {
         this.cerrarModal();
         this.setupDataSource();
       },
-      error: (error) => {
-        Swal.fire({
+      error: async (error) => {
+        await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Error!',
           text: mensajeError(error, 'No se pudo descargar el efectivo del monedero.'),
           icon: 'error',

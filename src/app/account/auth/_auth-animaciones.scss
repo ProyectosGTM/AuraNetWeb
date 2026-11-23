@@ -1,0 +1,191 @@
+/* =====================================================================
+   Animaciones de las pantallas fuera del sistema (login y escena de acceso).
+   Coreografía de entrada suave: solo opacity / transform / clip-path.
+   - Sin giros ni desenfoques.
+   - fill-mode "backwards": al terminar se libera el estilo, así no pisa
+     los efectos de hover ni las animaciones propias de cada elemento.
+   - Nada mueve el layout (sin cambios de tamaño ni de margen).
+   ===================================================================== */
+
+$aa-suave: cubic-bezier(.16, 1, .3, 1);     // salida larga y elegante
+$aa-resorte: cubic-bezier(.34, 1.45, .64, 1); // pequeño rebote
+
+/* Se apagan las entradas anteriores (bloque completo y presentación entera) */
+.card-inner form, .showcase > * { animation: none; }
+
+/* ---------- Tarjeta ---------- */
+.login-card {
+  animation: aa-carta .9s .05s $aa-suave backwards, border-flow 8s ease infinite;
+  /* Halo que florece alrededor al aparecer */
+  &::after {
+    content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 60px 6px rgba(255, 26, 91, .45), 0 0 120px 20px rgba(255, 201, 77, .12);
+    opacity: 0;
+    animation: aa-halo 1.8s .55s ease-out both;
+  }
+}
+/* Los focos del marco se encienden después de la tarjeta */
+.marquee { animation: aa-focos .9s .7s ease-out backwards, bulbs 1s 1.6s steps(2) infinite; }
+
+/* Emblema: rebote suave y un pulso de luz */
+.card-emblem {
+  animation: aa-emblema .8s .35s $aa-resorte backwards, wobble 4s 1.4s ease-in-out infinite;
+  position: relative;
+  &::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 22px; pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(255, 26, 91, .6), 0 0 24px rgba(255, 26, 91, .55);
+    opacity: 0; animation: aa-pulso 1.4s 1s ease-out both;
+  }
+}
+
+/* Título: se descubre con un barrido de izquierda a derecha */
+.login-title { animation: aa-barrido .8s .5s $aa-suave backwards; }
+.login-subtitle { animation: aa-sube .7s .68s $aa-suave backwards; }
+
+/* Formulario: cada bloque entra uno tras otro */
+.card-inner form > *,
+.ae-contenido > * > * { animation: aa-sube .65s $aa-suave backwards; }
+@for $i from 1 through 10 {
+  .card-inner form > *:nth-child(#{$i}),
+  .ae-contenido > * > *:nth-child(#{$i}) { animation-delay: #{.75s + ($i - 1) * .07s}; }
+}
+
+/* ---------- Presentación ---------- */
+.showcase {
+  .brand-logo { animation: aa-logo .9s .1s $aa-resorte backwards; }
+  .badge-live { animation: aa-pop .6s .3s $aa-resorte backwards; }
+  .brand-title { animation: aa-barrido 1s .4s $aa-suave backwards; }
+  .brand-tagline { animation: aa-sube .7s .6s $aa-suave backwards; }
+  .slot-machine { animation: aa-sube .8s .72s $aa-suave backwards; }
+  .features { perspective: 900px; }
+  .feature { animation: aa-levanta .8s $aa-suave backwards; transform-origin: 50% 100%; }
+  .features > *:nth-child(1) .feature { animation-delay: .9s; }
+  .features > *:nth-child(2) .feature { animation-delay: 1s; }
+  .features > *:nth-child(3) .feature { animation-delay: 1.1s; }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes aa-carta {
+  from { opacity: 0; transform: translateY(34px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aa-halo {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes aa-focos { from { opacity: 0; } to { opacity: .55; } }
+@keyframes aa-emblema {
+  from { opacity: 0; transform: translateY(-14px) scale(.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aa-pulso {
+  0% { opacity: .9; transform: scale(.96); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes aa-barrido {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-10px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes aa-sube {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aa-logo {
+  from { opacity: 0; transform: translateY(-22px) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aa-pop {
+  from { opacity: 0; transform: scale(.7); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aa-levanta {
+  from { opacity: 0; transform: translateY(26px) rotateX(-28deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card, .login-card::after, .marquee, .card-emblem, .card-emblem::after,
+  .login-title, .login-subtitle, .card-inner form > *, .ae-contenido > * > *,
+  .showcase .brand-logo, .showcase .badge-live, .showcase .brand-title, .showcase .brand-tagline,
+  .showcase .slot-machine, .showcase .feature { animation: none !important; }
+}
+
+/* ---------- Paso del código (Verificación en Dos Pasos) ---------- */
+.mfa-grid { perspective: 1000px; }
+.mfa-panel--codigo { animation: aa-izq .75s .55s $aa-suave backwards; }
+.mfa-panel--formas { animation: aa-der .75s .65s $aa-suave backwards; }
+.mfa-panel > * { animation: aa-sube .55s $aa-suave backwards; }
+@for $i from 1 through 8 {
+  .mfa-panel--codigo > *:nth-child(#{$i}) { animation-delay: #{.8s + ($i - 1) * .06s}; }
+  .mfa-panel--formas > *:nth-child(#{$i}) { animation-delay: #{.9s + ($i - 1) * .09s}; }
+}
+/* Las casillas caen una por una */
+.mfa-otp-caja { animation: aa-casilla .5s $aa-resorte backwards; }
+@for $i from 1 through 9 {
+  .mfa-otp > *:nth-child(#{$i + 1}) { animation-delay: #{.95s + $i * .05s}; }
+}
+.mfa-o span { animation: aa-pop .5s 1.15s $aa-resorte backwards; }
+/* En este paso se animan los paneles, no el bloque completo */
+.card-inner form.mfa > * { animation: none; }
+
+@keyframes aa-izq { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes aa-der { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes aa-casilla { from { opacity: 0; transform: translateY(-14px) scale(.8); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mfa-panel--codigo, .mfa-panel--formas, .mfa-panel > *, .mfa-otp-caja, .mfa-o span { animation: none !important; }
+}
+/* Al escribir, la casilla conserva su pequeño salto */
+.mfa-otp-caja.mfa-otp-caja--llena { animation: mfa-pop .22s ease both; }
+
+/* =====================================================================
+   Partes internas de TODAS las pantallas de acceso (cada paso y bloque)
+   ===================================================================== */
+
+/* Filas y campos de los formularios (Restablecer, Registro, Verificación, Afiliación, Cambiar Contraseña) */
+.ae-contenido form > *,
+.ae-contenido .row > *,
+.ae-contenido .sf-form > * { animation: aa-sube .55s $aa-suave backwards; }
+@for $i from 1 through 12 {
+  .ae-contenido form > *:nth-child(#{$i}),
+  .ae-contenido .sf-form > *:nth-child(#{$i}) { animation-delay: #{.8s + ($i - 1) * .06s}; }
+  .ae-contenido .row > *:nth-child(#{$i}) { animation-delay: #{.85s + ($i - 1) * .05s}; }
+}
+/* Requisitos de contraseña: se encienden uno por uno */
+.hint-item { animation: aa-izq .5s $aa-suave backwards; }
+@for $i from 1 through 8 { .hint-item:nth-child(#{$i}) { animation-delay: #{1.1s + ($i - 1) * .07s}; } }
+/* Casillas de código (Afiliación, Segundo Factor) */
+.otp-inputs > *, .sf-otp-caja { animation: aa-casilla .5s $aa-resorte backwards; }
+@for $i from 1 through 6 {
+  .otp-inputs > *:nth-child(#{$i}) { animation-delay: #{.9s + $i * .05s}; }
+  .sf-otp > *:nth-child(#{$i + 1}) { animation-delay: #{.45s + $i * .05s}; }
+}
+.sf-otp-caja.sf-otp-caja--llena { animation: none; }
+
+/* Segundo Factor: indicador de pasos y cada pantalla del asistente */
+.sf-steps > * { animation: aa-pop .5s $aa-resorte backwards; }
+@for $i from 1 through 5 { .sf-steps > *:nth-child(#{$i}) { animation-delay: #{.75s + ($i - 1) * .08s}; } }
+.sf-wiz > *, .sr > * { animation: aa-sube .55s $aa-suave backwards; }
+@for $i from 1 through 8 {
+  .sf-wiz > *:nth-child(#{$i}), .sr > *:nth-child(#{$i}) { animation-delay: #{.15s + ($i - 1) * .08s}; }
+}
+.sf-wiz .sf-qr { animation: aa-qr .7s .25s $aa-resorte backwards; }
+/* Códigos de respaldo: caen en cascada */
+.sr-codigo { animation: aa-casilla .45s $aa-resorte backwards; }
+@for $i from 1 through 10 { .sr-codigo:nth-child(#{$i}) { animation-delay: #{.3s + $i * .045s}; } }
+.sa-ok-ico { animation: aa-emblema .7s .2s $aa-resorte backwards; }
+
+/* Modal de verificación de Afiliación */
+.modal-content .modal-header, .modal-content .modal-body > *, .modal-content .modal-footer { animation: aa-sube .5s $aa-suave backwards; }
+.modal-content .modal-body > *:nth-child(2) { animation-delay: .08s; }
+.modal-content .modal-body > *:nth-child(3) { animation-delay: .16s; }
+.modal-content .modal-footer { animation-delay: .22s; }
+
+@keyframes aa-qr { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ae-contenido form > *, .ae-contenido .row > *, .ae-contenido .sf-form > *, .hint-item, .otp-inputs > *, .sf-otp-caja,
+  .sf-steps > *, .sf-wiz > *, .sr > *, .sf-wiz .sf-qr, .sr-codigo, .sa-ok-ico,
+  .modal-content .modal-header, .modal-content .modal-body > *, .modal-content .modal-footer { animation: none !important; }
+}

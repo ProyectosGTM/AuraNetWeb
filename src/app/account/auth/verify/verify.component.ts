@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -60,12 +62,14 @@ export class VerifyComponent implements OnInit {
       return;
     }
     const codigo = (this.verifyForm.get('codigo')!.value || '').toString().trim();
+    CargandoGlobal.mostrar('Verificando Código');
     this.pasajService.verificarPasajero(codigo).subscribe({
-      next: () => {
+      next: async () => {
+            await CargandoGlobal.terminar();
         this.submitButton = 'Guardar';
         this.loading = false;
         this.pasajService.clearVerificationToken();
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Código verificado!',
           background: '#0d121d',
           text: 'Tu cuenta de pasajero quedó activada. Ahora puedes iniciar sesión y empezar a usar tu monedero.',
@@ -78,13 +82,14 @@ export class VerifyComponent implements OnInit {
           if (isConfirmed) this.router.navigate(['/account', 'login']);
         });
       },
-      error: (error) => {
+      error: async (error) => {
+            await CargandoGlobal.terminar();
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Entendido'

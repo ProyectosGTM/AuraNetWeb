@@ -145,58 +145,79 @@
     </section>
   </div>
 
-  <!-- ===== Cambio de contraseña ===== -->
-  <section *ngIf="mostrarPanelContrasena" class="pf-card pf-pass" [@slideDownFade]>
-    <header class="pf-card-head">
-      <span class="pf-card-ico"><i class="fas fa-lock"></i></span>
-      <div><h3>Actualizar Contraseña</h3><p>Escribe tu contraseña actual y la nueva</p></div>
-    </header>
+  <!-- ===== Cambio de contraseña (modal) ===== -->
+  <div class="cp-fondo" *ngIf="mostrarPanelContrasena" (click)="togglePanelContrasena()" @cpModal>
+    <section class="cp" role="dialog" aria-modal="true" aria-labelledby="cpTitulo" (click)="$event.stopPropagation()">
+      <button type="button" class="cp-cerrar" (click)="togglePanelContrasena()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
 
-    <form [formGroup]="passwordForm" (ngSubmit)="guardarContrasena()" class="pf-form">
-      <label class="pf-field" for="contraseñaActual">
-        <span>Contraseña Actual</span>
-        <div class="pf-input">
-          <i class="fas fa-key"></i>
-          <input id="contraseñaActual" [type]="showCurrentPassword ? 'text' : 'password'" formControlName="contraseñaActual" placeholder="••••••••" autocomplete="current-password" />
-          <button type="button" (click)="showCurrentPassword = !showCurrentPassword" tabindex="-1" aria-label="Mostrar u ocultar">
-            <i class="fas" [class.fa-eye]="!showCurrentPassword" [class.fa-eye-slash]="showCurrentPassword"></i>
+      <!-- Lado de seguridad -->
+      <aside class="cp-lado">
+        <span class="cp-palo cp-palo--a" aria-hidden="true">♠</span>
+        <span class="cp-palo cp-palo--b" aria-hidden="true">♦</span>
+        <span class="cp-escudo" [attr.data-n]="fuerza"><i class="fas fa-lock"></i></span>
+        <h3 id="cpTitulo">Actualizar Contraseña</h3>
+        <p>Usa una contraseña que no uses en otro sitio.</p>
+
+        <div class="cp-fuerza" [attr.data-n]="fuerza">
+          <div class="cp-fuerza-top"><span>Seguridad</span><b>{{ ['Sin Escribir', 'Débil', 'Regular', 'Buena', 'Excelente'][fuerza] }}</b></div>
+          <div class="cp-fuerza-barras"><i *ngFor="let n of [1,2,3,4]" [class.on]="fuerza >= n"></i></div>
+        </div>
+
+        <ul class="cp-reglas">
+          <li *ngFor="let r of reglasContrasena" [class.ok]="r.ok"><i class="fas" [class.fa-check]="r.ok" [class.fa-circle]="!r.ok"></i>{{ r.texto }}</li>
+        </ul>
+      </aside>
+
+      <!-- Formulario -->
+      <form [formGroup]="passwordForm" (ngSubmit)="guardarContrasena()" class="cp-form">
+
+          <label class="cp-campo" for="contraseñaActual">
+            <span class="cp-lbl">Contraseña Actual</span>
+            <div class="cp-input" [class.cp-input--error]="passwordForm.get('contraseñaActual')?.invalid && passwordForm.get('contraseñaActual')?.touched">
+              <span class="cp-input-ico"><i class="fas fa-key"></i></span>
+              <input id="contraseñaActual" [type]="showCurrentPassword ? 'text' : 'password'" formControlName="contraseñaActual" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="cp-ojo" (click)="showCurrentPassword = !showCurrentPassword" tabindex="-1" aria-label="Mostrar u ocultar">
+                <i class="fas" [class.fa-eye]="!showCurrentPassword" [class.fa-eye-slash]="showCurrentPassword"></i>
+              </button>
+            </div>
+          </label>
+
+          <label class="cp-campo" for="nuevaContrasena">
+            <span class="cp-lbl">Nueva Contraseña</span>
+            <div class="cp-input" [class.cp-input--error]="passwordForm.get('nuevaContrasena')?.invalid && passwordForm.get('nuevaContrasena')?.touched">
+              <span class="cp-input-ico"><i class="fas fa-shield-alt"></i></span>
+              <input id="nuevaContrasena" [type]="showNewPassword ? 'text' : 'password'" formControlName="nuevaContrasena" placeholder="••••••••" autocomplete="new-password" />
+              <button type="button" class="cp-ojo" (click)="showNewPassword = !showNewPassword" tabindex="-1" aria-label="Mostrar u ocultar">
+                <i class="fas" [class.fa-eye]="!showNewPassword" [class.fa-eye-slash]="showNewPassword"></i>
+              </button>
+            </div>
+          </label>
+
+          <label class="cp-campo" for="confirmarContrasena">
+            <span class="cp-lbl">Confirmar Contraseña</span>
+            <div class="cp-input" [class.cp-input--error]="passwordForm.get('confirmarContrasena')?.invalid && passwordForm.get('confirmarContrasena')?.touched">
+              <span class="cp-input-ico"><i class="fas fa-check-double"></i></span>
+              <input id="confirmarContrasena" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmarContrasena" placeholder="••••••••" autocomplete="new-password" />
+              <button type="button" class="cp-ojo" (click)="showConfirmPassword = !showConfirmPassword" tabindex="-1" aria-label="Mostrar u ocultar">
+                <i class="fas" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+              </button>
+            </div>
+          </label>
+          <small class="cp-err" *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmarContrasena')?.touched">
+            <i class="fas fa-exclamation-circle"></i>Las contraseñas no coinciden
+          </small>
+
+        <div class="cp-acciones">
+          <button type="button" class="ap-btn ap-btn--ghost" (click)="togglePanelContrasena()">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al perfil</span></span>
+          </button>
+          <button type="submit" class="ap-btn ap-btn--primary" [disabled]="cambiandoContrasena">
+            <span class="ap-btn-icon"><i class="fas" [class.fa-check]="!cambiandoContrasena" [class.fa-spinner]="cambiandoContrasena" [class.fa-spin]="cambiandoContrasena"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Actualizar</span><span class="ap-btn-desc">Guardar cambios</span></span>
           </button>
         </div>
-        <small class="pf-err" *ngIf="passwordForm.get('contraseñaActual')?.invalid && passwordForm.get('contraseñaActual')?.touched">Mínimo 6 caracteres</small>
-      </label>
-
-      <label class="pf-field" for="nuevaContrasena">
-        <span>Nueva Contraseña</span>
-        <div class="pf-input">
-          <i class="fas fa-shield-alt"></i>
-          <input id="nuevaContrasena" [type]="showNewPassword ? 'text' : 'password'" formControlName="nuevaContrasena" placeholder="••••••••" autocomplete="new-password" />
-          <button type="button" (click)="showNewPassword = !showNewPassword" tabindex="-1" aria-label="Mostrar u ocultar">
-            <i class="fas" [class.fa-eye]="!showNewPassword" [class.fa-eye-slash]="showNewPassword"></i>
-          </button>
-        </div>
-        <div class="pf-strength"><span [style.width.%]="fuerza * 25" [attr.data-n]="fuerza"></span></div>
-        <small class="pf-err" *ngIf="passwordForm.get('nuevaContrasena')?.invalid && passwordForm.get('nuevaContrasena')?.touched">Mínimo 6 caracteres</small>
-      </label>
-
-      <label class="pf-field" for="confirmarContrasena">
-        <span>Confirmar Contraseña</span>
-        <div class="pf-input">
-          <i class="fas fa-check-double"></i>
-          <input id="confirmarContrasena" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmarContrasena" placeholder="••••••••" autocomplete="new-password" />
-          <button type="button" (click)="showConfirmPassword = !showConfirmPassword" tabindex="-1" aria-label="Mostrar u ocultar">
-            <i class="fas" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
-          </button>
-        </div>
-        <small class="pf-err" *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmarContrasena')?.touched">Las contraseñas no coinciden</small>
-      </label>
-
-      <div class="pf-form-actions">
-        <button type="button" class="pf-btn pf-btn--ghost" (click)="togglePanelContrasena()">Cancelar</button>
-        <button type="submit" class="pf-btn pf-btn--primary" [disabled]="cambiandoContrasena">
-          <i class="fas" [class.fa-check]="!cambiandoContrasena" [class.fa-spinner]="cambiandoContrasena" [class.fa-spin]="cambiandoContrasena"></i>
-          {{ cambiandoContrasena ? 'Guardando...' : 'Actualizar Contraseña' }}
-        </button>
-      </div>
-    </form>
-  </section>
+      </form>
+    </section>
+  </div>
 </div>

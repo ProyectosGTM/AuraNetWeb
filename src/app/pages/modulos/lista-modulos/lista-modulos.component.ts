@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
@@ -88,12 +90,13 @@ export class ListaModulosComponent {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusModuloId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.moduloService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusModuloId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El módulo ha sido activado.`,
                 icon: 'success',
@@ -106,9 +109,9 @@ export class ListaModulosComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -134,12 +137,13 @@ export class ListaModulosComponent {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusModuloId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.moduloService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusModuloId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El módulo ha sido desactivado.`,
                 icon: 'success',
@@ -151,9 +155,9 @@ export class ListaModulosComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -289,7 +293,7 @@ export class ListaModulosComponent {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',

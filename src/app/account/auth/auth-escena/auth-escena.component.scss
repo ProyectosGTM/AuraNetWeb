@@ -294,4 +294,7 @@ $gold: #ffc94d;
 }
 @media (prefers-reduced-motion: reduce) { .card-inner form, .login-card, .showcase > * { animation: none; } }
 
+
+  @import '../auth-animaciones';
 }
+

@@ -1,3 +1,4 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChildren, ElementRef, QueryList, ViewChild, TemplateRef } from '@angular/core';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
@@ -221,12 +222,14 @@ export class AffiliationComponent implements OnInit, OnDestroy {
 
     const { id, ...payload } = this.afiliacionPasajero.getRawValue?.() ?? this.afiliacionPasajero.value;
 
+    CargandoGlobal.mostrar('Registrando Afiliación');
     this.pasajService.agregarPasajeroAfiliacion(payload).subscribe(
-      () => {
+      async () => {
+            await CargandoGlobal.terminar();
         this.submitButton = 'Guardar';
         this.loading = false;
 
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Listo! Tu afiliación quedó registrada.',
           background: '#0d121d',
           text: 'Tu cuenta de pasajero fue creada. Revisa tu correo y abre el enlace de verificación para activarla y poder iniciar sesión.',
@@ -244,6 +247,7 @@ export class AffiliationComponent implements OnInit, OnDestroy {
         });
       },
       async (err) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
         this.submitButton = 'Guardar';
 
@@ -260,7 +264,7 @@ export class AffiliationComponent implements OnInit, OnDestroy {
 
         const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           html: `<pre style="white-space:pre-wrap; text-align:left; margin:0">${escaped}</pre>`,
           icon: 'error',
@@ -328,13 +332,15 @@ export class AffiliationComponent implements OnInit, OnDestroy {
     const codigo = (this.verifyForm.get('codigo')!.value || '').toString().trim();
     console.log('Verificar payload:', { codigo });
 
+    CargandoGlobal.mostrar('Verificando Código');
     this.pasajService.verificarPasajero(codigo).subscribe({
-      next: () => {
+      next: async () => {
+            await CargandoGlobal.terminar();
         this.submitButton = 'Guardar';
         this.loading = false;
         this.pasajService.clearVerificationToken();
         this.modalRef?.close();
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Código verificado!',
           background: '#0d121d',
           text: 'Tu cuenta de pasajero quedó activada. Ahora puedes iniciar sesión y empezar a usar tu monedero.',
@@ -347,12 +353,13 @@ export class AffiliationComponent implements OnInit, OnDestroy {
           if (isConfirmed) this.router.navigate(['/account', 'login']);
         });
       },
-      error: (err: any) => {
+      error: async (err: any) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
         this.submitButton = 'Guardar';
         this.getErrorMessage(err).then((msg) => {
           setTimeout(() => {
-            Swal.fire({
+            alertaTrasCargando({
               title: 'Código inválido o expirado',
               background: '#0d121d',
               text: 'Verifica el código de activación y vuelve a intentarlo. Si el problema continúa, solicita uno nuevo o contáctanos.',

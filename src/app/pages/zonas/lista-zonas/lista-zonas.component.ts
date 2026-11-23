@@ -1,3 +1,6 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -16,6 +19,14 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaZonasComponent implements OnInit {
+  /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
+  /** Zonas activas en la página cargada (encabezado). */
+  get activosPagina(): number {
+    return (this.paginaActualData || []).filter((z: any) => Number(z?.estatus) === 1).length;
+  }
 
   public mensajeAgrupar: string = 'Arrastre un encabezado de columna aquí para agrupar por esa columna';
   public listaZonas: any;
@@ -69,12 +80,13 @@ export class ListaZonasComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusZonaId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.zonaService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusZonaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La zona ha sido activada.`,
                 icon: 'success',
@@ -87,9 +99,9 @@ export class ListaZonasComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -115,12 +127,13 @@ export class ListaZonasComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusZonaId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.zonaService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusZonaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La zona ha sido desactivada.`,
                 icon: 'success',
@@ -132,9 +145,9 @@ export class ListaZonasComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -189,7 +202,10 @@ export class ListaZonasComponent implements OnInit {
             ...item,
             estatusTexto:
               item?.estatus === 1 ? 'Activo' :
-                item?.estatus === 0 ? 'Inactivo' : null
+                item?.estatus === 0 ? 'Inactivo' : null,
+            tamanoTexto:
+              item?.altoMetrosZona != null && item?.anchoMetrosZona != null
+                ? `${item.altoMetrosZona} x ${item.anchoMetrosZona} mts` : null
           }));
 
           this.totalRegistros = totalRegistros;
@@ -198,8 +214,8 @@ export class ListaZonasComponent implements OnInit {
           this.paginaActualData = dataTransformada;
 
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (err) {
           this.loading = false;
@@ -264,7 +280,7 @@ export class ListaZonasComponent implements OnInit {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',

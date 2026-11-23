@@ -13,10 +13,10 @@ export const MENU: MenuItem[] = [
             { id: 29, label: 'Permisos', link: '/permisos' },
             { id: 30, label: 'Roles', link: '/roles' },
             { id: 3, label: 'Clientes', link: '/clientes' },
-            { id: 28, label: 'Usuarios', link: '/usuarios' },
             { id: 32, label: 'Bitácora', link: '/bitacora' }
         ]
     },
+    { id: 28, label: 'Usuarios', link: '/usuarios', icon: 'uil-user-circle' },
 
     { id: 1002, label: 'Organización', isTitle: true },
 

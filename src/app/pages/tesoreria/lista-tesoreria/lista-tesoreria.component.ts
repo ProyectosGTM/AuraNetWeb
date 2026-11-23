@@ -1,3 +1,4 @@
+import { dosDecimales } from 'src/app/shared/utils/validadores-monto';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, ElementRef, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -122,18 +123,18 @@ export class ListaTesoreriaComponent {
     this.showHeaderFilter = true;
     this.cerrarTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      fondoContado: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      fondoContado: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       observaciones: ['']
     });
     this.reponerTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      monto: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       referencia: [''],
       observaciones: ['']
     });
     this.retirarTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      monto: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       referencia: [''],
       observaciones: ['']
     });

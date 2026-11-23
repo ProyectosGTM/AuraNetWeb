@@ -1,9 +1,11 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { AccionesSeguridadService } from 'src/app/shared/services/acciones-seguridad.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { fadeInRightAnimation } from 'src/app/core/fade-in-right.animation';
 import { slideDownFadeAnimation } from 'src/app/core/slide-down-fade.animation';
+import { animate, group, query, style, transition, trigger } from '@angular/animations';
 import { AuthenticationService } from 'src/app/core/services/auth.service';
 import { UsuariosService } from 'src/app/shared/services/usuario.service';
 import Swal from 'sweetalert2';
@@ -14,7 +16,31 @@ import { EstadoSegundoFactor, SegundoFactorService } from 'src/app/shared/servic
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  animations: [fadeInRightAnimation, slideDownFadeAnimation],
+  animations: [
+    fadeInRightAnimation,
+    slideDownFadeAnimation,
+    // Modal de contraseña: fondo que se desvanece y tarjeta con resorte suave (solo opacity/transform)
+    trigger('cpModal', [
+      transition(':enter', [
+        style({ opacity: 0 }),
+        query('.cp', style({ opacity: 0, transform: 'translateY(24px) scale(.94)' })),
+        query('.cp-lado > :not(.cp-palo), .cp-form > *', style({ opacity: 0, transform: 'translateY(10px)' })),
+        group([
+          animate('260ms ease-out', style({ opacity: 1 })),
+          query('.cp', animate('520ms 40ms cubic-bezier(.16, 1, .3, 1)', style({ opacity: 1, transform: 'none' }))),
+          query('.cp-lado > :not(.cp-palo), .cp-form > *', [
+            animate('420ms 160ms cubic-bezier(.16, 1, .3, 1)', style({ opacity: 1, transform: 'none' })),
+          ]),
+        ]),
+      ]),
+      transition(':leave', [
+        group([
+          query('.cp', animate('240ms cubic-bezier(.4, 0, 1, 1)', style({ opacity: 0, transform: 'translateY(14px) scale(.96)' }))),
+          animate('280ms 60ms ease-in', style({ opacity: 0 })),
+        ]),
+      ]),
+    ]),
+  ],
 })
 export class ProfileComponent implements OnInit {
 
@@ -83,6 +109,24 @@ export class ProfileComponent implements OnInit {
     return n;
   }
 
+  /** Requisitos que se iluminan al escribir la nueva contraseña. */
+  get reglasContrasena(): { texto: string; ok: boolean }[] {
+    const v: string = this.passwordForm.get('nuevaContrasena')?.value || '';
+    const c: string = this.passwordForm.get('confirmarContrasena')?.value || '';
+    return [
+      { texto: 'Al menos 6 caracteres', ok: v.length >= 6 },
+      { texto: 'Al menos una letra', ok: /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(v) },
+      { texto: 'Al menos un número', ok: /\d/.test(v) },
+      { texto: 'Un símbolo: @ $ ! % * ? & .', ok: /[@$!%*?&.]/.test(v) },
+      { texto: 'Confirmación igual', ok: !!v && v === c },
+    ];
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarConEsc(): void {
+    if (this.mostrarPanelContrasena && !this.cambiandoContrasena) this.togglePanelContrasena();
+  }
+
   /** 0 a 4 según largo, mayúsculas, números y símbolos. */
   get fuerza(): number {
     const v: string = this.passwordForm.get('nuevaContrasena')?.value || '';
@@ -147,13 +191,13 @@ export class ProfileComponent implements OnInit {
   }
 
   guardarContrasena(): void {
-    if (this.passwordForm.invalid) {
+    if (this.passwordForm.invalid || this.reglasContrasena.some((x) => !x.ok)) {
       this.passwordForm.markAllAsTouched();
       const msg = this.passwordForm.hasError('passwordMismatch')
         ? 'La nueva contraseña y la confirmación no coinciden.'
-        : 'Completa todos los campos correctamente (mínimo 6 caracteres).';
+        : 'La nueva contraseña debe cumplir todos los requisitos de la lista.';
       Swal.fire({
-        title: 'Revisa los datos',
+        title: 'Revisa los Datos',
         text: msg,
         icon: 'warning',
         background: '#0d121d',
@@ -163,32 +207,38 @@ export class ProfileComponent implements OnInit {
     }
 
     this.cambiandoContrasena = true;
+    CargandoGlobal.mostrar('Actualizando Contraseña');
     const payload = {
-      contraseñaActual: this.passwordForm.get('contraseñaActual')?.value,
-      contraseñaNueva: this.passwordForm.get('nuevaContrasena')?.value
+      // Nombres que espera la API (usuarios/actualizar/contrasena)
+      passwordActual: this.passwordForm.get('contraseñaActual')?.value,
+      passwordNueva: this.passwordForm.get('nuevaContrasena')?.value,
+      passwordNuevaConfirmacion: this.passwordForm.get('confirmarContrasena')?.value
     };
 
     this.usuarioService.actualizarContrasena(Number(this.user.id), payload).subscribe({
       next: () => {
-        Swal.fire({
-          title: '¡Contraseña actualizada!',
+        alertaTrasCargando({
+          title: '¡Contraseña Actualizada!',
           text: 'Tu contraseña ha sido cambiada correctamente.',
           icon: 'success',
           background: '#0d121d',
-          confirmButtonColor: '#e40041'
+          confirmButtonColor: '#e40041',
+          confirmButtonText: 'Confirmar'
         });
         this.passwordForm.reset();
         this.mostrarPanelContrasena = false;
       },
       error: (err) => {
         const mensaje = err?.error?.message || err?.error || 'No se pudo actualizar la contraseña. Verifica que la contraseña actual sea correcta.';
-        Swal.fire({
-          title: 'Error',
+        alertaTrasCargando({
+          title: '¡Ops!',
           text: mensaje,
           icon: 'error',
           background: '#0d121d',
-          confirmButtonColor: '#e40041'
+          confirmButtonColor: '#e40041',
+          confirmButtonText: 'Confirmar'
         });
+        this.cambiandoContrasena = false;
       },
       complete: () => {
         this.cambiandoContrasena = false;

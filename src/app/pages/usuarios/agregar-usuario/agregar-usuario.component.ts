@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -673,11 +675,12 @@ export class AgregarUsuarioComponent implements OnInit {
     }
     this.previewConfirmado = false;
 
+    CargandoGlobal.mostrar('Guardando');
     this.usuaService.agregarUsuario(payload).subscribe({
       next: () => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Se agregó un nuevo usuario de manera exitosa.`,
@@ -690,10 +693,10 @@ export class AgregarUsuarioComponent implements OnInit {
       error: (error: any) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -827,12 +830,13 @@ export class AgregarUsuarioComponent implements OnInit {
     }
     this.previewConfirmado = false;
 
+    CargandoGlobal.mostrar('Actualizando');
     this.usuaService.actualizarUsuario(this.idUsuario, payload).subscribe({
       next: () => {
         this.submitButton = 'Actualizar';
         this.loading = false;
 
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Los datos del usuario se actualizaron correctamente.`,
@@ -847,10 +851,10 @@ export class AgregarUsuarioComponent implements OnInit {
         this.submitButton = 'Actualizar';
         this.loading = false;
 
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',

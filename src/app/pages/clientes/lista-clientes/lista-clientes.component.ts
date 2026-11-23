@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { DocumentoCelda } from 'src/app/shared/ui/documentos-celda/documentos-celda.component';
 import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
@@ -248,7 +250,7 @@ export class ListaClientesComponent implements OnInit {
             this.setupDataSource();
           },
           (error) => {
-            Swal.fire({
+            alertaTrasCargando({
               title: '¡Ops!',
               background: '#0d121d',
               html: `Error al intentar eliminar el cliente.`,
@@ -275,12 +277,13 @@ export class ListaClientesComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusClienteId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.cliService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusClienteId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El cliente ha sido activado.`,
                 icon: 'success',
@@ -293,9 +296,9 @@ export class ListaClientesComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -321,12 +324,13 @@ export class ListaClientesComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusClienteId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.cliService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusClienteId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El cliente ha sido desactivado.`,
                 icon: 'success',
@@ -338,9 +342,9 @@ export class ListaClientesComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -404,7 +408,7 @@ export class ListaClientesComponent implements OnInit {
         .getVisibleColumns()
         .filter((col) => col.groupIndex >= 0);
       if (groupedColumns.length === 0) {
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
           icon: 'warning',

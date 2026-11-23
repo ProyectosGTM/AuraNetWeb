@@ -1,8 +1,11 @@
+import { descargarCodigosRespaldo } from 'src/app/shared/utils/descargar-codigos';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { SegundoFactorService } from 'src/app/shared/services/segundo-factor.service';
-import { mensajeError } from 'src/app/shared/utils/api-error';
+import { codigoError, mensajeError } from 'src/app/shared/utils/api-error';
+import { AuthenticationService } from 'src/app/core/services/auth.service';
 
 /**
  * Alta obligatoria del segundo factor (ESPECIFICACION_FRONT §13.2).
@@ -15,7 +18,13 @@ import { mensajeError } from 'src/app/shared/utils/api-error';
   styleUrls: ['./segundo-factor.component.scss'],
 })
 export class SegundoFactorComponent implements OnInit, OnDestroy {
-  paso: 'cargando' | 'escanear' | 'respaldo' | 'error' = 'cargando';
+  paso: 'cargando' | 'escanear' | 'respaldo' | 'error' | 'activo' = 'cargando';
+  /** Asistente: primero escanear, luego confirmar con el código. */
+  subpaso: 'qr' | 'codigo' = 'qr';
+  /** Mostrar la clave manual solo si el usuario la pide. */
+  verClave = false;
+  /** Para resaltar la casilla activa del código. */
+  otpFoco = false;
   uri = '';
   secreto = '';
   emisor = '';
@@ -25,8 +34,9 @@ export class SegundoFactorComponent implements OnInit, OnDestroy {
   codigosRespaldo: string[] = [];
   copiado = false;
   confirmoGuardado = false;
+  descargado = false;
 
-  constructor(private sf: SegundoFactorService, private router: Router) { }
+  constructor(private sf: SegundoFactorService, private router: Router, private auth: AuthenticationService) { }
 
   ngOnDestroy(): void {
     document.body.classList.remove('authentication-bg');
@@ -46,12 +56,29 @@ export class SegundoFactorComponent implements OnInit, OnDestroy {
         this.secreto = d?.secreto ?? '';
         this.emisor = d?.emisor ?? 'AuraNet';
         this.paso = 'escanear';
+        this.subpaso = 'qr';
       },
       error: (e) => {
         this.error = mensajeError(e, 'No se pudo iniciar el alta del segundo factor.');
-        this.paso = 'error';
+        // Si ya está activo, reintentar no sirve: se ofrece continuar
+        this.paso = this.yaActivo(e, this.error) ? 'activo' : 'error';
       },
     });
+  }
+
+  /** La API responde que el segundo factor ya está activo (código o mensaje equivalente). */
+  private yaActivo(e: any, mensaje: string | null): boolean {
+    const cod = (codigoError(e) || '').toUpperCase();
+    return cod.includes('ACTIVO') || cod.includes('YA_CONFIGURADO') || /ya est[aá] activ/i.test(mensaje || '');
+  }
+
+  irAlSistema(): void {
+    this.router.navigate(['/dashboard']);
+  }
+
+  async volverAlLogin(): Promise<void> {
+    await this.auth.logout();
+    this.router.navigate(['/login']);
   }
 
   get secretoAgrupado(): string {
@@ -66,14 +93,17 @@ export class SegundoFactorComponent implements OnInit, OnDestroy {
     if (!this.codigoValido || this.activando) return;
     this.activando = true;
     this.error = null;
+    CargandoGlobal.mostrar('Activando Segundo Factor');
     this.sf.activar(this.codigo.trim()).subscribe({
-      next: (r: any) => {
+      next: async (r: any) => {
+            await CargandoGlobal.terminar();
         this.activando = false;
         this.codigosRespaldo = (r?.data ?? r)?.codigosRespaldo ?? [];
         this.codigo = '';
         this.paso = 'respaldo';
       },
-      error: (e) => {
+      error: async (e) => {
+            await CargandoGlobal.terminar();
         this.activando = false;
         this.codigo = '';
         this.error = mensajeError(e, 'Código incorrecto. Revisa la hora de tu teléfono e intenta con el siguiente código.');
@@ -92,16 +122,11 @@ export class SegundoFactorComponent implements OnInit, OnDestroy {
     this.copiar(this.codigosRespaldo.join('\n'));
   }
 
-  imprimirCodigos(): void {
-    const w = window.open('', '_blank', 'width=420,height=600');
-    if (!w) return;
-    const filas = this.codigosRespaldo.map((c) => `<li>${c}</li>`).join('');
-    w.document.write(`<html><head><title>Códigos de Respaldo AuraNet</title>
-      <style>body{font-family:monospace;padding:24px}h3{font-family:sans-serif}li{font-size:18px;margin:6px 0}</style>
-      </head><body><h3>Códigos de Respaldo AuraNet</h3><p style="font-family:sans-serif">Cada código sirve una sola vez.</p>
-      <ol>${filas}</ol></body></html>`);
-    w.document.close();
-    w.print();
+  descargarCodigos(): void {
+    const u: any = this.auth.getUser?.();
+    descargarCodigosRespaldo(this.codigosRespaldo, u?.userName ?? u?.correo ?? null);
+    this.descargado = true;
+    setTimeout(() => (this.descargado = false), 1800);
   }
 
   continuar(): void {

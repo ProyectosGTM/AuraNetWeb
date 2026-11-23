@@ -1,3 +1,6 @@
+import { PreviewSection } from 'src/app/shared/ui/form-preview/form-preview.component';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import {
   AbstractControl,
@@ -356,9 +359,9 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
         queueMicrotask(() => this.refrescarVistasMontosAfiliado());
       },
       error: (error) => {
-        Swal.fire({
-          title: '¡Error!',
-          text: error.error || 'No se pudo obtener la información del afiliado.',
+        alertaTrasCargando({
+          title: '¡Ops!',
+          text: mensajeError(error, 'No se pudo obtener la información del afiliado.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -479,14 +482,22 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    // Vista previa antes de guardar
+    if (!this.previewConfirmado) {
+      this.abrirVistaPrevia();
+      return;
+    }
+    this.previewConfirmado = false;
+
     this.loading = true;
     const payload = this.buildPayloadAfiliado();
 
     if (this.idAfiliado) {
+      CargandoGlobal.mostrar('Actualizando');
       this.afiliadosService.actualizarAfiliado(this.idAfiliado, payload).subscribe({
         next: (response) => {
           this.loading = false;
-          Swal.fire({
+          alertaTrasCargando({
             title: '¡Operación Exitosa!',
             text: 'Se ha actualizado el afiliado de manera exitosa.',
             icon: 'success',
@@ -498,9 +509,9 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
         },
         error: (error) => {
           this.loading = false;
-          Swal.fire({
-            title: '¡Error!',
-            text: error.error || 'No se pudo actualizar el afiliado.',
+          alertaTrasCargando({
+            title: '¡Ops!',
+            text: mensajeError(error, 'No se pudo actualizar el afiliado.'),
             icon: 'error',
             background: '#0d121d',
             confirmButtonColor: '#3085d6',
@@ -509,10 +520,11 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
+      CargandoGlobal.mostrar('Guardando');
       this.afiliadosService.agregarAfiliado(payload).subscribe({
         next: (response) => {
           this.loading = false;
-          Swal.fire({
+          alertaTrasCargando({
             title: '¡Operación Exitosa!',
             text: 'Se ha agregado el afiliado de manera exitosa.',
             icon: 'success',
@@ -524,9 +536,9 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
         },
         error: (error) => {
           this.loading = false;
-          Swal.fire({
-            title: '¡Error!',
-            text: error.error || 'No se pudo registrar el afiliado.',
+          alertaTrasCargando({
+            title: '¡Ops!',
+            text: mensajeError(error, 'No se pudo registrar el afiliado.'),
             icon: 'error',
             background: '#0d121d',
             confirmButtonColor: '#3085d6',
@@ -742,5 +754,114 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
 
   cancelar() {
     this.route.navigateByUrl('/afiliados');
+  }
+
+  /* ===== Vista previa antes de guardar ===== */
+  public previewOpen = false;
+  public previewSections: PreviewSection[] = [];
+  private previewConfirmado = false;
+
+  private textoDe(lista: any[], id: any): string {
+    if (id === null || id === undefined || id === '') return '';
+    return (lista || []).find((x: any) => String(x.id) === String(id))?.text ?? '';
+  }
+
+  private fechaTexto(f: any): string {
+    if (!f) return '';
+    const d = new Date(f);
+    return isNaN(d.getTime()) ? String(f) : d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  cerrarVistaPrevia(): void {
+    this.previewOpen = false;
+  }
+
+  confirmarVistaPrevia(): void {
+    this.previewOpen = false;
+    this.previewConfirmado = true;
+    this.guardar();
+  }
+
+  get previewNombre(): string {
+    const v = this.afiliadoForm?.value || {};
+    return [v.nombre, v.apellidoPaterno, v.apellidoMaterno].filter(Boolean).join(' ');
+  }
+
+  get previewFoto(): string | null {
+    const u: any = this.fotoPerfilPreviewUrl || this.afiliadoForm?.value?.fotoPerfil;
+    return typeof u === 'string' && u ? u : null;
+  }
+
+  get previewBadges(): string[] {
+    const v = this.afiliadoForm?.value || {};
+    return [this.textoDe(this.listaNivelesVip, v.idNivelVIP), this.textoDe(this.listaEstatusAfiliado, v.idEstatusAfiliado)].filter(Boolean);
+  }
+
+  abrirVistaPrevia(): void {
+    const v = this.afiliadoForm.getRawValue ? this.afiliadoForm.getRawValue() : this.afiliadoForm.value;
+    this.previewSections = [
+      {
+        title: 'Datos Personales', icon: 'fas fa-user',
+        items: [
+          { label: 'Nombre', value: v.nombre, icon: 'fas fa-user' },
+          { label: 'Apellido Paterno', value: v.apellidoPaterno, icon: 'fas fa-user' },
+          { label: 'Apellido Materno', value: v.apellidoMaterno, icon: 'fas fa-user' },
+          { label: 'Fecha de Nacimiento', value: this.fechaTexto(v.fechaNacimiento), icon: 'fas fa-birthday-cake' },
+          { label: 'Sexo', value: this.textoDe(this.listaSexo, v.sexo), icon: 'fas fa-venus-mars' },
+          { label: 'Estatus del Afiliado', value: this.textoDe(this.listaEstatusAfiliado, v.idEstatusAfiliado), icon: 'fas fa-toggle-on' },
+        ],
+      },
+      {
+        title: 'Sala e Identificación', icon: 'fas fa-id-card',
+        items: [
+          { label: 'Sala', value: this.textoDe(this.listaSalas, v.idSala), icon: 'fas fa-store' },
+          { label: 'Tipo de Identificación', value: this.textoDe(this.listaTipoIdentificacion, v.idTipoIdentificacion), icon: 'fas fa-id-badge' },
+          { label: 'Número de Identificación', value: v.numeroIdentificacion, icon: 'fas fa-hashtag' },
+          { label: 'Vigencia de Identificación', value: this.fechaTexto(v.vigenciaIdentificacion), icon: 'fas fa-calendar-check' },
+        ],
+      },
+      {
+        title: 'Contacto', icon: 'fas fa-address-book',
+        items: [
+          { label: 'Correo Electrónico', value: v.email, icon: 'fas fa-envelope' },
+          { label: 'Teléfono', value: v.telefono, icon: 'fas fa-phone' },
+          { label: 'Teléfono Celular', value: v.telefonoCelular, icon: 'fas fa-mobile-alt' },
+          { label: 'CURP', value: v.curp, icon: 'fas fa-fingerprint' },
+          { label: 'RFC', value: v.rfc, icon: 'fas fa-file-invoice' },
+        ],
+      },
+      {
+        title: 'Domicilio', icon: 'fas fa-map-marker-alt',
+        items: [
+          { label: 'Estado', value: v.estado, icon: 'fas fa-flag' },
+          { label: 'Municipio', value: v.municipio, icon: 'fas fa-city' },
+          { label: 'Colonia', value: v.colonia, icon: 'fas fa-map' },
+          { label: 'Calle', value: v.calle, icon: 'fas fa-road' },
+          { label: 'Número Exterior', value: v.numeroExterior, icon: 'fas fa-hashtag' },
+          { label: 'Número Interior', value: v.numeroInterior, icon: 'fas fa-hashtag' },
+          { label: 'Código Postal', value: v.codigoPostal, icon: 'fas fa-mail-bulk' },
+        ],
+      },
+      {
+        title: 'Contacto de Emergencia', icon: 'fas fa-first-aid',
+        items: [
+          { label: 'Nombre', value: v.nombreEmergencia, icon: 'fas fa-user-shield' },
+          { label: 'Teléfono', value: v.telefonoEmergencia, icon: 'fas fa-phone' },
+          { label: 'Parentesco', value: this.textoDe(this.listaParentescoEmergencia, v.parentescoEmergencia), icon: 'fas fa-users' },
+        ],
+      },
+      {
+        title: 'Preferencias y Límites', icon: 'fas fa-crown',
+        items: [
+          { label: 'Nivel VIP', value: this.textoDe(this.listaNivelesVip, v.idNivelVIP), icon: 'fas fa-crown' },
+          { label: 'Límite de Apuesta Diaria', value: v.limiteApuestaDiaria, icon: 'fas fa-coins' },
+          { label: 'Límite de Retiro Diario', value: v.limiteRetiroDiario, icon: 'fas fa-money-bill-wave' },
+          { label: 'Acepta Promociones', value: this.textoDe(this.listaSiNo, v.aceptaPromociones), icon: 'fas fa-gift' },
+          { label: 'Acepta Correo', value: this.textoDe(this.listaSiNo, v.aceptaEmail), icon: 'fas fa-envelope-open-text' },
+          { label: 'Observaciones', value: v.observaciones, icon: 'fas fa-align-left' },
+        ],
+      },
+    ];
+    this.previewOpen = true;
   }
 }

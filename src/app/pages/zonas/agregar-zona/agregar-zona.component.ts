@@ -1,3 +1,6 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { PreviewSection } from 'src/app/shared/ui/form-preview/form-preview.component';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { Component, OnInit, ElementRef, ViewChild, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -68,6 +71,8 @@ export class AgregarZonaComponent implements OnInit {
   modoDistribucionSala = false;
   idSalaDistribucion: number | null = null;
   nombreSalaDistribucion = '';
+  /** Pestaña visible del catálogo en la distribución (solo visual). */
+  catalogoTab: 'maq' | 'zona' = 'maq';
   canvasLogicalW = 3048;
   canvasLogicalH = 3684;
   /** Origen mundial para pintar (solo distribución sala). Las posiciones guardadas siguen siendo x,y mundo. */
@@ -288,12 +293,12 @@ export class AgregarZonaComponent implements OnInit {
         const id = Number(params['idSala']);
         if (!Number.isFinite(id) || id <= 0) {
           Swal.fire({
-            title: 'Error',
+            title: '¡Ops!',
             text: 'Identificador de sala no válido.',
             icon: 'error',
             background: '#0d121d',
             confirmButtonColor: '#3085d6',
-            confirmButtonText: 'Aceptar',
+            confirmButtonText: 'Confirmar',
           }).then(() => this.route.navigateByUrl('/salas'));
           return;
         }
@@ -541,6 +546,13 @@ export class AgregarZonaComponent implements OnInit {
       return;
     }
 
+    // Vista previa antes de guardar (solo con el formulario completo)
+    if (this.zonaForm.valid && !this.previewConfirmado) {
+      this.abrirVistaPrevia();
+      return;
+    }
+    this.previewConfirmado = false;
+
     this.submitButton = 'Cargando...';
     this.loading = true;
 
@@ -563,7 +575,7 @@ export class AgregarZonaComponent implements OnInit {
 
       const etiquetas: Record<string, string> = {
         nombre: 'Nombre',
-        idTipoZona: 'Tipo de zona',
+        idTipoZona: 'Tipo de Zona',
         anchoMetros: 'Ancho (metros)',
         altoMetros: 'Alto (metros)',
         idCliente: 'Cliente',
@@ -583,7 +595,7 @@ export class AgregarZonaComponent implements OnInit {
           `).join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
               <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -602,11 +614,12 @@ export class AgregarZonaComponent implements OnInit {
     }
 
     const payload = this.buildPayloadZona();
+    CargandoGlobal.mostrar('Guardando');
     this.zonaService.agregarZona(payload).subscribe(
       () => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Se agregó una nueva zona de manera exitosa.`,
@@ -619,10 +632,10 @@ export class AgregarZonaComponent implements OnInit {
       (error) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -661,7 +674,7 @@ export class AgregarZonaComponent implements OnInit {
           `).join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
               <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -680,11 +693,12 @@ export class AgregarZonaComponent implements OnInit {
     }
 
     const payload = this.buildPayloadZona();
+    CargandoGlobal.mostrar('Actualizando');
     this.zonaService.actualizarZona(this.idZona, payload).subscribe(
       () => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Los datos de la zona se actualizaron correctamente.`,
@@ -697,10 +711,10 @@ export class AgregarZonaComponent implements OnInit {
       (error) => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -733,6 +747,68 @@ export class AgregarZonaComponent implements OnInit {
 
     this.isTipoZonaOpen = false;
     this.isMaquinaOpen = false;
+  }
+
+  /* ===== Vista previa antes de guardar ===== */
+  public previewOpen = false;
+  public previewSections: PreviewSection[] = [];
+  private previewConfirmado = false;
+
+  private textoDe(lista: any[], id: any, campo = 'text'): string {
+    if (id === null || id === undefined || id === '') return '';
+    return (lista || []).find((x: any) => Number(x.id) === Number(id))?.[campo] ?? '';
+  }
+
+  get previewSubtitulo(): string {
+    return this.textoDe(this.listaSalas, this.zonaForm?.value?.idSala);
+  }
+
+  get previewTipo(): string {
+    return this.textoDe(this.listaTipoZona, this.zonaForm?.value?.idTipoZona, 'nombre');
+  }
+
+  get previewBadges(): string[] {
+    const v = this.zonaForm?.value || {};
+    return [this.textoDe(this.listaTipoZona, v.idTipoZona, 'nombre'), v.nivel ? 'Nivel ' + v.nivel : ''].filter(Boolean);
+  }
+
+  cerrarVistaPrevia(): void {
+    this.previewOpen = false;
+  }
+
+  confirmarVistaPrevia(): void {
+    this.previewOpen = false;
+    this.previewConfirmado = true;
+    this.submit();
+  }
+
+  abrirVistaPrevia(): void {
+    const v = this.zonaForm.value;
+    const mts = (n: any) => (n === null || n === undefined || n === '' ? '' : n + ' m');
+    this.previewSections = [
+      {
+        title: 'Información General', icon: 'fas fa-info-circle',
+        items: [
+          { label: 'Nombre', value: v.nombre, icon: 'fas fa-tag' },
+          { label: 'Descripción', value: v.descripcion, icon: 'fas fa-align-left' },
+          { label: 'Nivel', value: v.nivel, icon: 'fas fa-layer-group' },
+          { label: 'Tipo de Zona', value: this.textoDe(this.listaTipoZona, v.idTipoZona, 'nombre'), icon: 'fas fa-shapes' },
+          { label: 'Cliente', value: this.textoDe(this.listaClientes, v.idCliente), icon: 'fas fa-building' },
+          { label: 'Sala', value: this.textoDe(this.listaSalas, v.idSala), icon: 'fas fa-store' },
+        ],
+      },
+      {
+        title: 'Dimensiones y Capacidad', icon: 'fas fa-ruler-combined',
+        items: [
+          { label: 'Ancho', value: mts(v.anchoMetros), icon: 'fas fa-ruler-horizontal' },
+          { label: 'Alto', value: mts(v.altoMetros), icon: 'fas fa-ruler-vertical' },
+          { label: 'Área (m²)', value: v.areaMetrosCuadrados, icon: 'fas fa-vector-square' },
+          { label: 'Capacidad Máxima de Personas', value: v.capacidadMaximaPersonas, icon: 'fas fa-users' },
+          { label: 'Capacidad Máxima de Máquinas', value: v.capacidadMaximaMaquinas, icon: 'fas fa-dice' },
+        ],
+      },
+    ];
+    this.previewOpen = true;
   }
 
   regresar() {
@@ -1135,30 +1211,31 @@ export class AgregarZonaComponent implements OnInit {
     this.loading = true;
     this.submitButton = 'Guardando...';
     const areaPoligonoJson = this.buildAreaPoligonoJsonForPut();
+    CargandoGlobal.mostrar('Guardando Distribución');
     this.salaService.guardarLayoutMapaSala(id, { areaPoligonoJson }).subscribe({
       next: () => {
         this.loading = false;
         this.submitButton = 'Guardar distribución';
         this.regresar();
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'La distribución se guardó correctamente.',
           icon: 'success',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
-          confirmButtonText: 'Aceptar',
+          confirmButtonText: 'Confirmar',
         })
       },
       error: (error) => {
         this.loading = false;
         this.submitButton = 'Guardar distribución';
-        Swal.fire({
-          title: 'Error',
-          text: error?.error?.message ?? 'No se pudo guardar la distribución.',
+        alertaTrasCargando({
+          title: '¡Ops!',
+          text: mensajeError(error, 'No se pudo guardar la distribución.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
-          confirmButtonText: 'Aceptar',
+          confirmButtonText: 'Confirmar',
         });
       },
     });
@@ -2435,6 +2512,11 @@ export class AgregarZonaComponent implements OnInit {
   }
 
   /** Ignora imágenes http(s) del API; conserva solo rutas locales ya guardadas. */
+  /** Imagen de una máquina del catálogo para la tarjeta del dock (solo visual). */
+  imgCatalogoMaquina(row: any): string {
+    return this.resolveMachineDisplayImg(row, this.mapTipoMaquinaDesdeApi(row));
+  }
+
   private resolveMachineDisplayImg(p: any, type: MachineType): string {
     const local = this.maquinaImgFromApiPayload(p, type);
     const cand = p?.img;

@@ -17,4 +17,6 @@ export class AuthEscenaComponent {
   @Input() etiqueta = 'Sala en línea';
   /** Formularios con muchos campos (afiliación): tarjeta más ancha. */
   @Input() amplio = false;
+  /** Sin presentación lateral: la tarjeta se centra y se amplía (pantallas con más contenido). */
+  @Input() enfocado = false;
 }

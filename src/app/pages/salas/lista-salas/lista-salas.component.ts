@@ -1,3 +1,6 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { AccionesSeguridadService } from 'src/app/shared/services/acciones-seguridad.service';
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
@@ -18,6 +21,14 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaSalasComponent {
+  /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
+  /** Salas activas en la página cargada (encabezado). */
+  get activosPagina(): number {
+    return (this.paginaActualData || []).filter((s: any) => Number(s?.estatus) === 1).length;
+  }
   public mensajeAgrupar: string = 'Arrastre un encabezado de columna aquí para agrupar por esa columna';
   public listaSalas: any;
   public showFilterRow: boolean;
@@ -92,12 +103,13 @@ export class ListaSalasComponent {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusSalaId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.salasService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusSalaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La sala ha sido activada.`,
                 icon: 'success',
@@ -110,9 +122,9 @@ export class ListaSalasComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -138,12 +150,13 @@ export class ListaSalasComponent {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusSalaId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.salasService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusSalaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La sala ha sido desactivada.`,
                 icon: 'success',
@@ -155,9 +168,9 @@ export class ListaSalasComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -221,8 +234,8 @@ export class ListaSalasComponent {
           this.paginaActualData = dataTransformada;
 
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (err) {
           this.loading = false;
@@ -287,7 +300,7 @@ export class ListaSalasComponent {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',
@@ -318,17 +331,17 @@ export class ListaSalasComponent {
     const modalHtml = `
       <div class="map-modal-container">
         <div id="map-modal-view" style="width: 100%; height: 450px; border-radius: 12px; overflow: hidden; margin: 16px 0;"></div>
-        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
-          <button id="btn-cerrar-ubicacion" type="button" class="btn-alt btn-alt--cancel">
-            <i class="fas fa-times"></i>
-            <span>Cerrar</span>
+        <div class="mm-foot">
+          <button id="btn-cerrar-ubicacion" type="button" class="ap-btn ap-btn--ghost">
+            <span class="ap-btn-icon"><i class="fas fa-times"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cerrar</span><span class="ap-btn-desc">Volver al listado</span></span>
           </button>
         </div>
       </div>
     `;
 
     Swal.fire({
-      title: `<div style="display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap;"><i class="fas fa-map-marker-alt" style="color: #ff1a5b; font-size: 24px;"></i><span style="color: #fff; font-size: 18px; font-weight: 500;">Ubicación: ${nombreSala}</span></div>`,
+      title: `<div class="mm-head"><span class="mm-ico"><i class="fas fa-map-marker-alt"></i></span><span class="mm-txt"><span class="mm-tit">Ubicación de la Sala</span><span class="mm-sub">${nombreSala}</span></span></div>`,
       html: modalHtml,
       width: '90%',
       background: '#0d121d',

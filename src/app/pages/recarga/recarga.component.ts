@@ -115,19 +115,19 @@ export class RecargaComponent implements OnInit {
     this.recargaForm = this.fb.group({
       idCaja: [null, Validators.required],
       idMonedero: [null, Validators.required],
-      monto: ['', [Validators.required, Validators.min(0.01)]]
+      monto: ['', [Validators.required, Validators.min(0.01), RecargaComponent.dosDecimales]]
     });
 
     this.abrirTurnoForm = this.fb.group({
       idCaja: [null, Validators.required],
       idTesoreria: [null, Validators.required],
       idEstatusTurno: [null, Validators.required],
-      fondoInicial: ['', [Validators.required, Validators.min(0)]]
+      fondoInicial: ['', [Validators.required, Validators.min(0), RecargaComponent.dosDecimales]]
     });
 
     this.cerrarTurnoForm = this.fb.group({
       idTurno: [null],
-      fondoContado: ['', [Validators.required, Validators.min(0)]],
+      fondoContado: ['', [Validators.required, Validators.min(0), RecargaComponent.dosDecimales]],
       motivo: [''],
       observaciones: ['']
     });

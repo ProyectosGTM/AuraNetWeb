@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { catchError, EMPTY } from 'rxjs';
@@ -5,6 +6,7 @@ import { AuthenticationService } from '../../../core/services/auth.service';
 import { Credentials } from '../../../entities/Credentials';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 
 @Component({
   selector: 'app-login',
@@ -88,22 +90,24 @@ export class LoginComponent implements OnInit {
 
     this.credentials = this.loginForm.value;
 
+    CargandoGlobal.mostrar('Iniciando Sesión');
     this.auth.authenticate(this.credentials).pipe(
       catchError((error) => {
         this.loading = false;
         this.textLogin = 'Iniciar Sesión';
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',
-          text: error.error,
+          text: mensajeError(error),
           confirmButtonText: 'Entendido',
           allowOutsideClick: false,
           allowEscapeKey: false
         });
         return EMPTY;
       })
-    ).subscribe((result: any) => {
+    ).subscribe(async (result: any) => {
+            await CargandoGlobal.terminar();
       this.loading = false;
       this.textLogin = 'Iniciar Sesión';
       // Segundo factor activo: no llega token, llega un desafío (§13.1).
@@ -124,6 +128,42 @@ export class LoginComponent implements OnInit {
   tokenDesafio: string | null = null;
   codigoMfa = '';
   errorMfa: string | null = null;
+  /** Forma de verificarse: código de la app (6 dígitos) o código de respaldo (XXXX-XXXX). */
+  mfaModo: 'app' | 'respaldo' = 'app';
+  /** Lo tecleado sin guiones (lo que se dibuja en las casillas). */
+  mfaRaw = '';
+  mfaFoco = false;
+
+  get mfaLargo(): number { return this.mfaModo === 'app' ? 6 : 8; }
+  get mfaCasillas(): number[] { return Array.from({ length: this.mfaLargo }, (_, i) => i); }
+
+  cambiarModoMfa(modo: 'app' | 'respaldo'): void {
+    if (this.mfaModo === modo) return;
+    this.mfaModo = modo;
+    this.mfaRaw = '';
+    this.codigoMfa = '';
+    this.errorMfa = null;
+    this.cdr.detectChanges();
+    setTimeout(() => (document.getElementById('mfaCodigo') as HTMLInputElement | null)?.focus());
+  }
+
+  /** Normaliza lo tecleado o pegado según la forma elegida. */
+  onMfaTecleo(valor: string): void {
+    const limpio = this.mfaModo === 'app'
+      ? (valor || '').replace(/\D/g, '')
+      : (valor || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    this.mfaRaw = limpio.slice(0, this.mfaLargo);
+    this.codigoMfa = this.mfaModo === 'app' || this.mfaRaw.length <= 4
+      ? this.mfaRaw
+      : this.mfaRaw.slice(0, 4) + '-' + this.mfaRaw.slice(4);
+    if (this.errorMfa) this.errorMfa = null;
+    this.cdr.detectChanges();
+  }
+
+  onMfaFoco(foco: boolean): void {
+    this.mfaFoco = foco;
+    this.cdr.detectChanges();
+  }
 
   /** 6 dígitos de la app o un código de respaldo XXXX-XXXX. */
   get codigoMfaValido(): boolean {
@@ -136,25 +176,35 @@ export class LoginComponent implements OnInit {
     if (!this.tokenDesafio || !this.codigoMfaValido || this.loading) return;
     this.loading = true;
     this.errorMfa = null;
+    CargandoGlobal.mostrar('Verificando');
     this.auth.validarSegundoFactor({ tokenDesafio: this.tokenDesafio, codigo: this.codigoMfa.trim().toUpperCase() }).subscribe({
-      next: (result: any) => {
+      next: async (result: any) => {
+        // Cargando (mínimo 1 s) y después se entra al sistema
+        await CargandoGlobal.terminar();
         this.loading = false;
         this.tokenDesafio = null;
         this.finalizarLogin(result);
       },
-      error: (err: any) => {
+      error: async (err: any) => {
         this.loading = false;
         this.codigoMfa = '';
-        // 401 sin código = el desafío venció (5 min): volver al paso 1.
-        if (err?.status === 401 && !err?.codigo) {
+        this.mfaRaw = '';
+        const mensaje = typeof err?.error === 'string' ? err.error : '';
+        // Solo si el desafío venció (5 min) se regresa al paso de usuario y contraseña.
+        const vencido = /venci|expir|desaf/i.test(mensaje) || /DESAFIO|VENCID|EXPIR/i.test(err?.codigo || '');
+        if (vencido) {
+          await alertaTrasCargando({ background: '#0d121d', icon: 'warning', title: '¡Tiempo Agotado!', text: 'El código expiró. Vuelve a iniciar sesión.', confirmButtonText: 'Entendido' });
           this.cancelarMfa();
-          Swal.fire({ background: '#0d121d', icon: 'warning', title: '¡Tiempo Agotado!', text: 'El código expiró. Vuelve a iniciar sesión.', confirmButtonText: 'Entendido' });
+          this.cdr.detectChanges();
           return;
         }
+        // Código incorrecto o ya usado: se queda en este paso para intentarlo de nuevo
         this.errorMfa = err?.codigo === 'CODIGO_2FA_USADO'
           ? 'Ese código ya se usó. Espera el siguiente en tu app.'
-          : (err?.error || 'Código incorrecto.');
-        this.cdr.markForCheck();
+          : (mensaje || 'Código incorrecto.');
+        this.cdr.detectChanges();
+        await alertaTrasCargando({ background: '#0d121d', icon: 'error', title: '¡Código Incorrecto!', text: this.errorMfa, confirmButtonText: 'Intentar de Nuevo' });
+        (document.getElementById('mfaCodigo') as HTMLInputElement | null)?.focus();
       }
     });
   }
@@ -173,12 +223,10 @@ export class LoginComponent implements OnInit {
     this.auth.setData(result);
 
     if (result?.debeCambiarPassword) {
-      Swal.fire({ background: '#0d121d', icon: 'info', title: 'Cambia tu Contraseña', text: 'Por seguridad debes cambiar tu contraseña antes de continuar.', confirmButtonText: 'Continuar', allowOutsideClick: false });
       this.router.navigate(['/account/cambiar-contrasena']);
       return;
     }
     if (result?.debeConfigurarSegundoFactor) {
-      Swal.fire({ background: '#0d121d', icon: 'info', title: 'Configura tu Segundo Factor', text: 'Tu rol requiere una app autenticadora para entrar al sistema.', confirmButtonText: 'Continuar', allowOutsideClick: false });
       this.router.navigate(['/account/segundo-factor']);
       return;
     }
@@ -231,10 +279,12 @@ export class LoginComponent implements OnInit {
 
     const payload = { userName: this.emailForm.get('userName')!.value };
 
+    CargandoGlobal.mostrar('Enviando Código');
     this.auth.recuperarAcceso(payload).subscribe({
-      next: (msg: string) => {
+      next: async (msg: string) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           color: 'white',
           icon: 'success',
@@ -250,9 +300,10 @@ export class LoginComponent implements OnInit {
         });
       },
       error: async (err) => {
+            await CargandoGlobal.terminar();
         const msg = await this.getErrorMessage(err);
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',
@@ -328,12 +379,14 @@ export class LoginComponent implements OnInit {
 
     const codigo = (this.verifyForm.get('codigo')!.value || '').toString().trim();
 
+    CargandoGlobal.mostrar('Verificando Código');
     this.auth.reenviarCodigo({ userName: this.emailForm.get('userName')!.value, codigo }).subscribe({
-      next: (msg: string) => {
+      next: async (msg: string) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
         this.otp = ['', '', '', '', '', ''];
         this.verifyForm.reset({ codigo: '' }, { emitEvent: false });
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'success',
           title: '¡Operación Exitosa!',
@@ -346,9 +399,10 @@ export class LoginComponent implements OnInit {
         });
       },
       error: async (err) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
         const msg = await this.getErrorMessage(err);
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',

@@ -20,7 +20,7 @@
     <div class="row min-vh-100 align-items-center justify-content-center g-0 py-4 py-lg-0">
 
       <!-- Escaparate -->
-      <div class="col-12 col-lg-6 col-xl-7 showcase d-flex flex-column align-items-center justify-content-center text-center px-3 px-md-5 mb-4 mb-lg-0">
+      <div class="col-12 col-lg-6 col-xl-7 showcase flex-column align-items-center justify-content-center text-center px-3 px-md-5 mb-4 mb-lg-0" [class.d-flex]="step !== 'mfa'" [class.d-none]="step === 'mfa'">
         <img src="assets/images/icono.png" alt="AuraNet" class="brand-logo mb-3" />
         <span class="badge-live mb-3"><i class="fas fa-circle"></i> Sala en línea</span>
         <h1 class="brand-title mb-2">Aura<span>Net</span></h1>
@@ -61,38 +61,83 @@
       </div>
 
       <!-- Acceso -->
-      <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4 px-3 px-sm-4">
-        <div class="login-card">
+      <div class="col-12 px-3 px-sm-4" [ngClass]="step === 'mfa' ? 'col-md-11 col-lg-10 col-xl-9 col-xxl-8' : 'col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4'">
+        <div class="login-card" [class.login-card--mfa]="step === 'mfa'">
           <div class="marquee" aria-hidden="true"></div>
 
           <div class="card-inner p-4 p-sm-5">
-            <div class="text-center mb-4">
-              <div class="card-emblem mx-auto mb-3"><i class="fas fa-dice"></i></div>
-              <h2 class="login-title mb-1">Iniciar Sesión</h2>
-              <p class="login-subtitle mb-0">Ingresa tus credenciales para entrar a la sala</p>
+            <!-- Se vuelve a crear al cambiar de paso para repetir su entrada -->
+            <div class="text-center mb-4" *ngFor="let paso of [step]">
+              <div class="card-emblem mx-auto mb-3"><i class="fas" [ngClass]="step === 'mfa' ? 'fa-user-shield' : 'fa-dice'"></i></div>
+              <h2 class="login-title mb-1">{{ step === 'mfa' ? 'Verificación en Dos Pasos' : 'Iniciar Sesión' }}</h2>
+              <p class="login-subtitle mb-0">{{ step === 'mfa' ? 'Confirma que eres tú para terminar de entrar' : 'Ingresa tus credenciales para entrar a la sala' }}</p>
             </div>
 
             <!-- Paso 2: segundo factor (§13.1) -->
-            <form *ngIf="step === 'mfa'" (ngSubmit)="onVerificarMfa($event)" novalidate>
-              <div class="mb-3">
-                <label class="form-label lbl" for="mfaCodigo">Código de tu App Autenticadora</label>
-                <div class="input-neon">
-                  <i class="fas fa-shield-alt"></i>
-                  <input id="mfaCodigo" name="mfaCodigo" [(ngModel)]="codigoMfa" type="text" class="form-control"
-                         inputmode="numeric" maxlength="9" autocomplete="one-time-code"
-                         placeholder="123456 o XXXX-XXXX" />
-                </div>
-                <small class="d-block mt-2" style="color: rgba(255,255,255,.6)">
-                  Abre Google o Microsoft Authenticator. También puedes usar uno de tus códigos de respaldo.
-                </small>
-                <small class="d-block mt-2" style="color: #f46a6a" *ngIf="errorMfa"><i class="fas fa-exclamation-circle me-1"></i>{{ errorMfa }}</small>
-              </div>
-              <button class="btn-jackpot w-100" type="submit" [disabled]="!codigoMfaValido || loading">
-                <ng-container *ngIf="!loading"><span>Verificar</span><i class="fas fa-check ms-2"></i></ng-container>
-                <ng-container *ngIf="loading"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Verificando...</ng-container>
-              </button>
-              <div class="d-flex justify-content-center mt-3">
-                <a class="link-soft" href="javascript:void(0)" (click)="cancelarMfa()"><i class="fas fa-arrow-left me-1"></i>Volver</a>
+            <form *ngIf="step === 'mfa'" class="mfa" (ngSubmit)="onVerificarMfa($event)" novalidate>
+              <div class="mfa-grid">
+                <!-- Código -->
+                <section class="mfa-panel mfa-panel--codigo">
+                  <span class="mfa-panel-tit"><i class="fas fa-key"></i>Ingresa tu Código</span>
+                  <!-- Forma de verificarse -->
+                  <div class="mfa-modo" role="tablist">
+                    <button type="button" role="tab" class="mfa-modo-op" [class.mfa-modo-op--on]="mfaModo === 'app'" (click)="cambiarModoMfa('app')">
+                      <i class="fas fa-mobile-alt"></i>App de Autenticación
+                    </button>
+                    <button type="button" role="tab" class="mfa-modo-op mfa-modo-op--oro" [class.mfa-modo-op--on]="mfaModo === 'respaldo'" (click)="cambiarModoMfa('respaldo')">
+                      <i class="fas fa-life-ring"></i>Código de Respaldo
+                    </button>
+                  </div>
+
+                  <label class="mfa-otp" [class.mfa-otp--respaldo]="mfaModo === 'respaldo'" [class.mfa-otp--error]="errorMfa"
+                    for="mfaCodigo" [attr.aria-label]="mfaModo === 'app' ? 'Código de 6 dígitos' : 'Código de respaldo'">
+                    <input id="mfaCodigo" name="mfaCodigo" class="mfa-otp-input" type="text"
+                      [ngModel]="mfaRaw" (ngModelChange)="onMfaTecleo($event)"
+                      (focus)="onMfaFoco(true)" (blur)="onMfaFoco(false)"
+                      [attr.inputmode]="mfaModo === 'app' ? 'numeric' : 'text'"
+                      [attr.maxlength]="mfaModo === 'app' ? 6 : 9"
+                      [attr.autocomplete]="mfaModo === 'app' ? 'one-time-code' : 'off'" autocapitalize="characters" />
+                    <ng-container *ngFor="let i of mfaCasillas">
+                      <span class="mfa-otp-guion" *ngIf="mfaModo === 'respaldo' && i === 4" aria-hidden="true">–</span>
+                      <span class="mfa-otp-caja"
+                        [class.mfa-otp-caja--llena]="mfaRaw.length > i"
+                        [class.mfa-otp-caja--activa]="mfaFoco && mfaRaw.length === i">{{ mfaRaw[i] || '' }}</span>
+                    </ng-container>
+                  </label>
+                  <span class="mfa-hint"><i class="fas fa-info-circle"></i>{{ mfaModo === 'app' ? 'Escribe los 6 dígitos que muestra tu app ahora.' : 'Escribe uno de tus códigos de respaldo; cada uno sirve una sola vez.' }}</span>
+
+                  <div class="mfa-alerta" *ngIf="errorMfa" role="alert">
+                    <span class="mfa-alerta-ico"><i class="fas fa-times"></i></span>
+                    <span class="mfa-alerta-txt"><b>No Pudimos Verificarte</b>{{ errorMfa }}</span>
+                  </div>
+                  <button class="btn-jackpot w-100 mt-auto" type="submit" [disabled]="!codigoMfaValido || loading">
+                    <ng-container *ngIf="!loading"><span>Verificar</span><i class="fas fa-check ms-2"></i></ng-container>
+                    <ng-container *ngIf="loading"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Verificando...</ng-container>
+                  </button>
+                  <a class="link-soft mfa-volver" href="javascript:void(0)" (click)="cancelarMfa()"><i class="fas fa-arrow-left me-1"></i>Volver</a>
+                </section>
+
+                <!-- Formas de verificarse -->
+                <section class="mfa-panel mfa-panel--formas">
+                  <span class="mfa-panel-tit"><i class="fas fa-unlock-alt"></i>Elige Cómo Verificarte</span>
+                  <div class="mfa-op" role="button" tabindex="0" [class.mfa-op--on]="mfaModo === 'app'" (click)="cambiarModoMfa('app')" (keydown.enter)="cambiarModoMfa('app')">
+                    <span class="mfa-op-ico"><i class="fas fa-mobile-alt"></i></span>
+                    <span class="mfa-op-txt">
+                      <b class="mfa-op-tit">App de Autenticación</b>
+                      <span class="mfa-op-desc">Abre Google o Microsoft Authenticator y escribe el código que aparece.</span>
+                    </span>
+                    <span class="mfa-op-chip"><i class="fas fa-hashtag"></i>6 Dígitos</span>
+                  </div>
+                  <span class="mfa-o" aria-hidden="true"><span>o</span></span>
+                  <div class="mfa-op mfa-op--oro" role="button" tabindex="0" [class.mfa-op--on]="mfaModo === 'respaldo'" (click)="cambiarModoMfa('respaldo')" (keydown.enter)="cambiarModoMfa('respaldo')">
+                    <span class="mfa-op-ico"><i class="fas fa-life-ring"></i></span>
+                    <span class="mfa-op-txt">
+                      <b class="mfa-op-tit">Código de Respaldo</b>
+                      <span class="mfa-op-desc">Si no tienes tu teléfono a la mano, usa uno de tus códigos guardados.</span>
+                    </span>
+                    <span class="mfa-op-chip"><i class="fas fa-key"></i>XXXX-XXXX</span>
+                  </div>
+                </section>
               </div>
             </form>
 
@@ -132,12 +177,12 @@
                 </ng-container>
               </button>
 
-              <div class="divider my-4"><span>o</span></div>
+              <!-- <div class="divider my-4"><span>o</span></div> -->
 
-              <p class="text-center foot mb-0">
+              <!-- <p class="text-center foot mb-0">
                 ¿No tienes cuenta?
                 <a class="link-accent" [routerLink]="['/account','afiliacion']">Crear cuenta</a>
-              </p>
+              </p> -->
             </form>
           </div>
         </div>
@@ -148,4 +193,3 @@
   </div>
 </div>
 
-<app-cargando [visible]="loading" texto="Iniciando Sesión"></app-cargando>

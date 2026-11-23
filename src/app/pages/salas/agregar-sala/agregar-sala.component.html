@@ -1,35 +1,38 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">J<br>♥</span><span class="ap-corner br">J<br>♥</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idSala ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Salas</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idSala ? 'Editar' : 'Nueva' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
     <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-plus"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ title }}</h4>
-              <p class="title-subtitle">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-building"></i>Información de la Sala</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
           <form [formGroup]="salaForm" autocomplete="off">
             <div class="col-12">
               <!-- Sección: Información General -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-info-circle"></i>
-                  </div>
-                  <h5 class="section-title">Información General</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-info-circle"></i></div>
+                  <h5 class="cs-title">Información General</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
                 <div class="row mt-0">
                   <div class="col-12 col-lg-3">
@@ -85,16 +88,15 @@
               </div>
 
               <!-- Sección: Dirección -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-map-marker-alt"></i>
-                  </div>
-                  <h5 class="section-title">Dirección del Lugar</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-map-marker-alt"></i></div>
+                  <h5 class="cs-title">Dirección del Lugar</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
                 <div class="row mt-0">
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12">
                     <label class="field">
                       <span class="field-label text-white">Dirección</span>
                       <div class="input-sleek">
@@ -193,16 +195,15 @@
               </div>
 
               <!-- Sección: Datos del Lugar -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-building"></i>
-                  </div>
-                  <h5 class="section-title">Datos del Lugar</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♣</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-building"></i></div>
+                  <h5 class="cs-title">Datos del Lugar</h5>
+                  <div class="cs-line"><span aria-hidden="true">♣</span></div>
                 </div>
                 <div class="row mt-0">
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-4">
                     <label class="field">
                       <span class="field-label text-white">Metros Cuadrados</span>
                       <div class="input-sleek">
@@ -212,9 +213,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-4">
                     <label class="field">
-                      <span class="field-label text-white">Número Niveles</span>
+                      <span class="field-label text-white">Número de Niveles</span>
                       <div class="input-sleek">
                         <i class="fas fa-layer-group"></i>
                         <input formControlName="numeroNiveles" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
@@ -222,9 +223,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-4">
                     <label class="field">
-                      <span class="field-label text-white">Capacidad Personas</span>
+                      <span class="field-label text-white">Capacidad de Personas</span>
                       <div class="input-sleek">
                         <i class="fas fa-users"></i>
                         <input formControlName="capacidadPersonas" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
@@ -232,7 +233,7 @@
                       </div>
                     </label>
                   </div>
-                  <!-- <div class="col-12 col-lg-3">
+                  <!-- <div class="col-12 col-md-6">
                   <label class="field">
                     <span class="field-label text-white">Plano Arquitectónico</span>
                     <div class="input-sleek">
@@ -243,9 +244,9 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-lg-3">
+                <div class="col-12 col-md-6">
                   <label class="field">
-                    <span class="field-label text-white">Plano Distribución</span>
+                    <span class="field-label text-white">Plano de Distribución</span>
                     <div class="input-sleek">
                       <i class="fas fa-project-diagram"></i>
                       <input formControlName="planoDistribucion" class="sleek-control" type="text"
@@ -258,18 +259,17 @@
               </div>
 
               <!-- Sección: Licencia y Contrato -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-file-contract"></i>
-                  </div>
-                  <h5 class="section-title">Licencia y Contrato</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--pink">
+                <span class="cs-suit" aria-hidden="true">♥</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-file-contract"></i></div>
+                  <h5 class="cs-title">Licencia y Contrato</h5>
+                  <div class="cs-line"><span aria-hidden="true">♥</span></div>
                 </div>
                 <div class="row mt-0">
                   <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Fecha Vencimiento Licencia</span>
+                      <span class="field-label text-white">Fecha de Vencimiento de Licencia</span>
                       <dx-date-box
                         formControlName="fechaVencimientoLicencia"
                         type="date"
@@ -300,7 +300,7 @@
                   </div>
                   <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Estatus Licencia</span>
+                      <span class="field-label text-white">Estatus de Licencia</span>
                       <dx-select-box
                         [dataSource]="idEstatusLicItems"
                         displayExpr="text"
@@ -313,9 +313,9 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Fecha Inicio Contrato</span>
+                      <span class="field-label text-white">Fecha de Inicio de Contrato</span>
                       <dx-date-box
                         formControlName="fechaInicioContrato"
                         type="date"
@@ -329,9 +329,9 @@
                       </dx-date-box>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Fecha Fin Contrato</span>
+                      <span class="field-label text-white">Fecha de Fin de Contrato</span>
                       <dx-date-box
                         formControlName="fechaFinContrato"
                         type="date"
@@ -350,217 +350,44 @@
             </div>
 
             <!-- Sección: Documentos -->
-            <div class="form-section mt-5">
-              <div class="section-header">
-                <div class="section-icon">
-                  <i class="fas fa-folder-open"></i>
+            <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-folder-open"></i></div>
+                  <h5 class="cs-title">Documentos</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <h5 class="section-title">Documentos</h5>
-                <div class="section-line"></div>
-              </div>
-              <div class="row g-3 mt-0">
-                <div class="col-12 col-md-6 col-lg-3 mt-2">
-                  <div class="pf-uploader" [class.has-file]="logotipoPreviewUrl || logotipoFileName"
-                    [class.dragging]="logotipoDragging" (click)="openLogotipoFilePicker()"
-                    (dragover)="onLogotipoDragOver($event)" (dragleave)="onLogotipoDragLeave($event)"
-                    (drop)="onLogotipoDrop($event)">
-                    <div class="pf-top">
-                      <div class="pf-title">
-                        <i class="fas fa-image"></i>
-                        <span>Logotipo</span>
-                      </div>
-                      <div class="pf-badge">3 MB</div>
-                    </div>
-                    <div class="pf-mid" *ngIf="logotipoPreviewUrl || logotipoFileName; else logotipoEmpty">
-                      <div class="pf-hero" *ngIf="logotipoPreviewUrl">
-                        <img [src]="logotipoPreviewUrl" alt="Logotipo" />
-                      </div>
-                      <div class="file-name" *ngIf="logotipoFileName">{{ logotipoFileName }}</div>
-                      <div class="pf-actions" (click)="$event.stopPropagation()">
-                        <button type="button" class="pf-btn pf-btn--primary" (click)="openLogotipoFilePicker()">
-                          <i class="fas fa-sync-alt"></i>
-                          <span>Reemplazar</span>
-                        </button>
-                        <button type="button" class="pf-btn pf-btn--ghost" (click)="clearLogotipo($event)">
-                          <i class="fas fa-trash"></i>
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    </div>
-                    <ng-template #logotipoEmpty>
-                      <div class="pf-empty">
-                        <div class="pf-orb">
-                          <i class="fas fa-cloud-upload-alt"></i>
-                        </div>
-                        <div class="pf-copy">
-                          <div class="pf-main">Subir logotipo</div>
-                          <div class="pf-sub">Arrastra o haz clic · JPG/PNG/WEBP</div>
-                        </div>
-                        <div class="pf-cta">
-                          <span>Seleccionar</span>
-                          <i class="fas fa-arrow-right"></i>
-                        </div>
-                      </div>
-                    </ng-template>
-                    <input type="file" #logotipoFileInput accept=".jpg,.jpeg,.png,.webp" hidden
-                      (change)="onLogotipoSelected($event)" />
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--gold" [class.is-loaded]="docTiene('logotipo')" data-campo-destino="logotipo" [class.is-drag]="logotipoDragging"
+                    (click)="openLogotipoFilePicker()" (dragover)="onLogotipoDragOver($event)"
+                    (dragleave)="onLogotipoDragLeave($event)" (drop)="onLogotipoDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'logotipo', titulo: 'Logotipo', icono: 'fa-image', peso: '3 MB', accion: 'Subir logotipo' }"></ng-container>
+                    <input type="file" #logotipoFileInput accept=".jpg,.jpeg,.png,.webp" hidden (change)="onLogotipoSelected($event)" />
                   </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3 mt-2">
-                  <div class="pf-uploader" [class.has-file]="licenciaPreviewUrl || licenciaFileName"
-                    [class.dragging]="licenciaDragging" (click)="openLicenciaFilePicker()"
-                    (dragover)="onLicenciaDragOver($event)" (dragleave)="onLicenciaDragLeave($event)"
-                    (drop)="onLicenciaDrop($event)">
-                    <div class="pf-top">
-                      <div class="pf-title">
-                        <i class="fas fa-file-signature"></i>
-                        <span>Licencia de Operación</span>
-                      </div>
-                      <div class="pf-badge">5 MB</div>
-                    </div>
-                    <div class="pf-mid" *ngIf="licenciaPreviewUrl || licenciaFileName; else licenciaEmpty">
-                      <div class="pf-hero" *ngIf="licenciaPreviewUrl">
-                        <img [src]="licenciaPreviewUrl" alt="Licencia" />
-                      </div>
-                      <div class="file-name" *ngIf="licenciaFileName">{{ licenciaFileName }}</div>
-                      <div class="pf-actions" (click)="$event.stopPropagation()">
-                        <button type="button" class="pf-btn pf-btn--primary" (click)="openLicenciaFilePicker()">
-                          <i class="fas fa-sync-alt"></i>
-                          <span>Reemplazar</span>
-                        </button>
-                        <button type="button" class="pf-btn pf-btn--ghost" (click)="clearLicencia($event)">
-                          <i class="fas fa-trash"></i>
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    </div>
-                    <ng-template #licenciaEmpty>
-                      <div class="pf-empty">
-                        <div class="pf-orb">
-                          <i class="fas fa-cloud-upload-alt"></i>
-                        </div>
-                        <div class="pf-copy">
-                          <div class="pf-main">Subir licencia</div>
-                          <div class="pf-sub">Arrastra o haz clic · PDF/JPG/PNG/WEBP</div>
-                        </div>
-                        <div class="pf-cta">
-                          <span>Seleccionar</span>
-                          <i class="fas fa-arrow-right"></i>
-                        </div>
-                      </div>
-                    </ng-template>
-                    <input type="file" #licenciaFileInput accept=".pdf,.jpg,.jpeg,.png,.webp" hidden
-                      (change)="onLicenciaSelected($event)" />
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--red" [class.is-loaded]="docTiene('licencia')" data-campo-destino="licenciaOperacion" [class.is-drag]="licenciaDragging"
+                    (click)="openLicenciaFilePicker()" (dragover)="onLicenciaDragOver($event)"
+                    (dragleave)="onLicenciaDragLeave($event)" (drop)="onLicenciaDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'licencia', titulo: 'Licencia de Operación', icono: 'fa-file-signature', peso: '5 MB', accion: 'Subir licencia' }"></ng-container>
+                    <input type="file" #licenciaFileInput accept=".pdf,.jpg,.jpeg,.png,.webp" hidden (change)="onLicenciaSelected($event)" />
                   </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3 mt-2">
-                  <div class="pf-uploader" [class.has-file]="planoPreviewUrl || planoFileName"
-                    [class.dragging]="planoDragging" (click)="openPlanoFilePicker()"
-                    (dragover)="onPlanoDragOver($event)" (dragleave)="onPlanoDragLeave($event)"
-                    (drop)="onPlanoDrop($event)">
-
-                    <div class="pf-top">
-                      <div class="pf-title">
-                        <i class="fas fa-drafting-compass"></i>
-                        <span>Plano arquitectónico</span>
-                      </div>
-                      <div class="pf-badge">3 MB</div>
-                    </div>
-
-                    <div class="pf-mid" *ngIf="planoPreviewUrl || planoFileName; else planoEmpty">
-                      <div class="pf-hero" *ngIf="planoPreviewUrl">
-                        <img [src]="planoPreviewUrl" alt="Plano arquitectónico" />
-                      </div>
-
-                      <div class="file-name" *ngIf="planoFileName">{{ planoFileName }}</div>
-
-                      <div class="pf-actions" (click)="$event.stopPropagation()">
-                        <button type="button" class="pf-btn pf-btn--primary" (click)="openPlanoFilePicker()">
-                          <i class="fas fa-sync-alt"></i>
-                          <span>Reemplazar</span>
-                        </button>
-
-                        <button type="button" class="pf-btn pf-btn--ghost" (click)="clearPlanoFile($event)">
-                          <i class="fas fa-trash"></i>
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <ng-template #planoEmpty>
-                      <div class="pf-empty">
-                        <div class="pf-orb">
-                          <i class="fas fa-cloud-upload-alt"></i>
-                        </div>
-                        <div class="pf-copy">
-                          <div class="pf-main">Subir plano</div>
-                          <div class="pf-sub">Arrastra o haz clic · JPG/PNG/WEBP/PDF</div>
-                        </div>
-                        <div class="pf-cta">
-                          <span>Seleccionar</span>
-                          <i class="fas fa-arrow-right"></i>
-                        </div>
-                      </div>
-                    </ng-template>
-
-                    <input type="file" #planoFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden
-                      (change)="onPlanoFileSelected($event)" />
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--blue" [class.is-loaded]="docTiene('plano')" data-campo-destino="planoArquitectonico" [class.is-drag]="planoDragging"
+                    (click)="openPlanoFilePicker()" (dragover)="onPlanoDragOver($event)"
+                    (dragleave)="onPlanoDragLeave($event)" (drop)="onPlanoDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'plano', titulo: 'Plano Arquitectónico', icono: 'fa-drafting-compass', peso: '3 MB', accion: 'Subir plano' }"></ng-container>
+                    <input type="file" #planoFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden (change)="onPlanoFileSelected($event)" />
                   </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3 mt-2">
-                  <div class="pf-uploader" [class.has-file]="planoDistribucionPreviewUrl || planoDistribucionFileName"
-                    [class.dragging]="planoDistribucionDragging" (click)="openPlanoDistribucionFilePicker()"
-                    (dragover)="onPlanoDistribucionDragOver($event)" (dragleave)="onPlanoDistribucionDragLeave($event)"
-                    (drop)="onPlanoDistribucionDrop($event)">
-
-                    <div class="pf-top">
-                      <div class="pf-title">
-                        <i class="fas fa-project-diagram"></i>
-                        <span>Plano distribución</span>
-                      </div>
-                      <div class="pf-badge">3 MB</div>
-                    </div>
-
-                    <div class="pf-mid"
-                      *ngIf="planoDistribucionPreviewUrl || planoDistribucionFileName; else planoDistribucionEmpty">
-                      <div class="pf-hero" *ngIf="planoDistribucionPreviewUrl">
-                        <img [src]="planoDistribucionPreviewUrl" alt="Plano distribución" />
-                      </div>
-
-                      <div class="file-name" *ngIf="planoDistribucionFileName">{{ planoDistribucionFileName }}</div>
-
-                      <div class="pf-actions" (click)="$event.stopPropagation()">
-                        <button type="button" class="pf-btn pf-btn--primary"
-                          (click)="openPlanoDistribucionFilePicker()">
-                          <i class="fas fa-sync-alt"></i>
-                          <span>Reemplazar</span>
-                        </button>
-
-                        <button type="button" class="pf-btn pf-btn--ghost" (click)="clearPlanoDistribucionFile($event)">
-                          <i class="fas fa-trash"></i>
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <ng-template #planoDistribucionEmpty>
-                      <div class="pf-empty">
-                        <div class="pf-orb">
-                          <i class="fas fa-cloud-upload-alt"></i>
-                        </div>
-                        <div class="pf-copy">
-                          <div class="pf-main">Subir plano distribución</div>
-                          <div class="pf-sub">Arrastra o haz clic · JPG/PNG/WEBP/PDF</div>
-                        </div>
-                        <div class="pf-cta">
-                          <span>Seleccionar</span>
-                          <i class="fas fa-arrow-right"></i>
-                        </div>
-                      </div>
-                    </ng-template>
-
-                    <input type="file" #planoDistribucionFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden
-                      (change)="onPlanoDistribucionFileSelected($event)" />
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--green" [class.is-loaded]="docTiene('planoDistribucion')" data-campo-destino="planoDistribucion" [class.is-drag]="planoDistribucionDragging"
+                    (click)="openPlanoDistribucionFilePicker()" (dragover)="onPlanoDistribucionDragOver($event)"
+                    (dragleave)="onPlanoDistribucionDragLeave($event)" (drop)="onPlanoDistribucionDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'planoDistribucion', titulo: 'Plano de Distribución', icono: 'fa-th-large', peso: '3 MB', accion: 'Subir plano' }"></ng-container>
+                    <input type="file" #planoDistribucionFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden (change)="onPlanoDistribucionFileSelected($event)" />
                   </div>
                 </div>
               </div>
@@ -568,19 +395,94 @@
           </form>
         </div>
 
-        <div class="row mt-4">
-          <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-            <button (click)="submit()" type="button" class="btn-alt btn-alt--success" [disabled]="loading">
-              <i class="fas fa-check"></i>
-              <span>{{ submitButton }}</span>
-            </button>
-            <button (click)="regresar()" type="button" class="btn-alt btn-alt--cancel" [disabled]="loading">
-              <i class="fas fa-times"></i>
-              <span>Cancelar</span>
-            </button>
-          </div>
-        </div>
-      </div>
+        <footer class="ap-form-foot">
+          <button (click)="regresar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idSala ? 'Aplicar los cambios' : 'Registrar la sala' }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>
+
+<!-- ================= Cuerpo de cada documento ================= -->
+<ng-template #docCuerpo let-k="k" let-titulo="titulo" let-icono="icono" let-peso="peso" let-accion="accion">
+  <header class="dc-head">
+    <span class="dc-ico"><i class="fas" [ngClass]="icono"></i></span>
+    <span class="dc-title">{{ titulo }}</span>
+    <span class="dc-peso">{{ peso }}</span>
+  </header>
+
+  <!-- Sin archivo -->
+  <div class="dc-stage dc-stage--vacio" *ngIf="!docTiene(k); else conArchivo">
+    <span class="dc-orb"><i class="fas fa-cloud-upload-alt"></i></span>
+    <span class="dc-main">{{ accion }}</span>
+    <span class="dc-sub">Arrastra o haz clic · JPG/PNG/WEBP/PDF</span>
+    <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
+  </div>
+
+  <!-- Con archivo -->
+  <ng-template #conArchivo>
+    <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc(k, titulo, $event)" [attr.aria-label]="'Ver ' + titulo">
+      <img *ngIf="docTipo(k) === 'image' && docFuente(k); else noImagen" class="dc-img" [src]="docFuente(k)" [alt]="titulo" />
+      <ng-template #noImagen>
+        <span class="dc-placeholder"><i class="fas" [ngClass]="docTipo(k) === 'pdf' ? 'fa-file-pdf' : 'fa-file'"></i></span>
+        <iframe *ngIf="docTipo(k) === 'pdf' && docMiniatura(k) as mini" class="dc-pdf" [src]="mini" [title]="titulo" tabindex="-1"></iframe>
+      </ng-template>
+      <span class="dc-tipo">{{ docTipo(k) === 'image' ? 'imagen' : docTipo(k) === 'pdf' ? 'pdf' : 'archivo' }}</span>
+      <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+    </button>
+    <div class="dc-foot" (click)="$event.stopPropagation()">
+      <span class="dc-nombre" [title]="docNombre(k)"><i class="fas fa-check-circle"></i><span>{{ docNombre(k) }}</span></span>
+      <div class="dc-acciones">
+        <button type="button" class="dc-btn" (click)="docSeleccionar(k)"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+        <button type="button" class="dc-btn dc-btn--quitar" (click)="docQuitar(k, $event)"><i class="fas fa-trash"></i>Eliminar</button>
+      </div>
+    </div>
+  </ng-template>
+</ng-template>
+
+<!-- ================= Modal de vista previa ================= -->
+<div class="dm-fondo" *ngIf="docModal as m" (click)="cerrarDoc()">
+  <div class="dm" role="dialog" aria-modal="true" [attr.aria-label]="m.titulo" (click)="$event.stopPropagation()">
+    <header class="dm-head">
+      <span class="dm-ico"><i class="fas" [ngClass]="m.tipo === 'image' ? 'fa-image' : 'fa-file-pdf'"></i></span>
+      <div class="dm-textos">
+        <h3 class="dm-titulo">{{ m.titulo }}</h3>
+        <span class="dm-nombre">{{ m.nombre }}</span>
+      </div>
+      <button type="button" class="dm-cerrar" (click)="cerrarDoc()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="dm-cuerpo">
+      <img *ngIf="m.tipo === 'image' && m.src" class="dm-img" [src]="m.src" [alt]="m.titulo" />
+      <iframe *ngIf="m.tipo === 'pdf' && m.seguro" class="dm-pdf" [src]="m.seguro" [title]="m.titulo"></iframe>
+      <div *ngIf="(m.tipo !== 'image' && m.tipo !== 'pdf') || !m.src" class="dm-vacio">
+        <i class="fas fa-file"></i>
+        <span>Este archivo no se puede previsualizar aquí.</span>
+      </div>
+    </div>
+    <footer class="dm-pie">
+      <a *ngIf="m.src" class="dm-abrir" [href]="m.src" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Abrir en otra pestaña</a>
+      <button type="button" class="dm-listo" (click)="cerrarDoc()">Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Sala"
+  icon="fas fa-building"
+  [editing]="!!idSala"
+  [name]="salaForm.value.nombre"
+  [subtitle]="salaForm.value.nombreComercial"
+  [image]="previewLogo"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>

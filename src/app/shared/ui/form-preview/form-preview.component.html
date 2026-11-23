@@ -19,6 +19,28 @@
     <div class="fp-main">
       <!-- Credencial -->
       <aside class="fp-side">
+        <!-- Plano de zona (en lugar de la credencial) -->
+        <div class="fp-plano" *ngIf="zona; else credencial">
+          <div class="fp-plano-top">
+            <span class="fp-brand"><i class="fas fa-drafting-compass"></i>Plano de Zona</span>
+            <span class="fp-tag">{{ editing ? 'Edición' : 'Nueva' }} {{ entity }}</span>
+          </div>
+          <div class="fp-plano-lienzo">
+            <div class="fp-plano-cota fp-plano-cota--x"><span>{{ zona.ancho || '--' }} m</span></div>
+            <div class="fp-plano-cota fp-plano-cota--y"><span>{{ zona.alto || '--' }} m</span></div>
+            <div class="fp-plano-area" [style.aspect-ratio]="zonaProporcion">
+              <span class="fp-plano-puerta" title="Entrada"></span>
+              <span class="fp-plano-nombre">{{ name || 'Sin Nombre' }}</span>
+            </div>
+          </div>
+          <div class="fp-plano-datos">
+            <span><i class="fas fa-vector-square"></i><b>{{ zona.area || '--' }}</b>m²</span>
+            <span><i class="fas fa-users"></i><b>{{ zona.personas || '--' }}</b>Personas</span>
+            <span><i class="fas fa-dice"></i><b>{{ zona.maquinas || '--' }}</b>Máquinas</span>
+          </div>
+        </div>
+
+        <ng-template #credencial>
         <div class="fp-card" (mousemove)="tilt($event)" (mouseleave)="resetTilt()" [style.transform]="cardTransform">
           <span class="fp-holo"></span>
           <span class="fp-pattern"></span>
@@ -45,11 +67,13 @@
           </div>
         </div>
 
+        </ng-template>
+
         <div class="fp-score">
-          <svg viewBox="0 0 44 44" class="fp-ring">
+          <span class="fp-ring-wrap"><i class="fas fa-clipboard-check fp-ring-ico"></i><svg viewBox="0 0 44 44" class="fp-ring">
             <circle cx="22" cy="22" r="19" class="fp-ring-bg"></circle>
             <circle cx="22" cy="22" r="19" class="fp-ring-fg" [style.strokeDashoffset]="ringOffset"></circle>
-          </svg>
+          </svg></span>
           <div class="fp-score-txt">
             <strong>{{ camposCapturados }}<small>/{{ totalCampos }}</small></strong>
             <span>Campos Capturados</span>

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { CargandoGlobal } from './shared/utils/cargando-global';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { rutaAuthAnimation } from './core/animaciones/ruta-auth.animation';
@@ -14,9 +15,14 @@ export class AppComponent implements OnInit {
   claveRuta = '';
   /** Cortina con ficha giratoria al cambiar de pantalla (fuera del sistema o al entrar). */
   cortina = false;
+  /** Cargando global de guardado (ver shared/utils/cargando-global). */
+  cg = CargandoGlobal;
   private timerCortina: any;
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private cdr: ChangeDetectorRef) {
+    // El cargando global se redibuja en cuanto cambia, venga de donde venga
+    CargandoGlobal.alCambiar = () => this.cdr.detectChanges();
+  }
 
   private static esAuth(url: string): boolean {
     return /^\/(account|login)(\/|$|\?)/.test(url || '');

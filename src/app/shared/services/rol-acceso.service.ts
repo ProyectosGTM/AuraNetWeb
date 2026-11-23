@@ -466,7 +466,7 @@ export class RolAccesoService {
     return Swal.fire({
       icon: 'warning',
       title: tituloFormateado,
-      text: subtituloOracion(cuerpo),
+      html: this.htmlAccesoRoles(subtituloOracion(cuerpo), [ROLES_CATALOGO['3']]),
       background: '#0d121d',
       color: '#e2e8f0',
       confirmButtonColor: '#3085d6',
@@ -476,6 +476,37 @@ export class RolAccesoService {
         if (titleEl) titleEl.style.textAlign = 'center';
       },
     });
+  }
+
+  /**
+   * Cuerpo homologado de los avisos de acceso: mensaje, rol(es) que SÍ pueden hacerlo (destacados)
+   * y el rol con el que está la sesión.
+   */
+  private htmlAccesoRoles(mensaje: string, rolesPermitidos: string[], encabezado = 'Rol Que Puede Hacerlo'): string {
+    const varios = rolesPermitidos.length > 1;
+    // El encabezado depende de cuántos roles pueden: uno o varios
+    const titulo = varios ? 'Roles Que Pueden Hacerlo' : 'Rol Que Puede Hacerlo';
+    const permitidos = rolesPermitidos.map((r) => `<span class="ar-chip">${r}</span>`).join('');
+    const actual = this.obtenerEtiquetaRol(this.obtenerRolUsuarioLogueado());
+    // Dos tarjetas: rol actual (rojo) → rol que sí puede (verde); ambos destacados
+    return (
+      `<div class="ar">` +
+      `<p class="ar-msg">${mensaje}</p>` +
+      `<div class="ar-duo${varios ? ' ar-duo--varios' : ''}">` +
+      `<div class="ar-card ar-card--no">` +
+      `<span class="ar-ico"><i class="fas fa-user-lock"></i></span>` +
+      `<span class="ar-lab">Tu Rol Actual:</span>` +
+      `<div class="ar-chips"><span class="ar-chip">${actual}</span></div>` +
+      `</div>` +
+      `<span class="ar-vs"><i class="fas fa-arrow-right"></i></span>` +
+      `<div class="ar-card ar-card--si">` +
+      `<span class="ar-ico"><i class="fas fa-user-shield"></i></span>` +
+      `<span class="ar-lab">${titulo}:</span>` +
+      `<div class="ar-chips">${permitidos}</div>` +
+      `</div>` +
+      `</div>` +
+      `</div>`
+    );
   }
 
   puedeRealizarAccion(accion: AccionConControlRol, rolUsuario: string | null | undefined): boolean {
@@ -500,21 +531,12 @@ export class RolAccesoService {
    */
   mostrarAccesoDenegado(accion: AccionConControlRol): void {
     const cfg = ACCIONES[accion];
-    const items = etiquetasRolesPermitidosUnicas(cfg.rolesPermitidosIds)
-      .map((etiqueta) => `<li>${etiqueta}</li>`)
-      .join('');
     const tituloFormateado = `¡${tituloPorPalabras(cfg.titulo)}!`;
-    const encabezadoRoles = tituloPorPalabras(cfg.tituloRolesPermitidos);
 
     Swal.fire({
       icon: 'warning',
       title: tituloFormateado,
-      html:
-        `<div style="text-align:center">` +
-        `<p style="margin:0 0 14px;color:#e2e8f0;line-height:1.45">${cfg.subtitulo}</p>` +
-        `<p style="margin:0 0 10px;color:#94a3b8;font-size:13px"><strong>${encabezadoRoles}:</strong></p>` +
-        `<ul style="margin:0;padding:0;list-style-position:inside;color:#cbd5e1;font-size:13px;line-height:1.6;display:inline-block;text-align:center">${items}</ul>` +
-        `</div>`,
+      html: this.htmlAccesoRoles(cfg.subtitulo, etiquetasRolesPermitidosUnicas(cfg.rolesPermitidosIds), tituloPorPalabras(cfg.tituloRolesPermitidos)),
       background: '#0d121d',
       color: '#e2e8f0',
       confirmButtonColor: '#3085d6',

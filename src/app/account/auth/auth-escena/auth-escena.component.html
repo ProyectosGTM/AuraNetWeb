@@ -20,8 +20,8 @@
       <div class="row min-vh-100 align-items-center justify-content-center g-0 py-4 py-lg-0">
 
         <!-- Presentación -->
-        <div class="col-12 showcase d-flex flex-column align-items-center justify-content-center text-center px-3 px-md-5 mb-4 mb-lg-0"
-          [ngClass]="amplio ? 'col-lg-5 col-xl-4' : 'col-lg-6 col-xl-7'">
+        <div *ngIf="!enfocado" class="col-12 showcase d-flex flex-column align-items-center justify-content-center text-center px-3 px-md-5 mb-4 mb-lg-0"
+          [ngClass]="amplio ? 'col-lg-5 col-xl-4' : 'col-lg-6 col-xl-5'">
           <img src="assets/images/icono.png" alt="AuraNet" class="brand-logo mb-3" />
           <span class="badge-live mb-3"><i class="fas fa-circle"></i> {{ etiqueta }}</span>
           <h1 class="brand-title mb-2">Aura<span>Net</span></h1>
@@ -35,8 +35,8 @@
 
         <!-- Tarjeta -->
         <div class="col-12 px-3 px-sm-4"
-          [ngClass]="amplio ? 'col-lg-7 col-xl-7' : 'col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4'">
-          <div class="login-card">
+          [ngClass]="enfocado ? 'col-md-11 col-lg-10 col-xl-9 col-xxl-8' : (amplio ? 'col-lg-7 col-xl-7' : 'col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4')">
+          <div class="login-card" [class.login-card--enfocado]="enfocado">
             <div class="marquee" aria-hidden="true"></div>
             <div class="card-inner p-4 p-sm-5">
               <div class="text-center mb-4">

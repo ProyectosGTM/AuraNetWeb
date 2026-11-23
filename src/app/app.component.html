@@ -4,3 +4,6 @@
 
 <!-- Cortina entre pantallas fuera del sistema: misma ruleta de carga -->
 <app-cargando [visible]="cortina" texto="Cargando"></app-cargando>
+
+<!-- Cargando al guardar, activar o desactivar -->
+<app-cargando [visible]="cg.visible" [texto]="cg.texto"></app-cargando>

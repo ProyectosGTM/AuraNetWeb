@@ -1,33 +1,47 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">Q<br>♣</span><span class="ap-corner br">Q<br>♣</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="modoDistribucionSala ? 'fa-th-large' : (idZona ? 'fa-pen' : 'fa-plus')"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <ng-container *ngIf="!modoDistribucionSala">
+            <span>Zonas</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idZona ? 'Editar' : 'Nueva' }}</span>
+          </ng-container>
+          <ng-container *ngIf="modoDistribucionSala">
+            <span>Salas</span><i class="fas fa-chevron-right sep"></i><span class="now">Distribución</span>
+          </ng-container>
+        </nav>
+        <h1 class="ap-title mb-1">{{ modoDistribucionSala ? 'Distribución' : title }}</h1>
+        <p class="ap-sub mb-0" *ngIf="modoDistribucionSala && nombreSalaDistribucion">Sala: <strong>{{ nombreSalaDistribucion }}</strong></p>
+        <p class="ap-sub mb-0" *ngIf="!modoDistribucionSala">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
     <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas" [ngClass]="modoDistribucionSala ? 'fa-th-large' : 'fa-plus'"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ modoDistribucionSala ? 'Distribución' : title }}</h4>
-              <p class="title-subtitle" *ngIf="modoDistribucionSala && nombreSalaDistribucion">
-                Sala: <strong>{{ nombreSalaDistribucion }}</strong>
-              </p>
-              <p class="title-subtitle" *ngIf="!modoDistribucionSala">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head" *ngIf="!modoDistribucionSala">
+          <h2 class="ap-panel-title"><i class="fas fa-th-large"></i>Información de la Zona</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
           <form [formGroup]="zonaForm">
             <div class="col-12">
               <ng-container *ngIf="!modoDistribucionSala">
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-info-circle"></i></div>
+                  <h5 class="cs-title">Información General</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                </div>
               <div class="row g-3">
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Nombre <span class="text-danger">*</span></span>
                     <div class="input-sleek">
@@ -37,7 +51,7 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Descripción</span>
                     <div class="input-sleek">
@@ -48,7 +62,7 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Nivel</span>
                     <div class="input-sleek">
@@ -58,9 +72,9 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
-                    <span class="field-label text-white">Tipo de zona <span class="text-danger">*</span></span>
+                    <span class="field-label text-white">Tipo de Zona <span class="text-danger">*</span></span>
                     <dx-select-box
                       [dataSource]="listaTipoZona"
                       displayExpr="nombre"
@@ -74,7 +88,7 @@
                     </dx-select-box>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Cliente <span class="text-danger">*</span></span>
                     <dx-select-box
@@ -90,7 +104,7 @@
                     </dx-select-box>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Sala <span class="text-danger">*</span></span>
                     <dx-select-box
@@ -107,7 +121,17 @@
                     </dx-select-box>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+              </div>
+              </div>
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-ruler-combined"></i></div>
+                  <h5 class="cs-title">Dimensiones y Capacidad</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
+                </div>
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Ancho (metros) <span class="text-danger">*</span></span>
                     <div class="input-sleek">
@@ -117,7 +141,7 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Alto (metros) <span class="text-danger">*</span></span>
                     <div class="input-sleek">
@@ -127,7 +151,7 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Área (m²)</span>
                     <div class="input-sleek">
@@ -137,9 +161,9 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-6">
                   <label class="field">
-                    <span class="field-label text-white">Capacidad Máxima Personas</span>
+                    <span class="field-label text-white">Capacidad Máxima de Personas</span>
                     <div class="input-sleek">
                       <i class="fas fa-users"></i>
                       <input formControlName="capacidadMaximaPersonas" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
@@ -147,9 +171,9 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-6 col-lg-6">
                   <label class="field">
-                    <span class="field-label text-white">Capacidad Máxima Máquinas</span>
+                    <span class="field-label text-white">Capacidad Máxima de Máquinas</span>
                     <div class="input-sleek">
                       <i class="fas fa-server"></i>
                       <input formControlName="capacidadMaximaMaquinas" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
@@ -158,102 +182,66 @@
                   </label>
                 </div>
               </div>
+              </div>
               </ng-container>
               <div class="col-12 mt-0" *ngIf="modoDistribucionSala">
-                <div class="plano-card">
-                  <div class="plano-head">
-                    <div class="plano-title">
-                      <div class="plano-badge">
-                        <i class="fas fa-dice"></i>
+                <div class="plano-card dz bp">
+                  <div class="bp-cuerpo">
+                    <!-- ===== Inventario de la sala (izquierda) ===== -->
+                    <aside class="bp-inventario">
+                      <div class="bp-inv-tit">
+                        <span class="bp-inv-ico"><i class="fas fa-boxes"></i></span>
+                        <span><b>Inventario</b><small>Toca un elemento para colocarlo</small></span>
                       </div>
-                      <div class="plano-txt">
-                        <h5>Plano de Distribución</h5>
-                        <p>Arrastra, crea zonas, edita nombres, coloca entrada/salida, usa zoom y revisa el minimapa.
-                        </p>
+                      <div class="bp-seg" role="tablist">
+                        <button type="button" role="tab" [class.on]="catalogoTab === 'maq'" (click)="catalogoTab = 'maq'">
+                          <i class="fas fa-dice"></i>Máquinas<em>{{ listaMaquinasDistribucion.length }}</em>
+                        </button>
+                        <button type="button" role="tab" [class.on]="catalogoTab === 'zona'" (click)="catalogoTab = 'zona'">
+                          <i class="fas fa-vector-square"></i>Zonas<em>{{ listaZonasPorSalaDistribucion.length }}</em>
+                        </button>
                       </div>
-                    </div>
-                    <div class="plano-actions">
-                      <div class="plano-select select-sleek"
-                        [class.is-open]="isMaquinaOpen"
-                        [class.plano-select--empty]="listaMaquinasDistribucion.length === 0"
-                        (mousedown)="toggleMaquina($event)">
-                        <i class="fas fa-slot-machine"></i>
-                        <div class="plano-select__control select-display">
-                          <span class="select-value"
-                            [class.select-value-muted]="listaMaquinasDistribucion.length === 0 || !maquinaLabel">
-                            {{
-                              listaMaquinasDistribucion.length === 0
-                                ? 'Sin registros'
-                                : (maquinaLabel || 'Agregar máquina')
-                            }}
-                          </span>
-                        </div>
-                        <div class="select-panel" *ngIf="isMaquinaOpen" (mousedown)="$event.stopPropagation()">
-                          <button type="button" class="select-option" *ngFor="let maq of listaMaquinasDistribucion"
-                            [disabled]="maquinaCatalogoOcupadaEnPlano(maq)"
-                            (mousedown)="seleccionarMaquinaDistribucion(maq, $event)">
-                            {{ maq.nombreMaquina || maq.nombre || ('Máquina ' + (maq.idMaquina || maq.id || '')) }}
-                          </button>
-                          <div class="select-empty-hint" *ngIf="listaMaquinasDistribucion.length === 0">
-                            Sin registros
-                          </div>
-                        </div>
-                      </div>
-                      <div class="plano-select select-sleek"
-                        [class.is-open]="isTipoZonaOpen"
-                        [class.plano-select--empty]="listaZonasPorSalaDistribucion.length === 0"
-                        (mousedown)="toggleTipoZona($event)">
-                        <i class="fas fa-layer-group"></i>
-                        <div class="plano-select__control select-display">
-                          <span class="select-value"
-                            [class.select-value-muted]="listaZonasPorSalaDistribucion.length === 0 || !tipoZonaLabel">
-                            {{
-                              listaZonasPorSalaDistribucion.length === 0
-                                ? 'Sin registros'
-                                : (tipoZonaLabel || 'Zonas de la sala')
-                            }}
-                          </span>
-                        </div>
-                        <div class="select-panel" *ngIf="isTipoZonaOpen" (mousedown)="$event.stopPropagation()">
-                          <button type="button" class="select-option" *ngFor="let tz of listaZonasPorSalaDistribucion"
-                            [disabled]="zonaCatalogoOcupadaEnPlano(tz)"
-                            (mousedown)="seleccionarZonaDistribucion(tz, $event)">
-                            {{ tz.nombreZona || tz.nombre }}
-                          </button>
-                          <div class="select-empty-hint" *ngIf="listaZonasPorSalaDistribucion.length === 0">
-                            Sin registros
-                          </div>
-                        </div>
-                      </div>
-                      <!-- <div class="plano-sep"></div>
-                      <button type="button" class="plano-btn plano-btn--ghost" (click)="startPlacingDoor('ENTRADA')">
-                        <i class="fas fa-door-open"></i><span>Entrada</span>
+                      <div class="bp-lista" *ngIf="catalogoTab === 'maq'">
+                      <button type="button" class="dz2-card" *ngFor="let maq of listaMaquinasDistribucion"
+                        [class.dz2-card--usada]="maquinaCatalogoOcupadaEnPlano(maq)"
+                        [disabled]="maquinaCatalogoOcupadaEnPlano(maq)"
+                        (click)="seleccionarMaquinaDistribucion(maq, $event)">
+                        <span class="dz2-card-img"><img [src]="imgCatalogoMaquina(maq)" alt="" /></span>
+                        <span class="dz2-card-txt">
+                          <b>{{ maq.nombreMaquina || maq.nombre || ('Máquina ' + (maq.idMaquina || maq.id || '')) }}</b>
+                          <small>{{ maq.numeroSerieMaquina || maq.nombreTipoMaquina || 'Sin serie' }}</small>
+                        </span>
+                        <span class="dz2-card-estado">
+                          <ng-container *ngIf="maquinaCatalogoOcupadaEnPlano(maq); else libreMaq"><i class="fas fa-check"></i>En el Plano</ng-container>
+                          <ng-template #libreMaq><i class="fas fa-plus"></i>Colocar</ng-template>
+                        </span>
                       </button>
-                      <button type="button" class="plano-btn plano-btn--ghost" (click)="startPlacingDoor('SALIDA')">
-                        <i class="fas fa-door-closed"></i><span>Salida</span>
-                      </button> -->
-                      <div class="plano-sep"></div>
-                      <button type="button" class="plano-btn plano-btn--danger" (click)="limpiarPlano()">
-                        <i class="fas fa-broom"></i>
-                        <span>Limpiar</span>
-                      </button>
-                      <div class="plano-sep"></div>
-                      <div class="zoom-box">
-                        <button type="button" class="plano-btn plano-btn--ghost" (click)="zoomOut()">
-                          <i class="fas fa-minus"></i>
-                        </button>
-                        <span class="zoom-val">{{ (zoom * 100) | number:'1.0-0' }}%</span>
-                        <button type="button" class="plano-btn plano-btn--ghost" (click)="zoomIn()">
-                          <i class="fas fa-plus"></i>
-                        </button>
-                        <button type="button" class="plano-btn plano-btn--ghost" (click)="resetZoom()">
-                          <i class="fas fa-crosshairs"></i>
-                        </button>
-                      </div>
+                      <div class="dz2-vacio" *ngIf="listaMaquinasDistribucion.length === 0"><i class="fas fa-dice"></i>Esta sala no tiene máquinas registradas.</div>
                     </div>
-                  </div>
-                  <div class="plano-wrap">
-                    <div class="plano-stage-wrap">
+                      <div class="bp-lista" *ngIf="catalogoTab === 'zona'">
+                      <button type="button" class="dz2-card dz2-card--zona" *ngFor="let tz of listaZonasPorSalaDistribucion"
+                        [class.dz2-card--usada]="zonaCatalogoOcupadaEnPlano(tz)"
+                        [disabled]="zonaCatalogoOcupadaEnPlano(tz)"
+                        (click)="seleccionarZonaDistribucion(tz, $event)">
+                        <span class="dz2-card-img dz2-card-img--zona"><i class="fas fa-vector-square"></i></span>
+                        <span class="dz2-card-txt">
+                          <b>{{ tz.nombreZona || tz.nombre }}</b>
+                          <small>{{ tz.nombreTipoZona || 'Zona' }}</small>
+                        </span>
+                        <span class="dz2-card-estado">
+                          <ng-container *ngIf="zonaCatalogoOcupadaEnPlano(tz); else libreZona"><i class="fas fa-check"></i>En el Plano</ng-container>
+                          <ng-template #libreZona><i class="fas fa-plus"></i>Colocar</ng-template>
+                        </span>
+                      </button>
+                      <div class="dz2-vacio" *ngIf="listaZonasPorSalaDistribucion.length === 0"><i class="fas fa-vector-square"></i>Esta sala no tiene zonas registradas.</div>
+                    </div>
+                    </aside>
+
+                    <!-- ===== Plano (blueprint) ===== -->
+                    <div class="bp-hoja">
+                      <span class="bp-regla bp-regla--x" aria-hidden="true"></span>
+                      <span class="bp-regla bp-regla--y" aria-hidden="true"></span>
+                      <span class="bp-norte" aria-hidden="true"><i class="fas fa-location-arrow"></i>N</span>
                       <div class="plano-stage plano-stage--wide" #stage
                         [class.plano-stage--panning]="viewportPanning"
                         (pointerdown)="onStagePointerDown($event)"
@@ -413,9 +401,44 @@
                           </div>
                         </div>
                       </div>
-                      <div class="mini">
-                        <div class="mini-title">Minimapa</div>
-                        <div class="mini-map">
+                    </div>
+                  </div>
+
+                  <!-- ===== Cuadro de datos (como el de un plano técnico) ===== -->
+                  <footer class="bp-cuadro">
+                    <div class="bp-celda bp-celda--sala">
+                      <small>Sala</small>
+                      <b><i class="fas fa-store"></i>{{ nombreSalaDistribucion || 'Sala' }}</b>
+                    </div>
+                    <div class="bp-celda">
+                      <small>Máquinas</small>
+                      <b class="bp-num bp-num--oro">{{ machinesVisiblesEnDistribucion.length }}</b>
+                    </div>
+                    <div class="bp-celda">
+                      <small>Zonas</small>
+                      <b class="bp-num bp-num--rojo">{{ zones.length }}</b>
+                    </div>
+                    <div class="bp-celda bp-celda--zoom">
+                      <small>Escala</small>
+                      <span class="bp-zoom">
+                        <button type="button" (click)="zoomOut()" ngbTooltip="Alejar" placement="top"><i class="fas fa-minus"></i></button>
+                        <b>{{ (zoom * 100) | number:'1.0-0' }}%</b>
+                        <button type="button" (click)="zoomIn()" ngbTooltip="Acercar" placement="top"><i class="fas fa-plus"></i></button>
+                        <button type="button" (click)="resetZoom()" ngbTooltip="Centrar" placement="top"><i class="fas fa-crosshairs"></i></button>
+                      </span>
+                    </div>
+                    <div class="bp-celda bp-celda--simbolos">
+                      <small>Simbología</small>
+                      <span class="bp-simbolos">
+                        <span><i class="dz-l dz-l--maq"></i>Máquina</span>
+                        <span><i class="dz-l dz-l--zona"></i>Zona</span>
+                        <span><i class="dz-l dz-l--ent"></i>Entrada</span>
+                        <span><i class="dz-l dz-l--sal"></i>Salida</span>
+                      </span>
+                    </div>
+                    <div class="bp-celda bp-celda--mini mini">
+                      <small>Vista General</small>
+                      <div class="mini-map">
                           <div class="mini-zone" *ngFor="let z of zones" [style.left.%]="miniX(z.x)"
                             [style.top.%]="miniY(z.y)" [style.width.%]="miniW(z.w)" [style.height.%]="miniH(z.h)"></div>
                           <div class="mini-dot" *ngFor="let m of machinesVisiblesEnDistribucion" [style.left.%]="miniX(m.x)"
@@ -425,33 +448,42 @@
                           <div class="mini-door mini-door--exit" *ngIf="salida" [style.left.%]="miniX(salida.x)"
                             [style.top.%]="miniY(salida.y)"></div>
                         </div>
-                        <div class="mini-info">
-                          <div class="mi"><span>Máquinas</span><b>{{ machinesVisiblesEnDistribucion.length }}</b></div>
-                          <div class="mi"><span>Zonas</span><b>{{ zones.length }}</b></div>
-                          <div class="mi"><span>Zoom</span><b>{{ (zoom * 100) | number:'1.0-0' }}%</b></div>
-                        </div>
-                      </div>
                     </div>
+                    <div class="bp-celda bp-celda--accion">
+                      <button type="button" class="bp-limpiar" (click)="limpiarPlano()"><i class="fas fa-broom"></i>Limpiar Plano</button>
+                    </div>
+                  </footer>
                 </div>
-              </div>
             </div>
             </div>
           </form>
         </div>
 
-        <div class="row mt-4">
-          <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-            <button (click)="submit()" type="button" class="btn-alt btn-alt--success">
-              <i class="fas fa-check"></i>
-              <span>{{ submitButton }}</span>
-            </button>
-            <button (click)="regresar()" type="button" class="btn-alt btn-alt--cancel">
-              <i class="fas fa-times"></i>
-              <span>Cancelar</span>
-            </button>
-          </div>
-        </div>
-      </div>
+        <footer class="ap-form-foot">
+          <button (click)="regresar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ modoDistribucionSala ? 'Guardar la distribución' : (idZona ? 'Aplicar los cambios' : 'Registrar la zona') }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Zona"
+  icon="fas fa-th-large"
+  [editing]="!!idZona"
+  [name]="zonaForm.value.nombre"
+  [subtitle]="previewSubtitulo"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  [zona]="{ ancho: zonaForm.value.anchoMetros, alto: zonaForm.value.altoMetros, area: zonaForm.value.areaMetrosCuadrados, personas: zonaForm.value.capacidadMaximaPersonas, maquinas: zonaForm.value.capacidadMaximaMaquinas, sala: previewSubtitulo, tipo: previewTipo, nivel: zonaForm.value.nivel }"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>

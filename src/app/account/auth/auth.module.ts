@@ -5,7 +5,7 @@ import { SegundoFactorComponent } from './segundo-factor/segundo-factor.componen
 import { AuthEscenaComponent } from './auth-escena/auth-escena.component';
 import { CambiarContrasenaComponent } from './cambiar-contrasena/cambiar-contrasena.component';
 
-import { NgbAlertModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbAlertModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { UIModule } from '../../shared/ui/ui.module';
 import { LoginComponent } from './login/login.component';
@@ -22,6 +22,7 @@ import { AffiliationComponent } from './affiliation/affiliation.component';
     FormsModule,
     ReactiveFormsModule,
     NgbAlertModule,
+    NgbTooltipModule,
     UIModule,
     AuthRoutingModule
   ]
