@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
@@ -100,7 +102,7 @@ export class AgregarModuloComponent implements OnInit {
         `).join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
             <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -118,11 +120,12 @@ export class AgregarModuloComponent implements OnInit {
       return;
     }
     this.moduloForm.removeControl('id');
+    CargandoGlobal.mostrar('Guardando');
     this.moduService.agregarModulo(this.moduloForm.value).subscribe(
       (response) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Se agregó un nuevo módulo de manera exitosa.`,
@@ -135,10 +138,10 @@ export class AgregarModuloComponent implements OnInit {
       (error) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -172,7 +175,7 @@ export class AgregarModuloComponent implements OnInit {
         `).join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
             <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -188,11 +191,12 @@ export class AgregarModuloComponent implements OnInit {
         }
       });
     }
+    CargandoGlobal.mostrar('Actualizando');
     this.moduService.actualizarModulo(this.idModulo, this.moduloForm.value).subscribe(
       (response) => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Los datos del módulo se actualizaron correctamente.`,
@@ -205,10 +209,10 @@ export class AgregarModuloComponent implements OnInit {
       (error) => {
         this.submitButton = 'Actualizar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',

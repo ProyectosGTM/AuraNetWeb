@@ -1,29 +1,40 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idMonedero ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Monederos</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idMonedero ? 'Editar' : 'Nuevo' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
     <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-plus"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ title }}</h4>
-              <p class="title-subtitle">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
-          <form [formGroup]="monederoForm">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-wallet"></i>Información del Monedero</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
+<form [formGroup]="monederoForm">
             <div class="col-12">
-              <div class="row mt-0">
-                <div class="col-12 col-md-6 col-lg-4">
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-id-card"></i></div>
+                  <h5 class="cs-title">Afiliado y Monedero</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                </div>
+              <div class="row g-3">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Afiliado</span>
                     <dx-select-box [dataSource]="listaAfiliados" displayExpr="text" valueExpr="id"
@@ -34,9 +45,9 @@
                     </dx-select-box>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-4">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
-                    <span class="field-label text-white">Número Monedero</span>
+                    <span class="field-label text-white">Número de Monedero</span>
                     <div class="input-sleek">
                       <i class="fas fa-hashtag"></i>
                       <input formControlName="numeroMonedero" class="sleek-control" type="text"
@@ -45,7 +56,7 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-4">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Código RFID</span>
                     <div class="input-sleek">
@@ -56,7 +67,17 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-4">
+              </div>
+              </div>
+<div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-sliders-h"></i></div>
+                  <h5 class="cs-title">Configuración</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
+                </div>
+              <div class="row g-3">
+<div class="col-12 col-md-6 col-lg-3">
                   <label class="field">
                     <span class="field-label text-white">Monedero Principal</span>
                     <dx-select-box [dataSource]="listaEsPrincipal" displayExpr="text" valueExpr="id"
@@ -69,7 +90,7 @@
                     </small>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-4">
+<div class="col-12 col-md-6 col-lg-3">
                   <label class="field">
                     <span class="field-label text-white">Alias</span>
                     <div class="input-sleek">
@@ -80,9 +101,20 @@
                     </div>
                   </label>
                 </div>
-                <div class="col-12 col-md-6 col-lg-4">
+<div class="col-12 col-md-6 col-lg-3">
                   <label class="field">
-                    <span class="field-label text-white">Estatus Monedero</span>
+                    <span class="field-label text-white">{{ idMonedero ? 'PIN Nuevo (Opcional)' : 'PIN del Monedero' }}</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-key"></i>
+                      <input formControlName="pin" class="sleek-control" type="password" inputmode="numeric" maxlength="6"
+                        autocomplete="new-password" placeholder="4 a 6 dígitos" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div>
+<div class="col-12 col-md-6 col-lg-3">
+                  <label class="field">
+                    <span class="field-label text-white">Estatus del Monedero</span>
                     <dx-select-box [dataSource]="listaEstatusMonedero" displayExpr="text" valueExpr="id"
                       formControlName="idEstatusMonedero" placeholder="Selecciona un estatus..." searchEnabled="true"
                       searchMode="contains" [showClearButton]="true" class="dx-select-box-custom dx-select-box-estatus">
@@ -90,22 +122,38 @@
                   </label>
                 </div>
               </div>
-              <div class="row mt-4">
-                <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-                  <button (click)="submit()" type="button" class="btn-alt btn-alt--success" [disabled]="loading">
-                    <i class="fas fa-check"></i>
-                    <span>{{ submitButton }}</span>
-                  </button>
-                  <button (click)="cancelar()" type="button" class="btn-alt btn-alt--cancel" [disabled]="loading">
-                    <i class="fas fa-times"></i>
-                    <span>Cancelar</span>
-                  </button>
-                </div>
               </div>
+
+              
             </div>
           </form>
         </div>
-      </div>
+
+        <footer class="ap-form-foot">
+          <button (click)="cancelar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idMonedero ? 'Aplicar los cambios' : 'Registrar el monedero' }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Monedero"
+  icon="fas fa-wallet"
+  [editing]="!!idMonedero"
+  [name]="monederoForm.value.numeroMonedero"
+  [subtitle]="previewAfiliado"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>
+

@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -146,7 +148,7 @@ export class AgregarPermisoComponent implements OnInit {
         .join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
           <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -168,11 +170,12 @@ export class AgregarPermisoComponent implements OnInit {
       idModulo: Number(this.permisoForm.value.idModulo)
     };
     this.permisoForm.removeControl('id');
+    CargandoGlobal.mostrar('Guardando');
     this.permiService.agregarPermiso(payload).subscribe(
       (response) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: `Se agregó un nuevo permiso de manera exitosa.`,
@@ -185,10 +188,10 @@ export class AgregarPermisoComponent implements OnInit {
       (error) => {
         this.submitButton = 'Guardar';
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -226,7 +229,7 @@ export class AgregarPermisoComponent implements OnInit {
         .join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
           <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -246,13 +249,14 @@ export class AgregarPermisoComponent implements OnInit {
       ...this.permisoForm.value,
       idModulo: Number(this.permisoForm.value.idModulo)
     };
+    CargandoGlobal.mostrar('Actualizando');
     this.permiService
       .actualizarPermiso(this.idPermiso, payload)
       .subscribe(
         (response) => {
           this.submitButton = 'Actualizar';
           this.loading = false;
-          Swal.fire({
+          alertaTrasCargando({
             title: '¡Operación Exitosa!',
             background: '#0d121d',
             text: `Los datos del permiso se actualizaron correctamente.`,
@@ -265,10 +269,10 @@ export class AgregarPermisoComponent implements OnInit {
         (error) => {
           this.submitButton = 'Actualizar';
           this.loading = false;
-          Swal.fire({
+          alertaTrasCargando({
             title: '¡Ops!',
             background: '#0d121d',
-            text: error.error,
+            text: mensajeError(error),
             icon: 'error',
             confirmButtonColor: '#3085d6',
             confirmButtonText: 'Confirmar',

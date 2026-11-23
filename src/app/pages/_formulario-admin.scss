@@ -164,18 +164,43 @@
   span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 .dc-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+/* Botones de la tarjeta: mismo tamaño, con ficha de color, borde en degradado y destello */
 .dc-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 0; padding: 7px 6px; border-radius: 10px;
+  --b: var(--c);
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-width: 0; padding: 7px 6px; border-radius: 10px;
   font-family: inherit; font-size: 11.5px; font-weight: 600; color: #fff; cursor: pointer;
-  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12);
-  transition: background .2s, border-color .2s;
-  i { color: var(--c); }
-  &:hover { background: color-mix(in srgb, var(--c) 22%, transparent); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+  background:
+    radial-gradient(120% 160% at 0% 50%, color-mix(in srgb, var(--b) 22%, transparent), transparent 65%) padding-box,
+    linear-gradient(160deg, #1a2130, #0d1119) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--b) 75%, transparent), rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--b) 40%, transparent)) border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--b) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .06);
+  transition: transform .2s ease, box-shadow .2s ease;
+
+  /* Ficha redonda del ícono */
+  i {
+    width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+    font-size: 9px; color: #fff;
+    background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--b) 65%, #fff), var(--b) 65%);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px color-mix(in srgb, var(--b) 60%, transparent);
+    transition: transform .3s ease;
+  }
+  /* Destello */
+  &::after {
+    content: ''; position: absolute; top: 0; left: -70%; width: 45%; height: 100%; z-index: -1;
+    background: linear-gradient(115deg, transparent, rgba(255, 255, 255, .16), transparent);
+    transform: skewX(-20deg); transition: left .6s ease;
+  }
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--b) 80%, transparent), 0 0 14px color-mix(in srgb, var(--b) 30%, transparent);
+    i { transform: rotate(-12deg) scale(1.1); }
+    &::after { left: 130%; }
+  }
+  &:active { transform: scale(.97); }
 }
-.dc-btn--quitar {
-  i { color: #ff1a5b; }
-  &:hover { background: rgba(255, 26, 91, .2); border-color: rgba(255, 26, 91, .55); }
-}
+.dc-btn--quitar { --b: #ff1a5b; }
 
 /* ================= Modal de vista previa ================= */
 .dm-fondo {

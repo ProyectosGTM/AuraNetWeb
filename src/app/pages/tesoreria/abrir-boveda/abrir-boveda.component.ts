@@ -1,3 +1,4 @@
+import { dosDecimales } from 'src/app/shared/utils/validadores-monto';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -48,7 +49,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
   ) {
     this.abrirTesoreriaForm = this.fb.group({
       idSala: [null, Validators.required],
-      fondoInicial: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      fondoInicial: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       observaciones: [''],
       turnosAbrir: this.fb.array([], this.minLengthArray(1))
     });
@@ -205,7 +206,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
   agregarTurnoAbrir() {
     const turnoForm = this.fb.group({
       idCaja: [null, Validators.required],
-      fondoInicial: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      fondoInicial: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       /** Opcional: si no se elige, el backend asigna al usuario que abre la bóveda (Swagger). */
       idUsuario: [null],
     });

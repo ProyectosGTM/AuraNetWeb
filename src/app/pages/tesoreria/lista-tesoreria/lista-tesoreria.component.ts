@@ -1,3 +1,4 @@
+import { dosDecimales } from 'src/app/shared/utils/validadores-monto';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, ElementRef, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -122,18 +123,18 @@ export class ListaTesoreriaComponent {
     this.showHeaderFilter = true;
     this.cerrarTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      fondoContado: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      fondoContado: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       observaciones: ['']
     });
     this.reponerTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      monto: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       referencia: [''],
       observaciones: ['']
     });
     this.retirarTesoreriaForm = this.fb.group({
       idTesoreria: [null, Validators.required],
-      monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
+      monto: [null as number | null, [Validators.required, Validators.min(0.01), dosDecimales]],
       referencia: [''],
       observaciones: ['']
     });
@@ -257,11 +258,11 @@ export class ListaTesoreriaComponent {
       if (isNaN(d.getTime())) {
         return 'Sin registro';
       }
-      const dd = String(d.getUTCDate()).padStart(2, '0');
-      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      const yyyy = d.getUTCFullYear();
-      const hh = String(d.getUTCHours()).padStart(2, '0');
-      const min = String(d.getUTCMinutes()).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
       return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
     } catch {
       return 'Sin registro';

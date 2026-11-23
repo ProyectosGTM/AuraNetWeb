@@ -1,3 +1,6 @@
+import { PreviewSection } from 'src/app/shared/ui/form-preview/form-preview.component';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -178,8 +181,8 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         console.error('Error al obtener caja:', error);
-        Swal.fire({
-          title: '¡Error!',
+        alertaTrasCargando({
+          title: '¡Ops!',
           text: 'No se pudo cargar la información del registro.',
           icon: 'error',
           background: '#0d121d',
@@ -259,10 +262,11 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
     }
     const payload = this.buildPayloadCaja();
     this.loading = true;
+    CargandoGlobal.mostrar('Guardando');
     this.cajasService.agregarCaja(payload).subscribe({
       next: (response) => {
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha agregado la caja de manera exitosa.',
           icon: 'success',
@@ -274,9 +278,9 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         this.loading = false;
-        Swal.fire({
-          title: '¡Error!',
-          text: error.error,
+        alertaTrasCargando({
+          title: '¡Ops!',
+          text: mensajeError(error),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -293,10 +297,11 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
     }
     const payload = this.buildPayloadCaja();
     this.loading = true;
+    CargandoGlobal.mostrar('Actualizando');
     this.cajasService.actualizarCaja(this.idCaja, payload).subscribe({
       next: (response) => {
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           text: 'Se ha actualizado la caja de manera exitosa.',
           icon: 'success',
@@ -308,9 +313,9 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         this.loading = false;
-        Swal.fire({
-          title: '¡Error!',
-          text: error.error,
+        alertaTrasCargando({
+          title: '¡Ops!',
+          text: mensajeError(error),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -345,7 +350,7 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
         )
         .join('');
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
               <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -368,6 +373,13 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
       return;
     }
 
+// Vista previa antes de guardar
+if (!this.previewConfirmado) {
+  this.abrirVistaPrevia();
+  return;
+}
+this.previewConfirmado = false;
+
     if (this.idCaja) {
       this.actualizarCaja();
     } else {
@@ -377,5 +389,65 @@ export class AgregarCajaComponent implements OnInit, AfterViewInit {
 
   cancelar(): void {
     this.route.navigateByUrl('/cajas');
+  }
+
+  /* ===== Vista previa antes de guardar ===== */
+  public previewOpen = false;
+  public previewSections: PreviewSection[] = [];
+  private previewConfirmado = false;
+
+  private textoDe(lista: any[], id: any): string {
+    if (id === null || id === undefined || id === '') return '';
+    return (lista || []).find((x: any) => String(x.id) === String(id))?.text ?? '';
+  }
+
+  private fechaTexto(f: any): string {
+    if (!f) return '';
+    const d = new Date(f);
+    return isNaN(d.getTime()) ? String(f) : d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  cerrarVistaPrevia(): void {
+    this.previewOpen = false;
+  }
+
+  confirmarVistaPrevia(): void {
+    this.previewOpen = false;
+    this.previewConfirmado = true;
+    this.submit();
+  }
+
+  get previewSubtitulo(): string {
+    return this.textoDe(this.listaSalas, this.cajaForm?.value?.idSala);
+  }
+
+  get previewBadges(): string[] {
+    const v = this.cajaForm?.value || {};
+    return [this.textoDe(this.listaTiposCaja, v.idTipoCaja), v.codigo].filter(Boolean);
+  }
+
+  abrirVistaPrevia(): void {
+    const v = this.cajaForm.getRawValue ? this.cajaForm.getRawValue() : this.cajaForm.value;
+    this.previewSections = [
+      {
+        title: 'Información General', icon: 'fas fa-info-circle',
+        items: [
+          { label: 'Nombre', value: v.nombre, icon: 'fas fa-tag' },
+          { label: 'Sala', value: this.textoDe(this.listaSalas, v.idSala), icon: 'fas fa-store' },
+          { label: 'Zona', value: this.textoDe(this.listaZonas, v.idZona), icon: 'fas fa-th-large' },
+          { label: 'Código', value: v.codigo, icon: 'fas fa-barcode' },
+        ],
+      },
+      {
+        title: 'Operación de la Caja', icon: 'fas fa-coins',
+        items: [
+          { label: 'Tipo de Caja', value: this.textoDe(this.listaTiposCaja, v.idTipoCaja), icon: 'fas fa-cash-register' },
+          { label: 'Límite de Efectivo', value: v.limiteEfectivo != null && v.limiteEfectivo !== '' ? '$' + Number(v.limiteEfectivo).toLocaleString('es-MX', { minimumFractionDigits: 2 }) : '', icon: 'fas fa-money-bill-wave' },
+          { label: 'Requiere Arqueo', value: this.textoDe(this.listaRequiereArqueo, v.requiereArqueo), icon: 'fas fa-calculator' },
+          { label: 'Descripción', value: v.descripcion, icon: 'fas fa-align-left' },
+        ],
+      },
+    ];
+    this.previewOpen = true;
   }
 }

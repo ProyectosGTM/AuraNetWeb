@@ -1,3 +1,6 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
@@ -24,6 +27,14 @@ type CumpleanerosTipo = 'hoy' | 'mes';
   animations: [fadeInRightAnimation],
 })
 export class ListaAfiliadosComponent implements OnInit {
+  /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
+  /** Registros activos en la página cargada (encabezado). */
+  get activosPagina(): number {
+    return (this.paginaActualData || []).filter((r: any) => Number(r?.estatus) === 1).length;
+  }
 
   readonly dateBoxAttr = dxDateBoxInputAttr;
 
@@ -486,13 +497,15 @@ export class ListaAfiliadosComponent implements OnInit {
     }
     const idNivelVIP = Math.trunc(Number(this.vipIdNivelSeleccionado));
     this.vipEnProceso = true;
+    CargandoGlobal.mostrar('Actualizando Nivel VIP');
     this.afiliadosService
       .actualizarNivelVip(this.vipAfiliadoId, { idNivelVIP, motivo })
       .subscribe({
-        next: () => {
+        next: async () => {
+        await CargandoGlobal.terminar();
           this.vipEnProceso = false;
           this.cerrarModalNivelVipAfiliado();
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Nivel VIP actualizado',
             text: 'El cambio se registró según el servidor.',
             icon: 'success',
@@ -501,7 +514,8 @@ export class ListaAfiliadosComponent implements OnInit {
           });
           this.refrescarGrid();
         },
-        error: (error: any) => {
+        error: async (error: any) => {
+        await CargandoGlobal.terminar();
           this.vipEnProceso = false;
           const raw = error?.error?.message ?? error?.error ?? error?.message;
           const text =
@@ -510,7 +524,7 @@ export class ListaAfiliadosComponent implements OnInit {
               : raw != null
                 ? JSON.stringify(raw)
                 : 'No se pudo actualizar el nivel VIP.';
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Error',
             text,
             icon: 'error',
@@ -569,13 +583,15 @@ export class ListaAfiliadosComponent implements OnInit {
       duracionDias: dias,
       observaciones,
     };
+    CargandoGlobal.mostrar('Registrando Autoexclusión');
     this.afiliadosService
       .registrarAutoexclusion(this.afiliadoAutoexclusionId, body)
       .subscribe({
-        next: () => {
+        next: async () => {
+        await CargandoGlobal.terminar();
           this.autoexclusionEnProceso = false;
           this.cerrarModalAutoexclusionAfiliado();
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Autoexclusión registrada',
             text: 'La solicitud fue registrada según el servidor.',
             icon: 'success',
@@ -584,7 +600,8 @@ export class ListaAfiliadosComponent implements OnInit {
           });
           this.refrescarGrid();
         },
-        error: (error: any) => {
+        error: async (error: any) => {
+        await CargandoGlobal.terminar();
           this.autoexclusionEnProceso = false;
           const raw = error?.error?.message ?? error?.error ?? error?.message;
           const text =
@@ -593,7 +610,7 @@ export class ListaAfiliadosComponent implements OnInit {
               : raw != null
                 ? JSON.stringify(raw)
                 : 'No se pudo registrar la autoexclusión.';
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Error',
             text,
             icon: 'error',
@@ -638,13 +655,15 @@ export class ListaAfiliadosComponent implements OnInit {
     }
     this.bloqueoEnProceso = true;
     const body: { motivo: string; fechaFinBloqueo: string } = { motivo, fechaFinBloqueo };
+    CargandoGlobal.mostrar('Bloqueando Afiliado');
     this.afiliadosService
       .bloquearAfiliado(this.afiliadoBloqueoId, body)
       .subscribe({
-        next: () => {
+        next: async () => {
+        await CargandoGlobal.terminar();
           this.bloqueoEnProceso = false;
           this.cerrarModalBloquearAfiliado();
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Bloqueo registrado',
             text: 'El afiliado fue bloqueado según el servidor.',
             icon: 'success',
@@ -653,7 +672,8 @@ export class ListaAfiliadosComponent implements OnInit {
           });
           this.refrescarGrid();
         },
-        error: (error: any) => {
+        error: async (error: any) => {
+        await CargandoGlobal.terminar();
           this.bloqueoEnProceso = false;
           const raw = error?.error?.message ?? error?.error ?? error?.message;
           const text =
@@ -662,7 +682,7 @@ export class ListaAfiliadosComponent implements OnInit {
               : raw != null
                 ? JSON.stringify(raw)
                 : 'No se pudo completar el bloqueo.';
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Error',
             text,
             icon: 'error',
@@ -939,9 +959,11 @@ export class ListaAfiliadosComponent implements OnInit {
             this.transformarFila(item)
           );
 
+          this.paginaActualData = dataTransformada;
+
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (error: any) {
           this.loading = false;
@@ -1002,7 +1024,7 @@ export class ListaAfiliadosComponent implements OnInit {
       error: (error) => {
         Swal.fire({
           title: 'Error',
-          text: error?.error?.message || error?.error || 'No se pudo consultar.',
+          text: mensajeError(error, 'No se pudo consultar.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -1037,7 +1059,7 @@ export class ListaAfiliadosComponent implements OnInit {
         this.cerrarModalResumenAfiliado();
         Swal.fire({
           title: 'Error',
-          text: error?.error || 'No se pudo cargar el resumen.',
+          text: mensajeError(error, 'No se pudo cargar el resumen.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -1072,7 +1094,7 @@ export class ListaAfiliadosComponent implements OnInit {
         this.cerrarModalMonederosAfiliado();
         Swal.fire({
           title: 'Error',
-          text: error?.error || 'No se pudieron cargar los monederos.',
+          text: mensajeError(error, 'No se pudieron cargar los monederos.'),
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -1272,13 +1294,15 @@ export class ListaAfiliadosComponent implements OnInit {
       background: '#0d121d'
     }).then((result) => {
       if (result.value) {
+        CargandoGlobal.mostrar('Eliminando Afiliado');
         this.afiliadosService.eliminarAfiliado(rowData.id).subscribe({
-          next: (response: any) => {
+          next: async (response: any) => {
+            await CargandoGlobal.terminar();
             const msg =
               typeof response?.message === 'string'
                 ? response.message
                 : 'El afiliado ha sido eliminado (baja lógica).';
-            Swal.fire({
+            alertaTrasCargando({
               title: '¡Confirmación Realizada!',
               html: msg,
               icon: 'success',
@@ -1289,13 +1313,14 @@ export class ListaAfiliadosComponent implements OnInit {
             this.setupDataSource();
             setTimeout(() => this.refrescarGrid(), 0);
           },
-          error: (error: any) => {
+          error: async (error: any) => {
+            await CargandoGlobal.terminar();
             const raw = error?.error;
             const text =
               typeof raw === 'string'
                 ? raw
                 : raw?.message ?? raw?.error ?? 'No se pudo eliminar el afiliado.';
-            Swal.fire({
+            alertaTrasCargando({
               title: '¡Error!',
               text: typeof text === 'string' ? text : JSON.stringify(text),
               icon: 'error',
@@ -1332,13 +1357,15 @@ export class ListaAfiliadosComponent implements OnInit {
       if (!result.value) {
         return;
       }
+      CargandoGlobal.mostrar('Cancelando Autoexclusión');
       this.afiliadosService.cancelarAutoexclusion(rowData.id).subscribe({
-        next: (response: any) => {
+        next: async (response: any) => {
+          await CargandoGlobal.terminar();
           const msg =
             typeof response?.message === 'string'
               ? response.message
               : 'La autoexclusión fue cancelada.';
-          Swal.fire({
+          alertaTrasCargando({
             title: 'Listo',
             text: msg,
             icon: 'success',
@@ -1348,7 +1375,8 @@ export class ListaAfiliadosComponent implements OnInit {
           this.setupDataSource();
           setTimeout(() => this.refrescarGrid(), 0);
         },
-        error: (error: any) => {
+        error: async (error: any) => {
+          await CargandoGlobal.terminar();
           const status = error?.status;
           const raw = error?.error;
           let text: string;
@@ -1361,7 +1389,7 @@ export class ListaAfiliadosComponent implements OnInit {
           } else {
             text = error?.message || 'No se pudo cancelar la autoexclusión.';
           }
-          Swal.fire({
+          alertaTrasCargando({
             title: status === 400 ? 'No permitido' : 'Error',
             text,
             icon: status === 400 ? 'warning' : 'error',
@@ -1388,12 +1416,14 @@ export class ListaAfiliadosComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusAfiliadoId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.afiliadosEstatusService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusAfiliadoId = null)))
           .subscribe({
-          next: () => {
-            Swal.fire({
+          next: async () => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Confirmación realizada!',
               html: `El afiliado ha sido activado.`,
               icon: 'success',
@@ -1404,10 +1434,11 @@ export class ListaAfiliadosComponent implements OnInit {
             this.setupDataSource();
             setTimeout(() => this.refrescarGrid(), 0);
           },
-          error: (error) => {
-            Swal.fire({
+          error: async (error) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Error!',
-              text: error.error || 'No se pudo activar el afiliado.',
+              text: mensajeError(error, 'No se pudo activar el afiliado.'),
               icon: 'error',
               background: '#0d121d',
               confirmButtonColor: '#3085d6',
@@ -1438,12 +1469,14 @@ export class ListaAfiliadosComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoDesbloqueoAfiliadoId = rowData.id;
+        CargandoGlobal.mostrar('Desbloqueando Afiliado');
         this.afiliadosService
           .desbloquearAfiliado(rowData.id)
           .pipe(finalize(() => (this.procesandoDesbloqueoAfiliadoId = null)))
           .subscribe({
-          next: (_response) => {
-            Swal.fire({
+          next: async (_response) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Confirmación Realizada!',
               html: `El afiliado ha sido desbloqueado.`,
               icon: 'success',
@@ -1454,10 +1487,11 @@ export class ListaAfiliadosComponent implements OnInit {
             this.setupDataSource();
             setTimeout(() => this.refrescarGrid(), 0);
           },
-          error: (error) => {
-            Swal.fire({
+          error: async (error) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Error!',
-              text: error.error || 'No se pudo desbloquear el afiliado.',
+              text: mensajeError(error, 'No se pudo desbloquear el afiliado.'),
               icon: 'error',
               background: '#0d121d',
               confirmButtonColor: '#3085d6',
@@ -1483,12 +1517,14 @@ export class ListaAfiliadosComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusAfiliadoId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.afiliadosEstatusService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusAfiliadoId = null)))
           .subscribe({
-          next: (response) => {
-            Swal.fire({
+          next: async (response) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Confirmación Realizada!',
               html: `El afiliado ha sido desactivado.`,
               icon: 'success',
@@ -1499,10 +1535,11 @@ export class ListaAfiliadosComponent implements OnInit {
             this.setupDataSource();
             setTimeout(() => this.refrescarGrid(), 0);
           },
-          error: (error) => {
-            Swal.fire({
+          error: async (error) => {
+            await CargandoGlobal.terminar();
+            alertaTrasCargando({
               title: '¡Error!',
-              text: error.error || 'No se pudo desactivar el afiliado.',
+              text: mensajeError(error, 'No se pudo desactivar el afiliado.'),
               icon: 'error',
               background: '#0d121d',
               confirmButtonColor: '#3085d6',

@@ -1,5 +1,9 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { PreviewSection } from 'src/app/shared/ui/form-preview/form-preview.component';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { campoDeEtiqueta } from 'src/app/shared/utils/ir-a-campo';
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { fadeInRightAnimation } from 'src/app/core/fade-in-right.animation';
@@ -12,6 +16,8 @@ import Swal from 'sweetalert2';
 import { dxDateBoxInputAttr } from 'src/app/shared/utils/dx-date-box-input-attr';
 
 type SelectItem = { id: number; text: string };
+type DocClave = 'logotipo' | 'licencia' | 'plano' | 'planoDistribucion';
+type DocTipo = 'image' | 'pdf' | 'file';
 
 @Component({
   selector: 'app-agregar-sala',
@@ -19,7 +25,7 @@ type SelectItem = { id: number; text: string };
   styleUrl: './agregar-sala.component.scss',
   animations: [fadeInRightAnimation],
 })
-export class AgregarSalaComponent implements OnInit {
+export class AgregarSalaComponent implements OnInit, OnDestroy {
   public submitButton: string = 'Guardar';
   public loading: boolean = false;
   public idSala: number;
@@ -36,6 +42,7 @@ export class AgregarSalaComponent implements OnInit {
   readonly dateBoxAttr = dxDateBoxInputAttr;
 
   constructor(
+    private sanitizer: DomSanitizer,
     private fb: FormBuilder,
     private route: Router,
     private activatedRoute: ActivatedRoute,
@@ -226,7 +233,7 @@ export class AgregarSalaComponent implements OnInit {
       error: (error) => {
         console.error('Error al obtener sala:', error);
         Swal.fire({
-          title: '¡Error!',
+          title: '¡Ops!',
           text: 'No se pudo cargar la información de la sala.',
           icon: 'error',
           background: '#0d121d',
@@ -723,16 +730,16 @@ export class AgregarSalaComponent implements OnInit {
         codigoPostal: 'Código Postal',
         referencias: 'Referencias',
         metrosCuadrados: 'Metros Cuadrados',
-        numeroNiveles: 'Número Niveles',
-        capacidadPersonas: 'Capacidad Personas',
+        numeroNiveles: 'Número de Niveles',
+        capacidadPersonas: 'Capacidad de Personas',
         planoArquitectonico: 'Plano Arquitectónico',
-        planoDistribucion: 'Plano Distribución',
+        planoDistribucion: 'Plano de Distribución',
         licenciaOperacion: 'Licencia de Operación',
         idMonedaPrincipal: 'Moneda Principal',
-        fechaVencimientoLicencia: 'Fecha Vencimiento Licencia',
-        fechaInicioContrato: 'Fecha Inicio Contrato',
-        fechaFinContrato: 'Fecha Fin Contrato',
-        idEstatusLicencia: 'Estatus Licencia',
+        fechaVencimientoLicencia: 'Fecha de Vencimiento de Licencia',
+        fechaInicioContrato: 'Fecha de Inicio de Contrato',
+        fechaFinContrato: 'Fecha de Fin de Contrato',
+        idEstatusLicencia: 'Estatus de Licencia',
         motivoSuspension: 'Motivo Suspensión',
         idCliente: 'Cliente',
       };
@@ -755,7 +762,7 @@ export class AgregarSalaComponent implements OnInit {
         .join('');
 
       Swal.fire({
-        title: '¡Faltan campos obligatorios!',
+        title: '¡Faltan Campos Obligatorios!',
         background: '#0d121d',
         html: `
         <p style="text-align: center; font-size: 15px; margin-bottom: 16px; color: white">
@@ -782,21 +789,21 @@ export class AgregarSalaComponent implements OnInit {
     const modalHtml = `
       <div class="map-modal-container">
         <div id="map-modal" style="width: 100%; height: 450px; border-radius: 12px; overflow: hidden; margin: 16px 0;"></div>
-        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
-          <button id="btn-guardar-ubicacion" type="button" class="btn-alt btn-alt--success" disabled style="opacity: .6; cursor: not-allowed;">
-            <i class="fas fa-check"></i>
-            <span>Guardar</span>
+        <div class="mm-foot">
+          <button id="btn-cancelar-ubicacion" type="button" class="ap-btn ap-btn--ghost">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al formulario</span></span>
           </button>
-          <button id="btn-cancelar-ubicacion" type="button" class="btn-alt btn-alt--cancel">
-            <i class="fas fa-times"></i>
-            <span>Cancelar</span>
+          <button id="btn-guardar-ubicacion" type="button" class="ap-btn ap-btn--primary" disabled>
+            <span class="ap-btn-icon"><i class="fas fa-check"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Guardar</span><span class="ap-btn-desc">Usar esta ubicación</span></span>
           </button>
         </div>
       </div>
     `;
 
     Swal.fire({
-      title: '<div style="display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap;"><i class="fas fa-map-marker-alt" style="color: #ff1a5b; font-size: 24px;"></i><span style="color: #fff; font-size: 18px; font-weight: 500;">Selecciona la ubicación del lugar</span></div>',
+      title: `<div class="mm-head"><span class="mm-ico"><i class="fas fa-map-marker-alt"></i></span><span class="mm-txt"><span class="mm-tit">Selecciona la Ubicación del Lugar</span><span class="mm-sub">Haz clic en el mapa o arrastra el marcador al punto exacto</span></span></div>`,
       html: modalHtml,
       width: '90%',
       background: '#0d121d',
@@ -1000,11 +1007,109 @@ export class AgregarSalaComponent implements OnInit {
 
     Swal.close();
 
-    // Ejecutar el servicio (solo se llega aquí cuando el usuario ya seleccionó ubicación)
+    // Con la ubicación elegida, se muestra la vista previa antes de guardar
+    this.abrirVistaPrevia();
+  }
+
+  /** Ejecuta el servicio (solo tras confirmar la vista previa). */
+  private guardarSala(): void {
     this.submitButton = this.idSala ? 'Actualizando...' : 'Guardando...';
     this.loading = true;
     if (this.idSala) this.actualizarSala();
     else this.agregarSala();
+  }
+
+  /* ===== Vista previa antes de guardar ===== */
+  public previewOpen = false;
+  public previewSections: PreviewSection[] = [];
+
+  private textoDe(lista: any[], id: any): string {
+    if (id === null || id === undefined || id === '') return '';
+    return (lista || []).find((x: any) => Number(x.id) === Number(id))?.text ?? '';
+  }
+
+  private fechaTexto(f: any): string {
+    if (!f) return '';
+    const d = new Date(f);
+    return isNaN(d.getTime()) ? String(f) : d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  get previewLogo(): string | null {
+    const u = this.logotipoPreviewUrl;
+    return typeof u === 'string' && u ? u : null;
+  }
+
+  get previewBadges(): string[] {
+    const v = this.salaForm?.value || {};
+    return [this.textoDe(this.listaEstatusLic, v.idEstatusLicencia), this.textoDe(this.listaMonedas, v.idMonedaPrincipal)].filter(Boolean);
+  }
+
+  cerrarVistaPrevia(): void {
+    this.previewOpen = false;
+  }
+
+  confirmarVistaPrevia(): void {
+    this.previewOpen = false;
+    this.guardarSala();
+  }
+
+  abrirVistaPrevia(): void {
+    const v = this.salaForm.value;
+    const archivo = (nombre: any, url: any) => (nombre || (typeof url === 'string' && url ? 'Archivo cargado' : ''));
+    this.previewSections = [
+      {
+        title: 'Información General', icon: 'fas fa-info-circle',
+        items: [
+          { label: 'Nombre', value: v.nombre, icon: 'fas fa-tag' },
+          { label: 'Nombre Comercial', value: v.nombreComercial, icon: 'fas fa-store' },
+          { label: 'Cliente', value: this.textoDe(this.listaClientes, v.idCliente), icon: 'fas fa-building' },
+          { label: 'Descripción', value: v.descripcion, icon: 'fas fa-align-left' },
+        ],
+      },
+      {
+        title: 'Dirección del Lugar', icon: 'fas fa-map-marker-alt',
+        items: [
+          { label: 'Dirección', value: v.direccion, icon: 'fas fa-map-marker-alt', full: true },
+          { label: 'Estado', value: v.estado, icon: 'fas fa-flag' },
+          { label: 'Municipio', value: v.municipio, icon: 'fas fa-city' },
+          { label: 'Colonia', value: v.colonia, icon: 'fas fa-map' },
+          { label: 'Calle', value: v.calle, icon: 'fas fa-road' },
+          { label: 'Número Exterior', value: v.numeroExterior, icon: 'fas fa-hashtag' },
+          { label: 'Número Interior', value: v.numeroInterior, icon: 'fas fa-hashtag' },
+          { label: 'Código Postal', value: v.codigoPostal, icon: 'fas fa-mail-bulk' },
+          { label: 'Referencias', value: v.referencias, icon: 'fas fa-directions' },
+          { label: 'Ubicación en Mapa', value: v.latitud && v.longitud ? v.latitud + ', ' + v.longitud : '', icon: 'fas fa-crosshairs', full: true },
+        ],
+      },
+      {
+        title: 'Datos del Lugar', icon: 'fas fa-ruler-combined',
+        items: [
+          { label: 'Metros Cuadrados', value: v.metrosCuadrados, icon: 'fas fa-vector-square' },
+          { label: 'Número de Niveles', value: v.numeroNiveles, icon: 'fas fa-layer-group' },
+          { label: 'Capacidad de Personas', value: v.capacidadPersonas, icon: 'fas fa-users' },
+        ],
+      },
+      {
+        title: 'Licencia y Contrato', icon: 'fas fa-file-contract',
+        items: [
+          { label: 'Fecha de Vencimiento de Licencia', value: this.fechaTexto(v.fechaVencimientoLicencia), icon: 'fas fa-calendar-times' },
+          { label: 'Moneda Principal', value: this.textoDe(this.listaMonedas, v.idMonedaPrincipal), icon: 'fas fa-coins' },
+          { label: 'Estatus de Licencia', value: this.textoDe(this.listaEstatusLic, v.idEstatusLicencia), icon: 'fas fa-certificate' },
+          { label: 'Fecha de Inicio de Contrato', value: this.fechaTexto(v.fechaInicioContrato), icon: 'fas fa-calendar-check' },
+          { label: 'Fecha de Fin de Contrato', value: this.fechaTexto(v.fechaFinContrato), icon: 'fas fa-calendar-day' },
+        ],
+      },
+      {
+        title: 'Documentos', icon: 'fas fa-folder-open',
+        items: [
+          { label: 'Logotipo', value: archivo(this.logotipoFileName, this.logotipoPreviewUrl || v.logotipo), icon: 'fas fa-image', action: { label: 'Ver Documento', icon: 'fas fa-eye', run: () => this.verDoc('logotipo', 'Logotipo', new Event('click')) } },
+          { label: 'Licencia de Operación', value: archivo(this.licenciaFileName, this.licenciaPreviewUrl || v.licenciaOperacion), icon: 'fas fa-file-signature', action: { label: 'Ver Documento', icon: 'fas fa-eye', run: () => this.verDoc('licencia', 'Licencia de Operación', new Event('click')) } },
+          { label: 'Plano Arquitectónico', value: archivo(this.planoFileName, this.planoPreviewUrl || v.planoArquitectonico), icon: 'fas fa-drafting-compass', action: { label: 'Ver Documento', icon: 'fas fa-eye', run: () => this.verDoc('plano', 'Plano Arquitectónico', new Event('click')) } },
+          { label: 'Plano de Distribución', value: archivo(this.planoDistribucionFileName, this.planoDistribucionPreviewUrl || v.planoDistribucion), icon: 'fas fa-th-large', action: { label: 'Ver Documento', icon: 'fas fa-eye', run: () => this.verDoc('planoDistribucion', 'Plano de Distribución', new Event('click')) } },
+        ],
+      },
+    ];
+    this.previewOpen = true;
   }
 
   private cancelarUbicacion(): void {
@@ -1111,6 +1216,7 @@ export class AgregarSalaComponent implements OnInit {
     }
     const payload = this.buildPayloadSala();
 
+    CargandoGlobal.mostrar('Guardando');
     this.salasService.agregarSala(payload).subscribe({
       next: (res: any) => {
         this.submitButton = 'Guardar';
@@ -1119,7 +1225,9 @@ export class AgregarSalaComponent implements OnInit {
         const nuevaId =
           Number(res?.data?.idSala ?? res?.data?.id ?? res?.idSala ?? res?.id ?? 0) || null;
 
-        Swal.fire({
+        // Igual que Zonas: regresa al listado, termina el cargando y sale la alerta
+        this.regresar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Se agregó una nueva sala de manera exitosa.',
@@ -1127,25 +1235,20 @@ export class AgregarSalaComponent implements OnInit {
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
         }).then(() => {
-          if (!nuevaId) {
-            this.regresar();
-            return;
-          }
+          if (!nuevaId) return;
           Swal.fire({
-            title: '¿Configurar distribución?',
+            title: '¿Configurar Distribución?',
             html: 'Puede diseñar ahora el plano de la sala o hacerlo más tarde desde el listado de salas.',
             icon: 'question',
             background: '#0d121d',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Ir a distribución',
-            cancelButtonText: 'Volver al listado',
+            confirmButtonText: 'Ir a Distribución',
+            cancelButtonText: 'Más Tarde',
           }).then((r) => {
             if (r.isConfirmed) {
               this.route.navigate(['/salas', 'distribucion', nuevaId]);
-            } else {
-              this.regresar();
             }
           });
         });
@@ -1154,10 +1257,10 @@ export class AgregarSalaComponent implements OnInit {
         this.submitButton = 'Guardar';
         this.loading = false;
 
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
@@ -1175,12 +1278,15 @@ export class AgregarSalaComponent implements OnInit {
     }
     const payload = this.buildPayloadSala();
 
+    CargandoGlobal.mostrar('Actualizando');
     this.salasService.actualizarSala(this.idSala, payload).subscribe({
       next: () => {
         this.submitButton = 'Actualizar';
         this.loading = false;
 
-        Swal.fire({
+        // Igual que Zonas: regresa al listado, termina el cargando y sale la alerta
+        this.regresar();
+        alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Los datos de la sala se actualizaron correctamente.',
@@ -1188,23 +1294,117 @@ export class AgregarSalaComponent implements OnInit {
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
         });
-
-        this.regresar();
       },
       error: (error) => {
         this.submitButton = 'Actualizar';
         this.loading = false;
 
-        Swal.fire({
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: error.error,
+          text: mensajeError(error),
           icon: 'error',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'Confirmar',
         });
       },
     });
+  }
+
+  /* ================= Documentos (mismo diseño y visor que Clientes) ================= */
+  private readonly docCampos: Record<DocClave, string> = {
+    logotipo: 'logotipo',
+    licencia: 'licenciaOperacion',
+    plano: 'planoArquitectonico',
+    planoDistribucion: 'planoDistribucion',
+  };
+  private docBlobs = new Map<any, string>();
+  private docSeguros = new Map<string, SafeResourceUrl>();
+  docModal: { titulo: string; nombre: string; tipo: DocTipo; src: string | null; seguro: SafeResourceUrl | null } | null = null;
+
+  private docEsArchivo(v: any): v is File { return typeof File !== 'undefined' && v instanceof File; }
+  private docValor(k: DocClave): any { return this.salaForm?.get(this.docCampos[k])?.value; }
+  private docPrevia(k: DocClave): string | null {
+    const v = (this as any)[`${k}PreviewUrl`];
+    return typeof v === 'string' && v ? v : null;
+  }
+  private docSeguro(url: string): SafeResourceUrl {
+    let s = this.docSeguros.get(url);
+    if (!s) { s = this.sanitizer.bypassSecurityTrustResourceUrl(url); this.docSeguros.set(url, s); }
+    return s;
+  }
+
+  docTiene(k: DocClave): boolean {
+    return !!(this.docPrevia(k) || (this as any)[`${k}FileName`] || this.docValor(k));
+  }
+
+  docFuente(k: DocClave): string | null {
+    const previa = this.docPrevia(k);
+    if (previa) return previa;
+    const v = this.docValor(k);
+    if (this.docEsArchivo(v)) {
+      let url = this.docBlobs.get(v);
+      if (!url) { url = URL.createObjectURL(v); this.docBlobs.set(v, url); }
+      return url;
+    }
+    return typeof v === 'string' && /^(https?:|blob:|data:)/i.test(v.trim()) ? v.trim() : null;
+  }
+
+  docTipo(k: DocClave): DocTipo {
+    const previa = this.docPrevia(k);
+    if (previa) return /^data:application\/pdf|\.pdf([?#].*)?$/i.test(previa) ? 'pdf' : 'image';
+    const v = this.docValor(k);
+    if (this.docEsArchivo(v)) return v.type.startsWith('image/') ? 'image' : v.type === 'application/pdf' ? 'pdf' : 'file';
+    if (typeof v === 'string' && v) {
+      if (/\.(png|jpe?g|webp|gif|bmp|svg|avif)([?#].*)?$/i.test(v)) return 'image';
+      if (/\.pdf([?#].*)?$/i.test(v)) return 'pdf';
+    }
+    return 'file';
+  }
+
+  docMiniatura(k: DocClave): SafeResourceUrl | null {
+    const src = this.docFuente(k);
+    return src ? this.docSeguro(`${src}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`) : null;
+  }
+
+  docNombre(k: DocClave): string {
+    const nombre = (this as any)[`${k}FileName`];
+    if (nombre) return nombre;
+    const v = this.docValor(k);
+    if (typeof v === 'string' && v) {
+      const ultimo = v.split(/[?#]/)[0].split('/').pop() || '';
+      try { return decodeURIComponent(ultimo) || 'Archivo cargado'; } catch { return ultimo || 'Archivo cargado'; }
+    }
+    return 'Archivo cargado';
+  }
+
+  docSeleccionar(k: DocClave) {
+    if (k === 'logotipo') this.openLogotipoFilePicker();
+    else if (k === 'licencia') this.openLicenciaFilePicker();
+    else if (k === 'plano') this.openPlanoFilePicker();
+    else this.openPlanoDistribucionFilePicker();
+  }
+
+  docQuitar(k: DocClave, e: Event) {
+    if (k === 'logotipo') this.clearLogotipo(e);
+    else if (k === 'licencia') this.clearLicencia(e);
+    else if (k === 'plano') this.clearPlanoFile(e);
+    else this.clearPlanoDistribucionFile(e);
+  }
+
+  verDoc(k: DocClave, titulo: string, e: Event) {
+    e.stopPropagation();
+    const src = this.docFuente(k);
+    const tipo = this.docTipo(k);
+    this.docModal = { titulo, nombre: this.docNombre(k), tipo, src, seguro: src && tipo === 'pdf' ? this.docSeguro(src) : null };
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarDoc() { this.docModal = null; }
+
+  ngOnDestroy(): void {
+    this.docBlobs.forEach((url) => URL.revokeObjectURL(url));
+    this.docBlobs.clear();
   }
 
   public regresar() {

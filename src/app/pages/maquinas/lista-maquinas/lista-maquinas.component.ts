@@ -1,3 +1,7 @@
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { AccionesSeguridadService } from 'src/app/shared/services/acciones-seguridad.service';
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -15,6 +19,14 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaMaquinasComponent {
+  /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
+  /** Registros activos en la página cargada (encabezado). */
+  get activosPagina(): number {
+    return (this.paginaActualData || []).filter((r: any) => Number(r?.estatusMaquina ?? r?.estatus) === 1).length;
+  }
   public mensajeAgrupar: string = 'Arrastre un encabezado de columna aquí para agrupar por esa columna';
   public listaMaquinas: any;
   public showFilterRow: boolean;
@@ -33,7 +45,7 @@ export class ListaMaquinasComponent {
   public filtroActivo: string = '';
   procesandoEstatusMaquinaId: number | null = null;
 
-  constructor(
+  constructor(public seg: AccionesSeguridadService, 
     private router: Router,
     private maquinasService: MaquinasService,
   ) {
@@ -68,12 +80,13 @@ export class ListaMaquinasComponent {
       if (result.value) {
         const id = rowData.id;
         this.procesandoEstatusMaquinaId = id;
+        CargandoGlobal.mostrar('Activando');
         this.maquinasService
           .updateEstatus(id, 1)
           .pipe(finalize(() => (this.procesandoEstatusMaquinaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La máquina ha sido activada.`,
                 icon: 'success',
@@ -86,9 +99,9 @@ export class ListaMaquinasComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -115,12 +128,13 @@ export class ListaMaquinasComponent {
       if (result.value) {
         const id = rowData.id;
         this.procesandoEstatusMaquinaId = id;
+        CargandoGlobal.mostrar('Desactivando');
         this.maquinasService
           .updateEstatus(id, 0)
           .pipe(finalize(() => (this.procesandoEstatusMaquinaId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `La máquina ha sido desactivada.`,
                 icon: 'success',
@@ -132,9 +146,9 @@ export class ListaMaquinasComponent {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -197,8 +211,8 @@ export class ListaMaquinasComponent {
           this.paginaActualData = dataTransformada;
 
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (err) {
           this.loading = false;
@@ -263,7 +277,7 @@ export class ListaMaquinasComponent {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastrar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',

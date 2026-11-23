@@ -1,0 +1,127 @@
+<app-auth-escena icono="fas fa-shield-alt" titulo="Segundo Factor" subtitulo="Protege el acceso a tu cuenta" etiqueta="Acceso Seguro">
+  <div class="sf-card sf-card--escena">
+    <div class="sf-steps">
+      <span class="sf-st" [class.sf-st--on]="paso === 'escanear' && subpaso === 'qr'" [class.sf-st--done]="subpaso === 'codigo' || paso === 'respaldo'">
+        <i class="fas" [class.fa-qrcode]="subpaso === 'qr' && paso !== 'respaldo'" [class.fa-check]="subpaso === 'codigo' || paso === 'respaldo'"></i>Escanear
+      </span>
+      <span class="sf-line"></span>
+      <span class="sf-st" [class.sf-st--on]="paso === 'escanear' && subpaso === 'codigo'" [class.sf-st--done]="paso === 'respaldo'">
+        <i class="fas" [class.fa-key]="paso !== 'respaldo'" [class.fa-check]="paso === 'respaldo'"></i>Confirmar
+      </span>
+      <span class="sf-line"></span>
+      <span class="sf-st" [class.sf-st--on]="paso === 'respaldo'"><i class="fas fa-life-ring"></i>Respaldo</span>
+    </div>
+
+    <ng-container *ngIf="paso === 'cargando'">
+      <div class="sf-loading"><span class="spinner-border"></span><p>Preparando tu segundo factor...</p></div>
+    </ng-container>
+
+    <ng-container *ngIf="paso === 'error'">
+      <div class="sf-head">
+        <span class="sf-icon sf-icon--err"><i class="fas fa-exclamation-triangle"></i></span>
+        <h2>No se Pudo Iniciar</h2>
+        <p>{{ error }}</p>
+      </div>
+      <button class="sf-btn sf-btn--primary" type="button" (click)="iniciar()"><i class="fas fa-redo"></i>Reintentar</button>
+    </ng-container>
+
+    <ng-container *ngIf="paso === 'activo'">
+      <div class="sr">
+        <div class="sa-ok">
+          <span class="sa-ok-ico"><i class="fas fa-check"></i></span>
+          <b>Tu Segundo Factor ya Está Activo</b>
+          <span>Tu cuenta ya está protegida. Al iniciar sesión te pediremos el código de tu app.</span>
+        </div>
+        <button type="button" class="sf-btn sf-btn--primary" (click)="irAlSistema()">Entrar a mi Cuenta<i class="fas fa-arrow-right"></i></button>
+        <button type="button" class="sf-link sa-link" (click)="volverAlLogin()"><i class="fas fa-sign-out-alt"></i>Volver al Login</button>
+        <div class="sa-tel">
+          <div class="sa-tel-head">
+            <span class="sa-tel-ico"><i class="fas fa-mobile-alt"></i></span>
+            <b>¿Cambiaste de Teléfono?</b>
+          </div>
+          <p class="sa-tel-txt">Desactívalo desde tu Perfil y vuelve a vincularlo. Si lo perdiste, pide a un administrador que reinicie tu segundo factor.</p>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="paso === 'escanear'">
+      <!-- Paso 1: escanear -->
+      <div class="sf-wiz" *ngIf="subpaso === 'qr'">
+        <p class="sf-wiz-txt">Abre <b>Google Authenticator</b> o <b>Microsoft Authenticator</b> y escanea este código.</p>
+        <div class="sf-qr"><app-qr-code [data]="uri" [size]="190"></app-qr-code></div>
+        <button type="button" class="sf-link" (click)="verClave = !verClave">
+          <i class="fas" [class.fa-keyboard]="!verClave" [class.fa-chevron-up]="verClave"></i>{{ verClave ? 'Ocultar clave' : '¿No puedes escanear? Escribe la clave' }}
+        </button>
+        <div class="sf-secret" *ngIf="verClave">
+          <code>{{ secretoAgrupado }}</code>
+          <button type="button" class="sf-copy" (click)="copiar(secreto)" aria-label="Copiar clave">
+            <i class="fas" [class.fa-copy]="!copiado" [class.fa-check]="copiado"></i>
+          </button>
+        </div>
+        <button type="button" class="sf-btn sf-btn--primary" (click)="subpaso = 'codigo'">
+          Ya lo Agregué, Siguiente<i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Paso 2: confirmar -->
+      <form class="sf-wiz" *ngIf="subpaso === 'codigo'" (ngSubmit)="activar()">
+        <p class="sf-wiz-txt">Escribe el código de <b>6 dígitos</b> que muestra tu app ahora.</p>
+        <label class="sf-otp" [class.sf-otp--error]="error" for="sfCodigo" aria-label="Código de 6 dígitos">
+          <input id="sfCodigo" name="codigo" [(ngModel)]="codigo" class="sf-otp-input" #otp
+            (focus)="otpFoco = true" (blur)="otpFoco = false"
+            inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+          <span class="sf-otp-caja" *ngFor="let i of [0,1,2,3,4,5]"
+            [class.sf-otp-caja--llena]="(codigo || '').length > i"
+            [class.sf-otp-caja--activa]="otpFoco && (codigo || '').length === i">{{ (codigo || '')[i] || '' }}</span>
+        </label>
+        <div class="sf-alerta" *ngIf="error" role="alert">
+          <span class="sf-alerta-ico"><i class="fas fa-times"></i></span>
+          <span class="sf-alerta-txt"><b>Código Incorrecto</b>{{ error }} Revisa la app y escribe el código que aparece ahora.</span>
+        </div>
+        <button class="sf-btn sf-btn--primary" type="submit" [disabled]="!codigoValido || activando">
+          <i class="fas" [class.fa-check-circle]="!activando" [class.fa-spinner]="activando" [class.fa-spin]="activando"></i>
+          {{ activando ? 'Activando...' : 'Activar' }}
+        </button>
+        <button type="button" class="sf-link" (click)="subpaso = 'qr'"><i class="fas fa-arrow-left"></i>Volver al código QR</button>
+      </form>
+    </ng-container>
+
+    <ng-container *ngIf="paso === 'respaldo'">
+      <div class="sr">
+        <div class="sr-aviso">
+          <span class="sr-aviso-ico"><i class="fas fa-life-ring"></i></span>
+          <span class="sr-aviso-txt">
+            <b>Guarda tus Códigos de Respaldo</b>
+            Úsalos si pierdes tu teléfono. <strong>Solo se muestran esta vez</strong> y cada uno sirve una sola vez.
+          </span>
+        </div>
+
+        <ol class="sr-codigos">
+          <li *ngFor="let c of codigosRespaldo; let i = index" class="sr-codigo">
+            <span class="sr-n">{{ i + 1 }}</span><code>{{ c }}</code>
+          </li>
+        </ol>
+
+        <div class="sr-acciones">
+          <button type="button" class="sr-btn sr-btn--azul" (click)="copiarCodigos()">
+            <span class="sr-btn-ico"><i class="fas" [class.fa-copy]="!copiado" [class.fa-check]="copiado"></i></span>{{ copiado ? 'Copiados' : 'Copiar Todos' }}
+          </button>
+          <button type="button" class="sr-btn sr-btn--oro" (click)="descargarCodigos()">
+            <span class="sr-btn-ico"><i class="fas" [class.fa-download]="!descargado" [class.fa-check]="descargado"></i></span>{{ descargado ? 'Descargado' : 'Descargar .txt' }}
+          </button>
+        </div>
+
+        <label class="sr-check" [class.sr-check--on]="confirmoGuardado">
+          <input type="checkbox" [(ngModel)]="confirmoGuardado" name="confirmo" />
+          <span class="sr-check-caja"><i class="fas fa-check"></i></span>
+          <span>Ya guardé mis códigos en un lugar seguro.</span>
+        </label>
+
+        <button class="sf-btn sf-btn--primary" type="button" [disabled]="!confirmoGuardado" (click)="continuar()">
+          Continuar al Sistema<i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</app-auth-escena>
+

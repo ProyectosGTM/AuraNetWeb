@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { Component, OnInit, AfterViewInit, ViewEncapsulation } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -101,10 +103,12 @@ export class PasswordresetComponent implements OnInit, AfterViewInit {
     }
 
     this.loading = true;
+    CargandoGlobal.mostrar('Enviando Instrucciones');
     this.user.solicitarCambioContrasena(this.resetForm.value).subscribe({
       next: async (token: string) => {
+            await CargandoGlobal.terminar();
         sessionStorage.setItem('reset_token', token);
-        await Swal.fire({
+        await alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: 'Hemos enviado instrucciones para restablecer tu contraseña a tu correo electrónico.',
@@ -119,11 +123,12 @@ export class PasswordresetComponent implements OnInit, AfterViewInit {
         this.router.navigate(['/account', 'login']);
       },
 
-      error: async () => {
-        await Swal.fire({
+      error: async (err: any) => {
+            await CargandoGlobal.terminar();
+        await alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: 'Ocurrió un error al hacer la solicitud del cambio de contraseña.',
+          text: mensajeError(err, 'Ocurrió un error al hacer la solicitud del cambio de contraseña.'),
           icon: 'error',
           confirmButtonText: 'Entendido'
         });

@@ -1,37 +1,42 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">J<br>♥</span><span class="ap-corner br">J<br>♥</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idAfiliado ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Afiliados</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idAfiliado ? 'Editar' : 'Nuevo' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
     <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-plus"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ title }}</h4>
-              <p class="title-subtitle">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
-          <form [formGroup]="afiliadoForm" autocomplete="off" novalidate>
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-user"></i>Información del Afiliado</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
+<form [formGroup]="afiliadoForm" autocomplete="off" novalidate>
             <div class="col-12">
 
               <!-- Datos personales -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-user"></i></div>
-                  <h5 class="section-title">Datos personales</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-user"></i></div>
+                  <h5 class="cs-title">Datos Personales</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Nombre <span class="field-req" aria-hidden="true">*</span></span>
                       <div class="input-sleek">
@@ -41,9 +46,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Apellido paterno <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Apellido Paterno <span class="field-req" aria-hidden="true">*</span></span>
                       <div class="input-sleek">
                         <i class="fas fa-user"></i>
                         <input formControlName="apellidoPaterno" class="sleek-control" type="text" placeholder="Pérez" />
@@ -51,9 +56,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Apellido materno</span>
+                      <span class="field-label text-white">Apellido Materno</span>
                       <div class="input-sleek">
                         <i class="fas fa-user"></i>
                         <input formControlName="apellidoMaterno" class="sleek-control" type="text" placeholder="García" />
@@ -61,9 +66,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Fecha de nacimiento <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Fecha de Nacimiento <span class="field-req" aria-hidden="true">*</span></span>
                       <div class="input-sleek">
                         <i class="fas fa-calendar"></i>
                         <input formControlName="fechaNacimiento" id="fecha-nacimiento" name="fechaNacimientoAfiliado"
@@ -73,7 +78,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Sexo <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
@@ -88,9 +93,9 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Estatus afiliado <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Estatus del Afiliado <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
                         [dataSource]="listaEstatusAfiliado"
                         displayExpr="text"
@@ -109,14 +114,15 @@
               </div>
 
               <!-- Sala e identificación -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-id-card"></i></div>
-                  <h5 class="section-title">Sala e identificación</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-id-card"></i></div>
+                  <h5 class="cs-title">Sala e Identificación</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Sala <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
@@ -133,9 +139,9 @@
                       <div *ngIf="listaSalas.length === 0" class="text-muted small mt-1">No hay salas disponibles</div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
-                      <span class="field-label text-white">Tipo de identificación <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Tipo de Identificación <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
                         [dataSource]="listaTipoIdentificacion"
                         displayExpr="text"
@@ -150,9 +156,9 @@
                       <div *ngIf="listaTipoIdentificacion.length === 0" class="text-muted small mt-1">No hay tipos disponibles</div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
-                      <span class="field-label text-white">Número de identificación <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Número de Identificación <span class="field-req" aria-hidden="true">*</span></span>
                       <div class="input-sleek">
                         <i class="fas fa-hashtag"></i>
                         <input formControlName="numeroIdentificacion" class="sleek-control" type="text" placeholder="ABC123456" />
@@ -160,9 +166,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
-                      <span class="field-label text-white">Vigencia de identificación</span>
+                      <span class="field-label text-white">Vigencia de Identificación</span>
                       <div class="input-sleek">
                         <i class="fas fa-calendar"></i>
                         <input formControlName="vigenciaIdentificacion" id="vigencia-identificacion"
@@ -176,16 +182,17 @@
               </div>
 
               <!-- Contacto -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-address-book"></i></div>
-                  <h5 class="section-title">Contacto</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♣</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-address-book"></i></div>
+                  <h5 class="cs-title">Contacto</h5>
+                  <div class="cs-line"><span aria-hidden="true">♣</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Correo electrónico</span>
+                      <span class="field-label text-white">Correo Electrónico</span>
                       <div class="input-sleek">
                         <i class="fas fa-envelope"></i>
                         <input formControlName="email" class="sleek-control" type="email" autocomplete="off"
@@ -194,7 +201,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6">
                     <label class="field">
                       <span class="field-label text-white">Teléfono</span>
                       <div class="input-sleek">
@@ -205,9 +212,9 @@
                       </div>
                     </label>
                   </div>
-                  <!-- <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <!-- <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Teléfono celular</span>
+                      <span class="field-label text-white">Teléfono Celular</span>
                       <div class="input-sleek">
                         <i class="fas fa-mobile-alt"></i>
                         <input formControlName="telefonoCelular" class="sleek-control" maxlength="10"
@@ -220,14 +227,15 @@
               </div>
 
               <!-- CURP / RFC -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-file-signature"></i></div>
-                  <h5 class="section-title">CURP y RFC</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--pink">
+                <span class="cs-suit" aria-hidden="true">♥</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-file-signature"></i></div>
+                  <h5 class="cs-title">CURP y RFC</h5>
+                  <div class="cs-line"><span aria-hidden="true">♥</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
                     <label class="field">
                       <span class="field-label text-white">CURP</span>
                       <div class="input-sleek">
@@ -237,7 +245,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6">
                     <label class="field">
                       <span class="field-label text-white">RFC</span>
                       <div class="input-sleek">
@@ -251,14 +259,15 @@
               </div>
 
               <!-- Domicilio -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-home"></i></div>
-                  <h5 class="section-title">Domicilio</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-home"></i></div>
+                  <h5 class="cs-title">Domicilio</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Estado</span>
                       <div class="input-sleek">
@@ -268,7 +277,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Municipio</span>
                       <div class="input-sleek">
@@ -278,7 +287,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Colonia</span>
                       <div class="input-sleek">
@@ -288,7 +297,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Calle</span>
                       <div class="input-sleek">
@@ -298,9 +307,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Núm. exterior</span>
+                      <span class="field-label text-white">Número Exterior</span>
                       <div class="input-sleek">
                         <i class="fas fa-hashtag"></i>
                         <input formControlName="numeroExterior" class="sleek-control" type="text" placeholder="300" />
@@ -308,9 +317,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Núm. interior</span>
+                      <span class="field-label text-white">Número Interior</span>
                       <div class="input-sleek">
                         <i class="fas fa-hashtag"></i>
                         <input formControlName="numeroInterior" class="sleek-control" type="text" placeholder="B" />
@@ -318,9 +327,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Código postal</span>
+                      <span class="field-label text-white">Código Postal</span>
                       <div class="input-sleek">
                         <i class="fas fa-mail-bulk"></i>
                         <input formControlName="codigoPostal" class="sleek-control" type="text" maxlength="5"
@@ -333,14 +342,15 @@
               </div>
 
               <!-- Emergencia -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-user-friends"></i></div>
-                  <h5 class="section-title">Contacto de emergencia</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-user-friends"></i></div>
+                  <h5 class="cs-title">Contacto de Emergencia</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Nombre</span>
                       <div class="input-sleek">
@@ -350,7 +360,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Teléfono</span>
                       <div class="input-sleek">
@@ -361,7 +371,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Parentesco</span>
                       <dx-select-box
@@ -381,14 +391,15 @@
               </div>
 
               <!-- Preferencias y límites -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-sliders-h"></i></div>
-                  <h5 class="section-title">Preferencias y límites</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♣</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-sliders-h"></i></div>
+                  <h5 class="cs-title">Preferencias y Límites</h5>
+                  <div class="cs-line"><span aria-hidden="true">♣</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Nivel VIP</span>
                       <dx-select-box
@@ -405,9 +416,9 @@
                       <div *ngIf="listaNivelesVip.length === 0" class="text-muted small mt-1">No hay niveles en catálogo</div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Límite apuesta diaria</span>
+                      <span class="field-label text-white">Límite Apuesta Diaria</span>
                       <div class="input-sleek">
                         <i class="fas fa-coins"></i>
                         <input #inpLimiteApuestaDiaria class="sleek-control" type="text" placeholder="Opcional"
@@ -417,9 +428,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Límite retiro diario</span>
+                      <span class="field-label text-white">Límite Retiro Diario</span>
                       <div class="input-sleek">
                         <i class="fas fa-hand-holding-usd"></i>
                         <input #inpLimiteRetiroDiario class="sleek-control" type="text" placeholder="Opcional"
@@ -429,9 +440,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Acepta promociones</span>
+                      <span class="field-label text-white">Acepta Promociones</span>
                       <dx-select-box
                         [dataSource]="listaSiNo"
                         displayExpr="text"
@@ -442,9 +453,9 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-4 mt-1">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Acepta correo</span>
+                      <span class="field-label text-white">Acepta Correo</span>
                       <dx-select-box
                         [dataSource]="listaSiNo"
                         displayExpr="text"
@@ -459,16 +470,17 @@
               </div>
 
               <!-- Observaciones -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-align-left"></i></div>
-                  <h5 class="section-title">Observaciones</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--pink">
+                <span class="cs-suit" aria-hidden="true">♥</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-align-left"></i></div>
+                  <h5 class="cs-title">Observaciones</h5>
+                  <div class="cs-line"><span aria-hidden="true">♥</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 mt-1">
+                <div class="row g-3">
+                  <div class="col-12">
                     <label class="field">
-                      <span class="field-label text-white">Descripción u observaciones</span>
+                      <span class="field-label text-white">Observaciones</span>
                       <div class="input-sleek">
                         <i class="fas fa-comment-alt"></i>
                         <input formControlName="observaciones" class="sleek-control" type="text" placeholder="Notas adicionales del registro" />
@@ -480,14 +492,15 @@
               </div>
 
               <!-- Archivos (estilo pf-uploader como máquinas / salas) -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-                  <h5 class="section-title">Archivos</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-cloud-upload-alt"></i></div>
+                  <h5 class="cs-title">Archivos</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-6 mt-1">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
                     <div class="field">
                       <span class="field-label text-white d-block mb-2">Identificación (frente)</span>
                       <div class="pf-uploader" (click)="!uploadingIdentificacionFrente && !loading && openIdentificacionFrentePicker()">
@@ -529,9 +542,9 @@
                         (change)="onIdentificacionFrenteSelected($event)" />
                     </div>
                   </div>
-                  <div class="col-12 col-lg-6 mt-1">
+                  <div class="col-12 col-md-6">
                     <div class="field">
-                      <span class="field-label text-white d-block mb-2">Foto de perfil</span>
+                      <span class="field-label text-white d-block mb-2">Foto de Perfil</span>
                       <div class="pf-uploader" (click)="!uploadingFotoPerfil && !loading && openFotoPerfilPicker()">
                         <div class="pf-top">
                           <div class="pf-title">
@@ -570,22 +583,37 @@
                 </div>
               </div>
 
-              <div class="row mt-4">
-                <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-                  <button (click)="guardar()" type="button" class="btn-alt btn-alt--success" [disabled]="loading || uploadingIdentificacionFrente || uploadingFotoPerfil">
-                    <i class="fas fa-check"></i>
-                    <span>{{ submitButton }}</span>
-                  </button>
-                  <button (click)="cancelar()" type="button" class="btn-alt btn-alt--cancel" [disabled]="loading">
-                    <i class="fas fa-times"></i>
-                    <span>Cancelar</span>
-                  </button>
-                </div>
-              </div>
+              
             </div>
           </form>
         </div>
-      </div>
+
+        <footer class="ap-form-foot">
+          <button (click)="cancelar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="guardar()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idAfiliado ? 'Aplicar los cambios' : 'Registrar el afiliado' }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Afiliado"
+  icon="fas fa-user"
+  [editing]="!!idAfiliado"
+  [name]="previewNombre"
+  [subtitle]="afiliadoForm.value.email"
+  [image]="previewFoto"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>
+

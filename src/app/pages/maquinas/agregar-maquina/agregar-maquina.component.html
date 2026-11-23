@@ -1,38 +1,41 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">K<br>♣</span><span class="ap-corner br">K<br>♣</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idMaquina ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Máquinas</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idMaquina ? 'Editar' : 'Nueva' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
     <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-cogs"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ title }}</h4>
-              <p class="title-subtitle">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
-          <form [formGroup]="maquinaForm" autocomplete="off">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-dice"></i>Información de la Máquina</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
+<form [formGroup]="maquinaForm" autocomplete="off">
             <div class="col-12">
               <!-- Sección: Información General -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-info-circle"></i>
-                  </div>
-                  <h5 class="section-title">Información General</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-info-circle"></i></div>
+                  <h5 class="cs-title">Información General</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-3">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Número de Serie <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -44,7 +47,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Nombre</span>
                       <div class="input-sleek">
@@ -55,7 +58,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Marca</span>
                       <div class="input-sleek">
@@ -65,7 +68,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3">
+                  <div class="col-12 col-md-6 col-lg-3">
                     <label class="field">
                       <span class="field-label text-white">Modelo</span>
                       <div class="input-sleek">
@@ -75,7 +78,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3 mt-2">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Tipo de Máquina <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -86,7 +89,7 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3 mt-2">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Fabricante <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -97,7 +100,7 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-3 mt-2">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Estatus <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -112,16 +115,15 @@
               </div>
 
               <!-- Sección: Ubicación -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-map-marker-alt"></i>
-                  </div>
-                  <h5 class="section-title">Ubicación</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-map-marker-alt"></i></div>
+                  <h5 class="cs-title">Ubicación</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-4">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Cliente <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -132,7 +134,7 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Sala <span class="text-danger"
                           aria-hidden="true">*</span></span>
@@ -143,7 +145,7 @@
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Zona</span>
                       <dx-select-box [dataSource]="listaZonas" displayExpr="text" valueExpr="id"
@@ -157,16 +159,15 @@
               </div>
 
               <!-- Sección: Fechas y Costos -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                  </div>
-                  <h5 class="section-title">Fechas y Costos</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♣</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-calendar-alt"></i></div>
+                  <h5 class="cs-title">Fechas y Costos</h5>
+                  <div class="cs-line"><span aria-hidden="true">♣</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-4">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Año de Fabricación</span>
                       <dx-date-box
@@ -182,7 +183,7 @@
                       </dx-date-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Fecha de Adquisición</span>
                       <dx-date-box
@@ -198,7 +199,7 @@
                       </dx-date-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Costo de Adquisición</span>
                       <div class="input-sleek">
@@ -214,36 +215,35 @@
               </div>
 
               <!-- Sección: Visualización y denominación -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-sliders-h"></i>
-                  </div>
-                  <h5 class="section-title">Visualización y denominación</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--pink">
+                <span class="cs-suit" aria-hidden="true">♥</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-sliders-h"></i></div>
+                  <h5 class="cs-title">Visualización y Denominación</h5>
+                  <div class="cs-line"><span aria-hidden="true">♥</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-4">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Mostrar nombre</span>
+                      <span class="field-label text-white">Mostrar Nombre</span>
                       <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id"
                         formControlName="mostrarNombre" placeholder="Selecciona..." searchEnabled="false"
                         [showClearButton]="true" class="dx-select-box-custom dx-select-box-estatus">
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Mostrar número</span>
+                      <span class="field-label text-white">Mostrar Número</span>
                       <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id"
                         formControlName="mostrarNumero" placeholder="Selecciona..." searchEnabled="false"
                         [showClearButton]="true" class="dx-select-box-custom dx-select-box-estatus">
                       </dx-select-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Porcentaje de pago</span>
+                      <span class="field-label text-white">Porcentaje de Pago</span>
                       <div class="input-sleek">
                         <i class="fas fa-percent"></i>
                         <input formControlName="porcentajePago" class="sleek-control" type="text" placeholder="0"
@@ -252,9 +252,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-6 mt-2">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Denominación mínima</span>
+                      <span class="field-label text-white">Denominación Mínima</span>
                       <div class="input-sleek">
                         <i class="fas fa-coins"></i>
                         <input #inpDenominacionMinima class="sleek-control" type="text" placeholder="0"
@@ -264,9 +264,9 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-6 mt-2">
+                  <div class="col-12 col-md-6">
                     <label class="field">
-                      <span class="field-label text-white">Denominación máxima</span>
+                      <span class="field-label text-white">Denominación Máxima</span>
                       <div class="input-sleek">
                         <i class="fas fa-coins"></i>
                         <input #inpDenominacionMaxima class="sleek-control" type="text" placeholder="0"
@@ -280,16 +280,15 @@
               </div>
 
               <!-- Sección: Mantenimiento y Red -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-tools"></i>
-                  </div>
-                  <h5 class="section-title">Mantenimiento y Red</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-tools"></i></div>
+                  <h5 class="cs-title">Mantenimiento y Red</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-4">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Fecha Último Mantenimiento</span>
                       <dx-date-box
@@ -305,7 +304,7 @@
                       </dx-date-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Próximo Mantenimiento</span>
                       <dx-date-box
@@ -321,7 +320,7 @@
                       </dx-date-box>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4">
+                  <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
                       <span class="field-label text-white">Dirección IP</span>
                       <div class="input-sleek">
@@ -331,7 +330,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-4 mt-2">
+                  <div class="col-12 col-md-6">
                     <label class="field">
                       <span class="field-label text-white">Dirección MAC</span>
                       <div class="input-sleek">
@@ -342,7 +341,7 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-lg-8 mt-2">
+                  <div class="col-12 col-md-6">
                     <label class="field">
                       <span class="field-label text-white">Observaciones</span>
                       <div class="input-sleek">
@@ -357,16 +356,15 @@
               </div>
 
               <!-- Sección: Imágenes -->
-              <div class="form-section">
-                <div class="section-header">
-                  <div class="section-icon">
-                    <i class="fas fa-images"></i>
-                  </div>
-                  <h5 class="section-title">Imágenes</h5>
-                  <div class="section-line"></div>
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-images"></i></div>
+                  <h5 class="cs-title">Imágenes</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
-                <div class="row mt-0">
-                  <div class="col-12 col-lg-6">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
                     <div class="field">
                       <span class="field-label text-white">Imagen de la Máquina</span>
                       <div class="pf-uploader" (click)="openImagenFilePicker()">
@@ -410,7 +408,7 @@
                         (change)="onImagenSelected($event)" />
                     </div>
                   </div>
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-md-6">
                     <div class="field">
                       <span class="field-label text-white">Icono de la Máquina</span>
                       <div class="pf-uploader" (click)="openIconoFilePicker()">
@@ -460,19 +458,17 @@
           </form>
         </div>
 
-        <div class="row mt-4">
-          <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-            <button (click)="submit()" type="button" class="btn-alt btn-alt--success" [disabled]="loading">
-              <i class="fas fa-check"></i>
-              <span>{{ submitButton }}</span>
-            </button>
-            <button (click)="regresar()" type="button" class="btn-alt btn-alt--cancel" [disabled]="loading">
-              <i class="fas fa-times"></i>
-              <span>Cancelar</span>
-            </button>
-          </div>
-        </div>
-      </div>
+        <footer class="ap-form-foot">
+          <button (click)="regresar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idMaquina ? 'Aplicar los cambios' : 'Registrar la máquina' }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>

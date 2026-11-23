@@ -1,3 +1,7 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
+import { AccionesSeguridadService } from 'src/app/shared/services/acciones-seguridad.service';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -17,6 +21,10 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation]
 })
 export class ListaUsuariosComponent implements OnInit {
+  /** Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
 
   isLoading: boolean = false;
   listaUsuarios: any;
@@ -45,7 +53,7 @@ export class ListaUsuariosComponent implements OnInit {
   public registros: any[] = [];
   public showCliente: any
 
-  constructor(private usuService: UsuariosService, private route: Router,
+  constructor(public seg: AccionesSeguridadService, private usuService: UsuariosService, private route: Router,
     private users: AuthenticationService,
   ) {
     // const user = this.users.getUser();
@@ -172,14 +180,16 @@ export class ListaUsuariosComponent implements OnInit {
               idCliente: Number(item?.IdCliente),
 
 
-              NombreCompleto: [nombre, paterno, materno].filter(Boolean).join(' ')
+              NombreCompleto: [nombre, paterno, materno].filter(Boolean).join(' '),
+              clienteNombreCompleto: [item?.clienteNombre, item?.clienteApellidoPaterno, item?.clienteApellidoMaterno].filter((x: any) => x && String(x).trim()).join(' '),
+              tieneImagen: item?.FotoPerfil && !/user_default/i.test(String(item.FotoPerfil)) ? 'Con Imagen' : 'Sin Imagen'
             };
           });
           dataTransformada.sort((a, b) => b.id - a.id);
           this.paginaActualData = dataTransformada;
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (error) {
           this.loading = false;
@@ -225,7 +235,7 @@ export class ListaUsuariosComponent implements OnInit {
             this.setupDataSource();
           },
           (error) => {
-            Swal.fire({
+            alertaTrasCargando({
               title: '¡Ops!',
               background: '#0d121d',
               html: `Error al intentar eliminar el usuario.`,
@@ -252,12 +262,13 @@ export class ListaUsuariosComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusUsuarioId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.usuService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusUsuarioId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El usuario ha sido activado.`,
                 icon: 'success',
@@ -270,9 +281,9 @@ export class ListaUsuariosComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -298,12 +309,13 @@ export class ListaUsuariosComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusUsuarioId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.usuService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusUsuarioId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El usuario ha sido desactivado.`,
                 icon: 'success',
@@ -315,9 +327,9 @@ export class ListaUsuariosComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -339,7 +351,7 @@ export class ListaUsuariosComponent implements OnInit {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',

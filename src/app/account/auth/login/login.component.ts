@@ -1,3 +1,4 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { catchError, EMPTY } from 'rxjs';
@@ -5,6 +6,7 @@ import { AuthenticationService } from '../../../core/services/auth.service';
 import { Credentials } from '../../../entities/Credentials';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 
 @Component({
   selector: 'app-login',
@@ -28,9 +30,9 @@ export class LoginComponent implements OnInit {
   type: 'password' | 'text' = 'password';
   hide = true;
 
-  step: 'login' | 'email' | 'otp' = 'login';
+  step: 'login' | 'email' | 'otp' | 'mfa' = 'login';
 
-  otp: string[] = ['', '', '', ''];
+  otp: string[] = ['', '', '', '', '', ''];
   resendDisabled = false;
   resendSeconds = 60;
   private resendTimer?: number;
@@ -72,7 +74,7 @@ export class LoginComponent implements OnInit {
     });
 
     this.verifyForm = this.fb.group({
-      codigo: ['', [Validators.required, Validators.pattern(/^\d{4}$/)]]
+      codigo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
     });
   }
 
@@ -88,49 +90,163 @@ export class LoginComponent implements OnInit {
 
     this.credentials = this.loginForm.value;
 
+    CargandoGlobal.mostrar('Iniciando Sesión');
     this.auth.authenticate(this.credentials).pipe(
       catchError((error) => {
         this.loading = false;
         this.textLogin = 'Iniciar Sesión';
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',
-          text: error.error,
+          text: mensajeError(error),
           confirmButtonText: 'Entendido',
           allowOutsideClick: false,
           allowEscapeKey: false
         });
         return EMPTY;
       })
-    ).subscribe((result: any) => {
-      Swal.fire({
-        background: '#0d121d',
-        icon: 'success',
-        title: '¡Apuesta Ganadora!',
-        text: 'Has entrado al sistema correctamente.',
-        confirmButtonText: 'Continuar',
-        allowOutsideClick: false,
-        allowEscapeKey: false
-      })
-      const permisosIds = (result?.permisos ?? []).map((p: any) => String(p.idPermiso));
-        result.permisos = permisosIds;
-
-        this.auth.setData(result);
-
-        let target = '/dashboard';
-
-        this.router.navigate([target]);
-        this.loading = false;
-        this.textLogin = 'Iniciar Sesión';
+    ).subscribe(async (result: any) => {
+            await CargandoGlobal.terminar();
+      this.loading = false;
+      this.textLogin = 'Iniciar Sesión';
+      // Segundo factor activo: no llega token, llega un desafío (§13.1).
+      if (result?.segundoFactor === 'requerido' && result?.tokenDesafio) {
+        this.tokenDesafio = result.tokenDesafio;
+        this.codigoMfa = '';
+        this.errorMfa = null;
+        this.step = 'mfa';
+        this.cdr.detectChanges();
+        setTimeout(() => document.querySelector<HTMLInputElement>('#mfaCodigo')?.focus(), 0);
+        return;
+      }
+      this.finalizarLogin(result);
     });
+  }
+
+  /* ===== Segundo factor (§13.1) ===== */
+  tokenDesafio: string | null = null;
+  codigoMfa = '';
+  errorMfa: string | null = null;
+  /** Forma de verificarse: código de la app (6 dígitos) o código de respaldo (XXXX-XXXX). */
+  mfaModo: 'app' | 'respaldo' = 'app';
+  /** Lo tecleado sin guiones (lo que se dibuja en las casillas). */
+  mfaRaw = '';
+  mfaFoco = false;
+
+  get mfaLargo(): number { return this.mfaModo === 'app' ? 6 : 8; }
+  get mfaCasillas(): number[] { return Array.from({ length: this.mfaLargo }, (_, i) => i); }
+
+  cambiarModoMfa(modo: 'app' | 'respaldo'): void {
+    if (this.mfaModo === modo) return;
+    this.mfaModo = modo;
+    this.mfaRaw = '';
+    this.codigoMfa = '';
+    this.errorMfa = null;
+    this.cdr.detectChanges();
+    setTimeout(() => (document.getElementById('mfaCodigo') as HTMLInputElement | null)?.focus());
+  }
+
+  /** Normaliza lo tecleado o pegado según la forma elegida. */
+  onMfaTecleo(valor: string): void {
+    const limpio = this.mfaModo === 'app'
+      ? (valor || '').replace(/\D/g, '')
+      : (valor || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    this.mfaRaw = limpio.slice(0, this.mfaLargo);
+    this.codigoMfa = this.mfaModo === 'app' || this.mfaRaw.length <= 4
+      ? this.mfaRaw
+      : this.mfaRaw.slice(0, 4) + '-' + this.mfaRaw.slice(4);
+    if (this.errorMfa) this.errorMfa = null;
+    this.cdr.detectChanges();
+  }
+
+  onMfaFoco(foco: boolean): void {
+    this.mfaFoco = foco;
+    this.cdr.detectChanges();
+  }
+
+  /** 6 dígitos de la app o un código de respaldo XXXX-XXXX. */
+  get codigoMfaValido(): boolean {
+    const c = (this.codigoMfa || '').trim().toUpperCase();
+    return /^\d{6}$/.test(c) || /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c);
+  }
+
+  onVerificarMfa(e?: Event) {
+    e?.preventDefault();
+    if (!this.tokenDesafio || !this.codigoMfaValido || this.loading) return;
+    this.loading = true;
+    this.errorMfa = null;
+    CargandoGlobal.mostrar('Verificando');
+    this.auth.validarSegundoFactor({ tokenDesafio: this.tokenDesafio, codigo: this.codigoMfa.trim().toUpperCase() }).subscribe({
+      next: async (result: any) => {
+        // Cargando (mínimo 1 s) y después se entra al sistema
+        await CargandoGlobal.terminar();
+        this.loading = false;
+        this.tokenDesafio = null;
+        this.finalizarLogin(result);
+      },
+      error: async (err: any) => {
+        this.loading = false;
+        this.codigoMfa = '';
+        this.mfaRaw = '';
+        const mensaje = typeof err?.error === 'string' ? err.error : '';
+        // Solo si el desafío venció (5 min) se regresa al paso de usuario y contraseña.
+        const vencido = /venci|expir|desaf/i.test(mensaje) || /DESAFIO|VENCID|EXPIR/i.test(err?.codigo || '');
+        if (vencido) {
+          await alertaTrasCargando({ background: '#0d121d', icon: 'warning', title: '¡Tiempo Agotado!', text: 'El código expiró. Vuelve a iniciar sesión.', confirmButtonText: 'Entendido' });
+          this.cancelarMfa();
+          this.cdr.detectChanges();
+          return;
+        }
+        // Código incorrecto o ya usado: se queda en este paso para intentarlo de nuevo
+        this.errorMfa = err?.codigo === 'CODIGO_2FA_USADO'
+          ? 'Ese código ya se usó. Espera el siguiente en tu app.'
+          : (mensaje || 'Código incorrecto.');
+        this.cdr.detectChanges();
+        await alertaTrasCargando({ background: '#0d121d', icon: 'error', title: '¡Código Incorrecto!', text: this.errorMfa, confirmButtonText: 'Intentar de Nuevo' });
+        (document.getElementById('mfaCodigo') as HTMLInputElement | null)?.focus();
+      }
+    });
+  }
+
+  cancelarMfa() {
+    this.tokenDesafio = null;
+    this.codigoMfa = '';
+    this.errorMfa = null;
+    this.step = 'login';
+  }
+
+  /** Guarda la sesión y decide a dónde ir (§7 debeCambiarPassword, §13.2 debeConfigurarSegundoFactor). */
+  private finalizarLogin(result: any) {
+    const permisosIds = (result?.permisos ?? []).map((p: any) => String(p.idPermiso ?? p));
+    result.permisos = permisosIds;
+    this.auth.setData(result);
+
+    if (result?.debeCambiarPassword) {
+      this.router.navigate(['/account/cambiar-contrasena']);
+      return;
+    }
+    if (result?.debeConfigurarSegundoFactor) {
+      this.router.navigate(['/account/segundo-factor']);
+      return;
+    }
+    Swal.fire({
+      background: '#0d121d',
+      icon: 'success',
+      title: '¡Apuesta Ganadora!',
+      text: 'Has entrado al sistema correctamente.',
+      confirmButtonText: 'Continuar',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    });
+    this.router.navigate(['/dashboard']);
 
   }
 
   openEmailStep() {
     this.step = 'email';
     this.resendMsg = null;
-    this.otp = ['', '', '', ''];
+    this.otp = ['', '', '', '', '', ''];
     this.verifyForm.reset({ codigo: '' });
     this.cdr.markForCheck();
   }
@@ -145,7 +261,7 @@ export class LoginComponent implements OnInit {
   goToOtpStep() {
     this.step = 'otp';
     this.resendMsg = null;
-    this.otp = ['', '', '', ''];
+    this.otp = ['', '', '', '', '', ''];
     this.verifyForm.reset({ codigo: '' });
     this.cdr.detectChanges();
     setTimeout(() => {
@@ -163,10 +279,12 @@ export class LoginComponent implements OnInit {
 
     const payload = { userName: this.emailForm.get('userName')!.value };
 
+    CargandoGlobal.mostrar('Enviando Código');
     this.auth.recuperarAcceso(payload).subscribe({
-      next: (msg: string) => {
+      next: async (msg: string) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           color: 'white',
           icon: 'success',
@@ -182,9 +300,10 @@ export class LoginComponent implements OnInit {
         });
       },
       error: async (err) => {
+            await CargandoGlobal.terminar();
         const msg = await this.getErrorMessage(err);
         this.loading = false;
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',
@@ -202,13 +321,13 @@ export class LoginComponent implements OnInit {
     const v = (input.value || '').replace(/\D/g, '').slice(0, 1);
     input.value = v;
     this.otp[i] = v;
-    if (v && i < 3) {
+    if (v && i < 5) {
       const next = document.querySelector<HTMLInputElement>(`#otp-box-${i + 1}`);
       next?.focus();
       next?.select?.();
     }
     const joined = this.otp.join('');
-    if (joined.length === 4) {
+    if (joined.length === 6) {
       this.verifyForm.patchValue({ codigo: joined }, { emitEvent: false });
     }
   }
@@ -244,7 +363,7 @@ export class LoginComponent implements OnInit {
           </p>
           <div style="max-height:350px;overflow-y:auto;">
             <div style="padding:8px 12px;border-left:4px solid #d9534f;background:#f2d7d5;text-align:center;margin-bottom:8px;border-radius:4px;">
-              <strong style="color:#b02a37;">1. Código de Verificación (4 dígitos)</strong>
+              <strong style="color:#b02a37;">1. Código de Verificación (6 dígitos)</strong>
             </div>
           </div>
         `,
@@ -260,12 +379,14 @@ export class LoginComponent implements OnInit {
 
     const codigo = (this.verifyForm.get('codigo')!.value || '').toString().trim();
 
-    this.auth.reenviarCodigo({ codigo }).subscribe({
-      next: (msg: string) => {
+    CargandoGlobal.mostrar('Verificando Código');
+    this.auth.reenviarCodigo({ userName: this.emailForm.get('userName')!.value, codigo }).subscribe({
+      next: async (msg: string) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
-        this.otp = ['', '', '', ''];
+        this.otp = ['', '', '', '', '', ''];
         this.verifyForm.reset({ codigo: '' }, { emitEvent: false });
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'success',
           title: '¡Operación Exitosa!',
@@ -278,9 +399,10 @@ export class LoginComponent implements OnInit {
         });
       },
       error: async (err) => {
+            await CargandoGlobal.terminar();
         this.loading = false;
         const msg = await this.getErrorMessage(err);
-        Swal.fire({
+        alertaTrasCargando({
           background: '#0d121d',
           icon: 'error',
           title: '¡Ops!',

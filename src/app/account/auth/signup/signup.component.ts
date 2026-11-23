@@ -1,3 +1,5 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -188,9 +190,11 @@ export class SignupComponent implements OnInit, OnDestroy {
     this.loading = true;
     const { userName, password } = this.signupForm.value;
 
+    CargandoGlobal.mostrar('Guardando Contraseña');
     this.user.cambioContrasena({ userName, password }, this.resetToken!).subscribe({
       next: async () => {
-        await Swal.fire({
+            await CargandoGlobal.terminar();
+        await alertaTrasCargando({
           title: '¡Operación Exitosa!',
           background: '#0d121d',
           text: '¡Listo! Hemos actualizado tu contraseña.',
@@ -207,11 +211,12 @@ export class SignupComponent implements OnInit, OnDestroy {
         this.router.navigate(['/account', 'login']);
       }
       ,
-      error: () => {
-        Swal.fire({
+      error: async (err: any) => {
+            await CargandoGlobal.terminar();
+        alertaTrasCargando({
           title: '¡Ops!',
           background: '#0d121d',
-          text: 'Ocurrió un error al hacer el cambio de contraseña.',
+          text: mensajeError(err, 'Ocurrió un error al hacer el cambio de contraseña.'),
           icon: 'error',
           confirmButtonText: 'Confirmar'
         });

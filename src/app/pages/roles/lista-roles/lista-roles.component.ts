@@ -1,3 +1,6 @@
+import { mensajeError } from 'src/app/shared/utils/api-error';
+import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
+import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -16,6 +19,10 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaRolesComponent implements OnInit {
+  /** Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
+  celdaVacia = celdaVacia;
+  lookupEstatus = LOOKUP_ESTATUS;
+
   public permisoConsultarRol: string;
   public permisoAgregarRol: string;
   public permisoActualizarRol: string;
@@ -91,12 +98,13 @@ export class ListaRolesComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusRolId = rowData.id;
+        CargandoGlobal.mostrar('Activando');
         this.rolService
           .updateEstatus(rowData.id, 1)
           .pipe(finalize(() => (this.procesandoEstatusRolId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El rol ha sido activado.`,
                 icon: 'success',
@@ -109,9 +117,9 @@ export class ListaRolesComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -137,12 +145,13 @@ export class ListaRolesComponent implements OnInit {
     }).then((result) => {
       if (result.value) {
         this.procesandoEstatusRolId = rowData.id;
+        CargandoGlobal.mostrar('Desactivando');
         this.rolService
           .updateEstatus(rowData.id, 0)
           .pipe(finalize(() => (this.procesandoEstatusRolId = null)))
           .subscribe({
             next: () => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Confirmación Realizada!',
                 html: `El rol ha sido desactivado.`,
                 icon: 'success',
@@ -154,9 +163,9 @@ export class ListaRolesComponent implements OnInit {
               this.dataGrid.instance.refresh();
             },
             error: (error) => {
-              Swal.fire({
+              alertaTrasCargando({
                 title: '¡Ops!',
-                html: `${error}`,
+                html: mensajeError(error),
                 icon: 'error',
                 background: '#0d121d',
                 confirmButtonColor: '#3085d6',
@@ -215,8 +224,8 @@ export class ListaRolesComponent implements OnInit {
           this.paginaActualData = dataTransformada;
 
           return {
-            data: dataTransformada,
-            totalCount: totalRegistros
+            data: aplicarFiltroLocal(dataTransformada, loadOptions),
+            totalCount: loadOptions?.filter ? aplicarFiltroLocal(dataTransformada, loadOptions).length : totalRegistros
           };
         } catch (err) {
           this.loading = false;
@@ -309,7 +318,7 @@ export class ListaRolesComponent implements OnInit {
       .getVisibleColumns()
       .filter((col) => col.groupIndex >= 0);
     if (groupedColumns.length === 0) {
-      Swal.fire({
+      alertaTrasCargando({
         title: '¡Ops!',
         text: 'Debes arrastar un encabezado de una columna para expandir o contraer grupos.',
         icon: 'warning',
