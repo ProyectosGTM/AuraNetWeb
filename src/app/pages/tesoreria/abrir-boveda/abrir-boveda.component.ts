@@ -199,6 +199,106 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /* ===== Asistente por pasos (solo presentación / navegación) ===== */
+  paso = 1;
+  readonly pasos = [
+    { n: 1, txt: 'Sala', ico: 'fa-building' },
+    { n: 2, txt: 'Dinero', ico: 'fa-coins' },
+    { n: 3, txt: 'Cajas', ico: 'fa-cash-register' },
+    { n: 4, txt: 'Confirmar', ico: 'fa-check-double' },
+  ];
+  get pasoValido(): boolean {
+    if (this.paso === 1) return !!this.abrirTesoreriaForm.get('idSala')?.value;
+    if (this.paso === 2) return !!this.abrirTesoreriaForm.get('fondoInicial')?.valid;
+    if (this.paso === 3) return this.turnosListos;
+    return true;
+  }
+  irAPaso(n: number): void {
+    if (n < 1 || n > 4) return;
+    // solo se avanza si los pasos anteriores están completos
+    for (let p = 1; p < n; p++) {
+      const guardado = this.paso; this.paso = p;
+      const ok = this.pasoValido; this.paso = guardado;
+      if (!ok) { this.paso = p; return; }
+    }
+    this.paso = n;
+  }
+  esSalaElegida(id: unknown): boolean {
+    return Number(this.abrirTesoreriaForm.get('idSala')?.value) === Number(id);
+  }
+  elegirSala(id: number): void {
+    this.abrirTesoreriaForm.get('idSala')?.setValue(id);
+  }
+  indiceTurnoDeCaja(idCaja: number): number {
+    return (this.turnosAbrirArray?.controls || []).findIndex((c) => Number(c.get('idCaja')?.value) === Number(idCaja));
+  }
+  /** Tocar una caja la agrega o la quita de los turnos a abrir */
+  alternarCaja(idCaja: number): void {
+    const idx = this.indiceTurnoDeCaja(idCaja);
+    const arr = this.turnosAbrirArray;
+    if (idx >= 0) {
+      if (arr.length <= 1) { arr.at(0).patchValue({ idCaja: null }); return; }
+      arr.removeAt(idx);
+      return;
+    }
+    const vacio = arr.controls.findIndex((c) => !c.get('idCaja')?.value);
+    if (vacio >= 0) { arr.at(vacio).patchValue({ idCaja }); return; }
+    this.agregarTurnoAbrir();
+    arr.at(arr.length - 1).patchValue({ idCaja });
+  }
+  /** "CAJ-01 - Caja-01-EV" → ['CAJ-01', 'Caja-01-EV'] (solo para mostrar) */
+  partes(texto: unknown): [string, string] {
+    const t = String(texto || '');
+    const i = t.indexOf(' - ');
+    return i > 0 ? [t.slice(0, i).trim(), t.slice(i + 3).trim()] : [t, ''];
+  }
+  nombreCajero(idUsuario: unknown): string {
+    if (idUsuario == null || idUsuario === '') return 'Quien abre la bóveda';
+    return this.listaUsuarios.find((u: any) => Number(u.id) === Number(idUsuario))?.text || 'Sin nombre';
+  }
+  pctDeFondo(v: unknown): number {
+    const n = Number(v) || 0;
+    return this.fondoBoveda > 0 ? Math.max(0, Math.min(100, (n / this.fondoBoveda) * 100)) : 0;
+  }
+  readonly hoyTexto = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  get hayCajasElegidas(): boolean {
+    return (this.turnosAbrirArray?.controls || []).some((c) => !!c.get('idCaja')?.value);
+  }
+
+  nombreCaja(idCaja: unknown): string {
+    return this.listaCajas.find((c: any) => Number(c.id) === Number(idCaja))?.text || 'Caja';
+  }
+
+  /* ===== Solo presentación: resumen de la apertura ===== */
+  get fondoBoveda(): number {
+    const n = Number(this.abrirTesoreriaForm?.get('fondoInicial')?.value);
+    return Number.isFinite(n) ? n : 0;
+  }
+  get totalTurnos(): number {
+    return (this.turnosAbrirArray?.controls || []).reduce((s, c) => {
+      const n = Number(c.get('fondoInicial')?.value);
+      return s + (Number.isFinite(n) ? n : 0);
+    }, 0);
+  }
+  get restanteBoveda(): number {
+    return Math.round((this.fondoBoveda - this.totalTurnos) * 100) / 100;
+  }
+  get pctAsignado(): number {
+    return this.fondoBoveda > 0 ? Math.min(100, Math.round((this.totalTurnos / this.fondoBoveda) * 100)) : 0;
+  }
+  get turnosListos(): boolean {
+    const arr = this.turnosAbrirArray?.controls || [];
+    return arr.length > 0 && arr.every((c) => c.valid);
+  }
+  get nombreSalaElegida(): string {
+    const id = this.abrirTesoreriaForm?.get('idSala')?.value;
+    return this.listaSalas.find((s: any) => Number(s.id) === Number(id))?.text || '';
+  }
+  moneda(v: number): string {
+    return (Number(v) || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  }
+
   get turnosAbrirArray(): FormArray {
     return this.abrirTesoreriaForm.get('turnosAbrir') as FormArray;
   }
@@ -235,7 +335,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
     const idSala = Number(raw.idSala);
     if (!Number.isFinite(idSala) || idSala <= 0) {
       Swal.fire({
-        title: 'Elige la sala',
+        title: '¡Elige La Sala!',
         text: 'Indica en qué sala vas a abrir la bóveda. Es el primer dato que debes elegir.',
         icon: 'info',
         background: '#0d121d',
@@ -249,7 +349,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
     const fondoBoveda = Number(raw.fondoInicial);
     if (!Number.isFinite(fondoBoveda) || fondoBoveda <= 0) {
       Swal.fire({
-        title: 'Dinero de la bóveda',
+        title: '¡Dinero De La Bóveda!',
         text: 'Escribe cuánto dinero hay en la bóveda al abrirla. Debe ser un número mayor que cero.',
         icon: 'info',
         background: '#0d121d',
@@ -263,7 +363,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
     const turnosArray = this.turnosAbrirArray;
     if (turnosArray.length === 0) {
       Swal.fire({
-        title: 'Faltan turnos de caja',
+        title: '¡Faltan Turnos De Caja!',
         text: 'Agrega al menos un turno: cada uno es una caja con su dinero inicial.',
         icon: 'info',
         background: '#0d121d',
@@ -279,7 +379,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
       const idCaja = Number(g.get('idCaja')?.value);
       if (!Number.isFinite(idCaja) || idCaja <= 0) {
         Swal.fire({
-          title: 'Revisa la caja',
+          title: '¡Revisa La Caja!',
           text: `En el turno ${i + 1}, elige la caja que corresponde.`,
           icon: 'info',
           background: '#0d121d',
@@ -292,7 +392,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
       const fondoTurno = Number(g.get('fondoInicial')?.value);
       if (!Number.isFinite(fondoTurno) || fondoTurno <= 0) {
         Swal.fire({
-          title: 'Revisa el dinero del turno',
+          title: '¡Revisa El Dinero Del Turno!',
           text: `En el turno ${i + 1}, escribe el dinero con el que abre la caja. Debe ser mayor que cero.`,
           icon: 'info',
           background: '#0d121d',
@@ -307,7 +407,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
         const idUsuario = Number(idUsuarioRaw);
         if (!Number.isFinite(idUsuario) || idUsuario <= 0) {
           Swal.fire({
-            title: 'Usuario del turno',
+            title: '¡Usuario Del Turno!',
             text: `En el turno ${i + 1}, si eliges usuario debe ser uno válido. Si no, deja el campo vacío y el sistema lo asigna solo.`,
             icon: 'info',
             background: '#0d121d',
@@ -359,7 +459,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
       next: (response) => {
         Swal.fire({
           title: '¡Operación Exitosa!',
-          text: 'Se ha abierto la boveda de manera exitosa.',
+          text: 'Se ha abierto la bóveda de manera exitosa.',
           icon: 'success',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',
@@ -370,7 +470,7 @@ export class AbrirBovedaComponent implements OnInit, AfterViewInit {
       error: (error) => {
         Swal.fire({
           title: '¡Error!',
-          text: error.error?.message || error.error || 'No se pudo abrir la boveda.',
+          text: error.error?.message || error.error || 'No se pudo abrir la bóveda.',
           icon: 'error',
           background: '#0d121d',
           confirmButtonColor: '#3085d6',

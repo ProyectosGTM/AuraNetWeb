@@ -68,14 +68,18 @@
                   </div>
                   <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Fecha de Nacimiento <span class="field-req" aria-hidden="true">*</span></span>
-                      <div class="input-sleek">
-                        <i class="fas fa-calendar"></i>
-                        <input formControlName="fechaNacimiento" id="fecha-nacimiento" name="fechaNacimientoAfiliado"
-                          class="sleek-control" type="date" autocomplete="off" autocorrect="off" autocapitalize="off"
-                          spellcheck="false" />
-                        <span class="sleek-line"></span>
-                      </div>
+                      <span class="field-label text-white">Fecha De Nacimiento <span class="field-req" aria-hidden="true">*</span></span>
+                      <dx-date-box
+                        formControlName="fechaNacimiento"
+                        type="date"
+                        displayFormat="yyyy-MM-dd"
+                        dateSerializationFormat="yyyy-MM-dd"
+                        [showClearButton]="true"
+                        [openOnFieldClick]="true"
+                        placeholder="Selecciona una fecha"
+                        [inputAttr]="dateBoxAttr('fecha-nacimiento')"
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
+                      </dx-date-box>
                     </label>
                   </div>
                   <div class="col-12 col-md-6 col-lg-4">
@@ -95,7 +99,7 @@
                   </div>
                   <div class="col-12 col-md-6 col-lg-4">
                     <label class="field">
-                      <span class="field-label text-white">Estatus del Afiliado <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Estatus Del Afiliado <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
                         [dataSource]="listaEstatusAfiliado"
                         displayExpr="text"
@@ -118,11 +122,11 @@
                 <span class="cs-suit" aria-hidden="true">♦</span>
                 <div class="cs-head">
                   <div class="cs-ico"><i class="fas fa-id-card"></i></div>
-                  <h5 class="cs-title">Sala e Identificación</h5>
+                  <h5 class="cs-title">Sala E Identificación</h5>
                   <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
                 <div class="row g-3">
-                  <div class="col-12 col-md-6 col-lg-3">
+                  <div class="col-12 col-md-6 col-lg-3" *ngIf="!idAfiliado">
                     <label class="field">
                       <span class="field-label text-white">Sala <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
@@ -139,9 +143,9 @@
                       <div *ngIf="listaSalas.length === 0" class="text-muted small mt-1">No hay salas disponibles</div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-3">
+                  <div class="col-12 col-md-6" [class.col-lg-3]="!idAfiliado" [class.col-lg-4]="idAfiliado">
                     <label class="field">
-                      <span class="field-label text-white">Tipo de Identificación <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Tipo De Identificación <span class="field-req" aria-hidden="true">*</span></span>
                       <dx-select-box
                         [dataSource]="listaTipoIdentificacion"
                         displayExpr="text"
@@ -156,9 +160,9 @@
                       <div *ngIf="listaTipoIdentificacion.length === 0" class="text-muted small mt-1">No hay tipos disponibles</div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-3">
+                  <div class="col-12 col-md-6" [class.col-lg-3]="!idAfiliado" [class.col-lg-4]="idAfiliado">
                     <label class="field">
-                      <span class="field-label text-white">Número de Identificación <span class="field-req" aria-hidden="true">*</span></span>
+                      <span class="field-label text-white">Número De Identificación <span class="field-req" aria-hidden="true">*</span></span>
                       <div class="input-sleek">
                         <i class="fas fa-hashtag"></i>
                         <input formControlName="numeroIdentificacion" class="sleek-control" type="text" placeholder="ABC123456" />
@@ -166,16 +170,20 @@
                       </div>
                     </label>
                   </div>
-                  <div class="col-12 col-md-6 col-lg-3">
+                  <div class="col-12 col-md-6" [class.col-lg-3]="!idAfiliado" [class.col-lg-4]="idAfiliado">
                     <label class="field">
-                      <span class="field-label text-white">Vigencia de Identificación</span>
-                      <div class="input-sleek">
-                        <i class="fas fa-calendar"></i>
-                        <input formControlName="vigenciaIdentificacion" id="vigencia-identificacion"
-                          name="vigenciaIdentificacionAfiliado" class="sleek-control" type="date" autocomplete="off"
-                          autocorrect="off" autocapitalize="off" spellcheck="false" />
-                        <span class="sleek-line"></span>
-                      </div>
+                      <span class="field-label text-white">Vigencia De Identificación</span>
+                      <dx-date-box
+                        formControlName="vigenciaIdentificacion"
+                        type="date"
+                        displayFormat="yyyy-MM-dd"
+                        dateSerializationFormat="yyyy-MM-dd"
+                        [showClearButton]="true"
+                        [openOnFieldClick]="true"
+                        placeholder="Selecciona una fecha"
+                        [inputAttr]="dateBoxAttr('vigencia-identificacion')"
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
+                      </dx-date-box>
                     </label>
                   </div>
                 </div>
@@ -231,7 +239,7 @@
                 <span class="cs-suit" aria-hidden="true">♥</span>
                 <div class="cs-head">
                   <div class="cs-ico"><i class="fas fa-file-signature"></i></div>
-                  <h5 class="cs-title">CURP y RFC</h5>
+                  <h5 class="cs-title">CURP Y RFC</h5>
                   <div class="cs-line"><span aria-hidden="true">♥</span></div>
                 </div>
                 <div class="row g-3">
@@ -346,7 +354,7 @@
                 <span class="cs-suit" aria-hidden="true">♦</span>
                 <div class="cs-head">
                   <div class="cs-ico"><i class="fas fa-user-friends"></i></div>
-                  <h5 class="cs-title">Contacto de Emergencia</h5>
+                  <h5 class="cs-title">Contacto De Emergencia</h5>
                   <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
                 <div class="row g-3">
@@ -383,7 +391,7 @@
                         searchEnabled="true"
                         searchMode="contains"
                         [showClearButton]="true"
-                        class="dx-select-box-custom dx-select-box-parentesco">
+                        class="dx-select-box-custom dx-select-box-parentesco dx-ico dx-ico--parentesco">
                       </dx-select-box>
                     </label>
                   </div>
@@ -395,7 +403,7 @@
                 <span class="cs-suit" aria-hidden="true">♣</span>
                 <div class="cs-head">
                   <div class="cs-ico"><i class="fas fa-sliders-h"></i></div>
-                  <h5 class="cs-title">Preferencias y Límites</h5>
+                  <h5 class="cs-title">Preferencias Y Límites</h5>
                   <div class="cs-line"><span aria-hidden="true">♣</span></div>
                 </div>
                 <div class="row g-3">
@@ -411,7 +419,7 @@
                         searchEnabled="true"
                         searchMode="contains"
                         [showClearButton]="true"
-                        class="dx-select-box-custom dx-select-box-vip">
+                        class="dx-select-box-custom dx-select-box-vip dx-ico dx-ico--vip">
                       </dx-select-box>
                       <div *ngIf="listaNivelesVip.length === 0" class="text-muted small mt-1">No hay niveles en catálogo</div>
                     </label>
@@ -449,7 +457,7 @@
                         valueExpr="id"
                         formControlName="aceptaPromociones"
                         [searchEnabled]="false"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--promociones">
                       </dx-select-box>
                     </label>
                   </div>
@@ -462,7 +470,7 @@
                         valueExpr="id"
                         formControlName="aceptaEmail"
                         [searchEnabled]="false"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--email">
                       </dx-select-box>
                     </label>
                   </div>
@@ -491,7 +499,7 @@
                 </div>
               </div>
 
-              <!-- Archivos (estilo pf-uploader como máquinas / salas) -->
+              <!-- Archivos -->
               <div class="cs cs--red">
                 <span class="cs-suit" aria-hidden="true">♠</span>
                 <div class="cs-head">
@@ -500,84 +508,74 @@
                   <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
                 <div class="row g-3">
-                  <div class="col-12 col-md-6">
-                    <div class="field">
-                      <span class="field-label text-white d-block mb-2">Identificación (frente)</span>
-                      <div class="pf-uploader" (click)="!uploadingIdentificacionFrente && !loading && openIdentificacionFrentePicker()">
-                        <div class="pf-top">
-                          <div class="pf-title">
-                            <i class="fas fa-id-card"></i>
-                            <span>Identificación · frente</span>
-                          </div>
-                          <div class="pf-badge" *ngIf="identificacionFrenteNombre">{{ identificacionFrenteNombre }}</div>
-                        </div>
-                        <div class="pf-mid">
-                          <div class="pf-hero" *ngIf="identificacionPreviewUrl">
-                            <img [src]="identificacionPreviewUrl" alt="Identificación" />
-                          </div>
-                          <div class="pf-hero pf-hero--pdf" *ngIf="identificacionArchivoEsPdf()">
-                            <i class="fas fa-file-pdf"></i>
-                          </div>
-                          <div class="pf-empty" *ngIf="!identificacionPreviewUrl && !identificacionArchivoEsPdf()">
-                            <div class="pf-orb"><i class="fas fa-cloud-upload-alt"></i></div>
-                            <div class="pf-copy">
-                              <div class="pf-main">Subir archivo</div>
-                              <div class="pf-sub">Clic aquí · JPG, PNG, WEBP o PDF · máx. 5 MB</div>
-                            </div>
-                            <div class="pf-cta"><span>Seleccionar</span><i class="fas fa-arrow-right"></i></div>
-                          </div>
-                        </div>
-                        <div class="pf-actions" *ngIf="tieneArchivoIdentificacionFrente()" (click)="$event.stopPropagation()">
-                          <button type="button" class="pf-btn pf-btn--primary" (click)="openIdentificacionFrentePicker()"
-                            [disabled]="uploadingIdentificacionFrente || loading">
-                            <i class="fas fa-sync"></i><span>Reemplazar</span>
-                          </button>
-                          <button type="button" class="pf-btn pf-btn--ghost" (click)="limpiarIdentificacionFrente($event)">
-                            <i class="fas fa-trash"></i><span>Eliminar</span>
-                          </button>
-                        </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dc dc--blue" [class.is-loaded]="docTiene('ident')" [class.is-busy]="uploadingIdentificacionFrente" data-campo-destino="archivoIdentificacionFrente"
+                      (click)="!uploadingIdentificacionFrente && !loading && openIdentificacionFrentePicker()">
+                      <header class="dc-head">
+                        <span class="dc-ico"><i class="fas fa-id-card"></i></span>
+                        <span class="dc-title">Identificación (Frente)</span>
+                        <span class="dc-peso">5 MB</span>
+                      </header>
+                      <div class="dc-stage dc-stage--vacio" *ngIf="!docTiene('ident'); else identLleno">
+                        <span class="dc-orb"><i class="fas" [ngClass]="uploadingIdentificacionFrente ? 'fa-spinner fa-spin' : 'fa-cloud-upload-alt'"></i></span>
+                        <span class="dc-main">{{ uploadingIdentificacionFrente ? 'Subiendo...' : 'Subir archivo' }}</span>
+                        <span class="dc-sub">Clic aquí · JPG, PNG, WEBP o PDF</span>
+                        <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
                       </div>
-                      <input type="file" #identificacionFrenteInput hidden
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        (change)="onIdentificacionFrenteSelected($event)" />
+                      <ng-template #identLleno>
+                        <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc('ident', $event)" aria-label="Ver identificación (frente)">
+                          <img *ngIf="docTipo('ident') === 'imagen'; else identNoImagen" class="dc-img" [src]="docFuente('ident')" alt="Identificación (frente)" />
+                          <ng-template #identNoImagen>
+                            <span class="dc-placeholder"><i class="fas" [ngClass]="docTipo('ident') === 'pdf' ? 'fa-file-pdf' : 'fa-file'"></i></span>
+                            <iframe *ngIf="docTipo('ident') === 'pdf' && docMiniatura('ident') as mini" class="dc-pdf" [src]="mini" title="Identificación (frente)" tabindex="-1"></iframe>
+                          </ng-template>
+                          <span class="dc-tipo">{{ docTipo('ident') }}</span>
+                          <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+                        </button>
+                        <div class="dc-foot" (click)="$event.stopPropagation()">
+                          <span class="dc-nombre" [title]="docNombre('ident')"><i class="fas" [ngClass]="uploadingIdentificacionFrente ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i><span>{{ docNombre('ident') }}</span></span>
+                          <div class="dc-acciones">
+                            <button type="button" class="dc-btn" (click)="openIdentificacionFrentePicker()" [disabled]="uploadingIdentificacionFrente || loading"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+                            <button type="button" class="dc-btn dc-btn--quitar" (click)="limpiarIdentificacionFrente($event)"><i class="fas fa-trash"></i>Eliminar</button>
+                          </div>
+                        </div>
+                      </ng-template>
+                      <input type="file" #identificacionFrenteInput hidden accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onIdentificacionFrenteSelected($event)" />
                     </div>
                   </div>
-                  <div class="col-12 col-md-6">
-                    <div class="field">
-                      <span class="field-label text-white d-block mb-2">Foto de Perfil</span>
-                      <div class="pf-uploader" (click)="!uploadingFotoPerfil && !loading && openFotoPerfilPicker()">
-                        <div class="pf-top">
-                          <div class="pf-title">
-                            <i class="fas fa-camera"></i>
-                            <span>Foto de perfil</span>
-                          </div>
-                          <div class="pf-badge" *ngIf="fotoPerfilNombre">{{ fotoPerfilNombre }}</div>
-                        </div>
-                        <div class="pf-mid">
-                          <div class="pf-hero" *ngIf="fotoPerfilPreviewUrl">
-                            <img [src]="fotoPerfilPreviewUrl" alt="Foto de perfil" />
-                          </div>
-                          <div class="pf-empty" *ngIf="!fotoPerfilPreviewUrl">
-                            <div class="pf-orb"><i class="fas fa-cloud-upload-alt"></i></div>
-                            <div class="pf-copy">
-                              <div class="pf-main">Subir imagen</div>
-                              <div class="pf-sub">Clic aquí · JPG, PNG o WEBP · máx. 5 MB</div>
-                            </div>
-                            <div class="pf-cta"><span>Seleccionar</span><i class="fas fa-arrow-right"></i></div>
-                          </div>
-                        </div>
-                        <div class="pf-actions" *ngIf="fotoPerfilPreviewUrl" (click)="$event.stopPropagation()">
-                          <button type="button" class="pf-btn pf-btn--primary" (click)="openFotoPerfilPicker()"
-                            [disabled]="uploadingFotoPerfil || loading">
-                            <i class="fas fa-sync"></i><span>Reemplazar</span>
-                          </button>
-                          <button type="button" class="pf-btn pf-btn--ghost" (click)="limpiarFotoPerfil($event)">
-                            <i class="fas fa-trash"></i><span>Eliminar</span>
-                          </button>
-                        </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dc dc--gold" [class.is-loaded]="docTiene('foto')" [class.is-busy]="uploadingFotoPerfil" data-campo-destino="fotoPerfil"
+                      (click)="!uploadingFotoPerfil && !loading && openFotoPerfilPicker()">
+                      <header class="dc-head">
+                        <span class="dc-ico"><i class="fas fa-camera"></i></span>
+                        <span class="dc-title">Foto De Perfil</span>
+                        <span class="dc-peso">5 MB</span>
+                      </header>
+                      <div class="dc-stage dc-stage--vacio" *ngIf="!docTiene('foto'); else fotoLleno">
+                        <span class="dc-orb"><i class="fas" [ngClass]="uploadingFotoPerfil ? 'fa-spinner fa-spin' : 'fa-cloud-upload-alt'"></i></span>
+                        <span class="dc-main">{{ uploadingFotoPerfil ? 'Subiendo...' : 'Subir imagen' }}</span>
+                        <span class="dc-sub">Clic aquí · JPG, PNG o WEBP</span>
+                        <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
                       </div>
-                      <input type="file" #fotoPerfilInput hidden accept="image/jpeg,image/png,image/webp"
-                        (change)="onFotoPerfilSelected($event)" />
+                      <ng-template #fotoLleno>
+                        <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc('foto', $event)" aria-label="Ver foto de perfil">
+                          <img *ngIf="docTipo('foto') === 'imagen'; else fotoNoImagen" class="dc-img" [src]="docFuente('foto')" alt="Foto de Perfil" />
+                          <ng-template #fotoNoImagen>
+                            <span class="dc-placeholder"><i class="fas" [ngClass]="docTipo('foto') === 'pdf' ? 'fa-file-pdf' : 'fa-file'"></i></span>
+                            <iframe *ngIf="docTipo('foto') === 'pdf' && docMiniatura('foto') as mini" class="dc-pdf" [src]="mini" title="Foto de Perfil" tabindex="-1"></iframe>
+                          </ng-template>
+                          <span class="dc-tipo">{{ docTipo('foto') }}</span>
+                          <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+                        </button>
+                        <div class="dc-foot" (click)="$event.stopPropagation()">
+                          <span class="dc-nombre" [title]="docNombre('foto')"><i class="fas" [ngClass]="uploadingFotoPerfil ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i><span>{{ docNombre('foto') }}</span></span>
+                          <div class="dc-acciones">
+                            <button type="button" class="dc-btn" (click)="openFotoPerfilPicker()" [disabled]="uploadingFotoPerfil || loading"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+                            <button type="button" class="dc-btn dc-btn--quitar" (click)="limpiarFotoPerfil($event)"><i class="fas fa-trash"></i>Eliminar</button>
+                          </div>
+                        </div>
+                      </ng-template>
+                      <input type="file" #fotoPerfilInput hidden accept="image/jpeg,image/png,image/webp" (change)="onFotoPerfilSelected($event)" />
                     </div>
                   </div>
                 </div>
@@ -617,3 +615,25 @@
   (regresar)="cerrarVistaPrevia()">
 </app-form-preview>
 
+<!-- ================= Modal de vista previa ================= -->
+<div class="dm-fondo" *ngIf="docAbierto as k" (click)="cerrarDoc()">
+  <div class="dm" role="dialog" aria-modal="true" [attr.aria-label]="docTitulo(k)" (click)="$event.stopPropagation()">
+    <header class="dm-head">
+      <span class="dm-ico"><i class="fas" [ngClass]="docTipo(k) === 'pdf' ? 'fa-file-pdf' : 'fa-image'"></i></span>
+      <div class="dm-textos">
+        <h3 class="dm-titulo">{{ docTitulo(k) }}</h3>
+        <span class="dm-nombre">{{ docNombre(k) }}</span>
+      </div>
+      <button type="button" class="dm-cerrar" (click)="cerrarDoc()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="dm-cuerpo">
+      <img *ngIf="docTipo(k) === 'imagen'" class="dm-img" [src]="docFuente(k)" [alt]="docTitulo(k)" />
+      <iframe *ngIf="docTipo(k) === 'pdf'" class="dm-pdf" [src]="docSeguro(docFuente(k))" [title]="docTitulo(k)"></iframe>
+      <div *ngIf="docTipo(k) === 'archivo'" class="dm-vacio"><i class="fas fa-file"></i><span>Este archivo no se puede previsualizar aquí.</span></div>
+    </div>
+    <footer class="dm-pie">
+      <a *ngIf="docFuente(k)" class="dm-abrir" [href]="docFuente(k)" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Abrir en otra pestaña</a>
+      <button type="button" class="dm-listo" (click)="cerrarDoc()">Cerrar</button>
+    </footer>
+  </div>
+</div>

@@ -1,3 +1,4 @@
+import { aNumeroDesdeNormMonto, aplicarMontoBlurEnCampo, aplicarMontoInputEnCampo, extraerNumericaEditableMonto } from 'src/app/shared/utils/monto-input-formato.util';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import Swal from 'sweetalert2';
 import { DashboardSala, OperacionSalaService } from 'src/app/shared/services/operacion-sala.service';
@@ -8,7 +9,7 @@ import { mensajeError } from 'src/app/shared/utils/api-error';
 @Component({
   selector: 'app-operacion-sala',
   templateUrl: './operacion-sala.component.html',
-  styleUrls: ['./operacion-sala.component.scss'],
+  styleUrls: ['../dashboards/default/default.component.scss', './operacion-sala.component.scss'],
 })
 export class OperacionSalaComponent implements OnInit, OnDestroy {
   data: DashboardSala | null = null;
@@ -47,6 +48,22 @@ export class OperacionSalaComponent implements OnInit, OnDestroy {
     return d ? (d.efectivoEnCajasCentavos || 0) + (d.efectivoEnTesoreriaCentavos || 0) + (d.retenidoEnMaquinasCentavos || 0) : 0;
   }
 
+  /** Porcentaje de un monto sobre el total en operación. */
+  pct(centavos: number | null | undefined): number {
+    const tot = this.totalOperando;
+    return tot > 0 ? Math.min(100, ((centavos || 0) / tot) * 100) : 0;
+  }
+
+  /** Dona con el reparto del dinero: cajas, bóveda y máquinas. */
+  get dona(): string {
+    const d: any = this.data;
+    const tot = this.totalOperando;
+    if (!d || tot <= 0) return 'conic-gradient(rgba(255,255,255,.1) 0 360deg)';
+    const a = ((d.efectivoEnCajasCentavos || 0) / tot) * 360;
+    const b = a + ((d.efectivoEnTesoreriaCentavos || 0) / tot) * 360;
+    return 'conic-gradient(#ff1a5b 0 ' + a + 'deg, #f5b301 ' + a + 'deg ' + b + 'deg, #6a8cff ' + b + 'deg 360deg)';
+  }
+
   get descuadres(): number {
     const d = this.data;
     if (!d) return 0;
@@ -59,12 +76,17 @@ export class OperacionSalaComponent implements OnInit, OnDestroy {
       title: `Cierre Manual · ${s.maquina || 'Máquina #' + s.idMaquina}`,
       html: `
         <p style="color:#ccc;font-size:14px">Sesión #${s.idSesion} · ${s.estado}. Captura el crédito que verificaste físicamente en la máquina.</p>
-        <input id="cmMonto" class="swal2-input" type="number" min="0" step="0.01" placeholder="Monto retirado (pesos)">
+        <input id="cmMonto" class="swal2-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Monto retirado ($0.00)">
         <textarea id="cmMotivo" class="swal2-textarea" maxlength="500" placeholder="Motivo del cierre"></textarea>`,
       background: '#0d121d', confirmButtonColor: '#e40041', showCancelButton: true,
       confirmButtonText: 'Cerrar Sesión', cancelButtonText: 'Cancelar', showLoaderOnConfirm: true,
+      didOpen: () => {
+        const cm = document.getElementById('cmMonto') as HTMLInputElement | null;
+        cm?.addEventListener('input', () => aplicarMontoInputEnCampo(cm, null));
+        cm?.addEventListener('blur', () => aplicarMontoBlurEnCampo(cm, null));
+      },
       preConfirm: () => {
-        const monto = Number((document.getElementById('cmMonto') as HTMLInputElement).value);
+        const monto = aNumeroDesdeNormMonto(extraerNumericaEditableMonto((document.getElementById('cmMonto') as HTMLInputElement).value)) ?? NaN;
         const motivo = (document.getElementById('cmMotivo') as HTMLTextAreaElement).value.trim();
         if (!(monto >= 0) || !/^\d+(\.\d{1,2})?$/.test(String(monto)) || motivo.length < 5) {
           Swal.showValidationMessage('Captura un monto válido (2 decimales) y un motivo de al menos 5 caracteres.');

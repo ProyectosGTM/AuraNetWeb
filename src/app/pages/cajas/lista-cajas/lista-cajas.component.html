@@ -73,7 +73,7 @@
                         <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
                         <dxi-column dataField="nombreZona" caption="Zona" alignment="center" dataType="string"></dxi-column>
                         <dxi-column dataField="nombreTipoCaja" caption="Tipo de Caja" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="limiteEfectivo" caption="Límite Efectivo" alignment="center" dataType="number" [format]="'currency'"></dxi-column>
+                        <dxi-column dataField="limiteEfectivo" caption="Límite Efectivo" alignment="center" dataType="number" [customizeText]="txtMoneda"></dxi-column>
                         <dxi-column dataField="requiereArqueoTexto" caption="Requiere Arqueo" alignment="center" dataType="string"></dxi-column>
                         <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="number">
                             <dxo-lookup [dataSource]="lookupEstatus" valueExpr="valor" displayExpr="texto"></dxo-lookup>
@@ -90,9 +90,10 @@
                             [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
                         </dxo-export>
                         <div *dxTemplate="let row of 'EstatusCaja'" class="estatus-caja-cell">
-                            <span class="estatus-caja-pill" [ngClass]="obtenerClaseEstatusCaja(row.data)"
+                            <span class="st-tag" [attr.data-tono]="obtenerClaseEstatusCaja(row.data)"
                                 [attr.title]="row.data.descripcionEstatusCaja || row.data.estatusCajaTexto">
-                                {{ row.data.estatusCajaTexto }}
+                                <span class="st-tag-dot" aria-hidden="true"></span>
+                                <span class="st-tag-text">{{ row.data.estatusCajaTexto }}</span>
                             </span>
                         </div>
                         <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">

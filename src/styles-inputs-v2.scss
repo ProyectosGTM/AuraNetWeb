@@ -1,0 +1,137 @@
+/* =====================================================================
+   INPUT 2 — diseño nuevo de campos (texto, número, fecha, selects DX).
+   Se importa al final de styles.scss. Para volver al INPUT 1 basta con
+   quitar la línea  @import 'styles-inputs-v2';  de styles.scss.
+   No toca valores ni comportamiento: solo apariencia.
+   ===================================================================== */
+
+$i2-bg: #121826;
+$i2-bg-hover: #151c2b;
+$i2-bg-focus: #171f30;
+$i2-line: rgba(255, 255, 255, .09);
+$i2-red: #ff1a5b;
+$i2-blue: #6a8cff;
+$i2-pozo: 46px; /* ancho del "pozo" del icono */
+
+/* ---------- Campos de texto (.input-sleek) ---------- */
+html body:not(#i2) .input-sleek:not(.input-sleek--textarea) {
+  position: relative !important;
+  min-height: 50px !important;
+  display: flex !important; align-items: center !important;
+  padding: 0 16px 0 calc(#{$i2-pozo} + 14px) !important;
+  border-radius: 14px !important;
+  background:
+    linear-gradient(90deg, rgba(255, 26, 91, .09) 0 $i2-pozo, transparent $i2-pozo) padding-box,
+    $i2-bg !important;
+  border: 1px solid $i2-line !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 6px 16px -12px rgba(0, 0, 0, .9) !important;
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease !important;
+
+  /* separador del pozo */
+  &::before {
+    content: ''; position: absolute; left: $i2-pozo; top: 10px; bottom: 10px; width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .12), transparent);
+    transition: background .25s ease;
+  }
+  /* icono centrado en el pozo */
+  > i {
+    position: absolute !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
+    width: $i2-pozo !important; transform: none !important;
+    display: grid !important; place-items: center !important;
+    font-size: 15px !important; color: $i2-red !important; opacity: .9;
+    transition: color .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), text-shadow .25s ease !important;
+  }
+  .sleek-line { display: none !important; }
+  .sleek-control { min-height: 48px; font-size: 14px; color: #fff; }
+  .sleek-control::placeholder { color: rgba(255, 255, 255, .34) !important; }
+
+  &:hover { background: linear-gradient(90deg, rgba(255, 26, 91, .12) 0 $i2-pozo, transparent $i2-pozo) padding-box, $i2-bg-hover !important;
+    border-color: rgba(255, 255, 255, .16) !important; }
+
+  &:focus-within {
+    background:
+      linear-gradient(90deg, rgba(255, 26, 91, .22) 0 $i2-pozo, transparent $i2-pozo) padding-box,
+      $i2-bg-focus !important;
+    border-color: rgba(106, 140, 255, .85) !important;
+    box-shadow: 0 0 0 3px rgba(106, 140, 255, .16), 0 10px 24px -14px rgba(106, 140, 255, .9) !important;
+    &::before { background: linear-gradient(180deg, transparent, rgba(255, 26, 91, .6), transparent); }
+    > i { color: #fff !important; transform: scale(1.12) !important; text-shadow: 0 0 12px rgba(255, 26, 91, .9); }
+  }
+}
+
+/* Textarea: mismo lenguaje, sin pozo */
+html body:not(#i2) .input-sleek.input-sleek--textarea {
+  border-radius: 14px !important;
+  background: $i2-bg !important;
+  border: 1px solid $i2-line !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03) !important;
+  transition: border-color .25s ease, box-shadow .25s ease !important;
+  .sleek-line { display: none !important; }
+  > i { color: $i2-red !important; }
+  &:focus-within {
+    background: $i2-bg-focus !important;
+    border-color: rgba(106, 140, 255, .85) !important;
+    box-shadow: 0 0 0 3px rgba(106, 140, 255, .16) !important;
+  }
+}
+
+/* ---------- Selects, fechas y números de DevExtreme ---------- */
+html body:not(#i2) .field .dx-texteditor,
+html body:not(#i2) .dx-select-box-custom.dx-texteditor {
+  min-height: 50px !important;
+  border-radius: 14px !important;
+  background: $i2-bg !important;
+  border: 1px solid $i2-line !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 6px 16px -12px rgba(0, 0, 0, .9) !important;
+
+  &.dx-state-hover { background: $i2-bg-hover !important; border-color: rgba(255, 255, 255, .16) !important; }
+  &.dx-state-focused, &.dx-dropdowneditor-active {
+    background: $i2-bg-focus !important;
+    border-color: rgba(106, 140, 255, .85) !important;
+    box-shadow: 0 0 0 3px rgba(106, 140, 255, .16), 0 10px 24px -14px rgba(106, 140, 255, .9) !important;
+  }
+  .dx-placeholder, .dx-placeholder::before { color: rgba(255, 255, 255, .34) !important; }
+}
+
+/* Con icono: mismo pozo que los campos de texto */
+html body:not(#i2) .dx-select-box-custom.dx-texteditor[class*="dx-select-box-"]:not(.dx-select-box-custom--sin-icono),
+html body:not(#i2) .dx-select-box-custom.dx-texteditor.dx-ico {
+  background:
+    linear-gradient(90deg, rgba(255, 26, 91, .09) 0 $i2-pozo, transparent $i2-pozo) padding-box,
+    $i2-bg !important;
+  .dx-texteditor-container::before {
+    left: 0 !important; width: $i2-pozo !important; text-align: center !important;
+    color: $i2-red !important; transition: color .25s ease, text-shadow .25s ease;
+  }
+  .dx-texteditor-container::after {
+    content: ''; position: absolute; left: $i2-pozo; top: 10px; bottom: 10px; width: 1px; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .12), transparent);
+  }
+  .dx-texteditor-input { padding-left: calc(#{$i2-pozo} + 14px) !important; }
+  .dx-placeholder::before { padding-left: calc(#{$i2-pozo} + 14px) !important; }
+
+  &.dx-state-focused, &.dx-dropdowneditor-active {
+    background:
+      linear-gradient(90deg, rgba(255, 26, 91, .22) 0 $i2-pozo, transparent $i2-pozo) padding-box,
+      $i2-bg-focus !important;
+    .dx-texteditor-container::before { color: #fff !important; text-shadow: 0 0 12px rgba(255, 26, 91, .9); }
+    .dx-texteditor-container::after { background: linear-gradient(180deg, transparent, rgba(255, 26, 91, .6), transparent); }
+  }
+}
+
+/* Botones internos de DX (flecha, limpiar, calendario) en un tono acorde */
+html body:not(#i2) .dx-select-box-custom.dx-texteditor {
+  .dx-dropdowneditor-icon, .dx-clear-button-area .dx-icon-clear { color: rgba(255, 255, 255, .5) !important; }
+  &.dx-state-focused .dx-dropdowneditor-icon { color: $i2-blue !important; }
+}
+
+/* ---------- Selects nativos ---------- */
+html body:not(#i2) select.sleek-control--select,
+html body:not(#i2) .field select.form-control,
+html body:not(#i2) .field select.form-select {
+  border-radius: 14px; background-color: $i2-bg; border: 1px solid $i2-line;
+  &:focus { border-color: rgba(106, 140, 255, .85); box-shadow: 0 0 0 3px rgba(106, 140, 255, .16); }
+}
+
+/* ---------- Etiquetas ---------- */
+html body:not(#i2) .field .field-label { letter-spacing: .01em; }

@@ -7,26 +7,67 @@
     </div>
 
     <form class="sf-form" (ngSubmit)="guardar()">
-      <label class="sf-label" for="ccActual">Contraseña Actual</label>
-      <input id="ccActual" name="actual" [(ngModel)]="passwordActual" [type]="ver ? 'text' : 'password'" class="sf-input sf-input--txt" autocomplete="current-password" />
+      <ng-container *ngIf="!actualDeLogin">
+        <label class="sf-label" for="ccActual">Contraseña Actual</label>
+        <div class="input-sleek input-sleek--eye-right">
+          <i class="fas fa-lock"></i>
+          <input id="ccActual" name="actual" [(ngModel)]="passwordActual" [type]="verA ? 'text' : 'password'" class="sf-input sf-input--txt" placeholder="Tu contraseña actual" autocomplete="current-password" />
+          <button type="button" class="eyeButton eyeButton--right" (mousedown)="$event.preventDefault()" (click)="verA = !verA" [attr.aria-label]="verA ? 'Ocultar contraseña' : 'Mostrar contraseña'"><i class="fas" [ngClass]="verA ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+        </div>
+      </ng-container>
 
-      <label class="sf-label" for="ccNueva">Contraseña Nueva (mínimo 6 caracteres)</label>
-      <input id="ccNueva" name="nueva" [(ngModel)]="password" [type]="ver ? 'text' : 'password'" class="sf-input sf-input--txt" autocomplete="new-password" />
+      <label class="sf-label" for="ccNueva">Contraseña Nueva</label>
+      <div class="input-sleek input-sleek--eye-right">
+        <i class="fas fa-key"></i>
+        <input id="ccNueva" name="nueva" (focus)="focoNueva = true" (blur)="focoNueva = false" [ngModel]="password" (input)="password = $any($event.target).value" [type]="verN ? 'text' : 'password'" class="sf-input sf-input--txt" placeholder="Escribe tu contraseña nueva" autocomplete="new-password" />
+        <button type="button" class="eyeButton eyeButton--right" (mousedown)="$event.preventDefault()" (click)="verN = !verN" [attr.aria-label]="verN ? 'Ocultar contraseña' : 'Mostrar contraseña'"><i class="fas" [ngClass]="verN ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+      </div>
+
+      <div class="pw pw--abre" *ngIf="password" [class.pw--oculto]="!focoNueva && pwdAllOk" [class.pw--ok]="pwdAllOk" [attr.data-nivel]="pwdNivel">
+        <div class="pw-head">
+          <span class="pw-escudo"><i class="fas" [ngClass]="pwdAllOk ? 'fa-shield-alt' : 'fa-lock'"></i></span>
+          <div class="pw-estado">
+            <span class="pw-titulo">{{ pwdHintText }}</span>
+            <span class="pw-sub">{{ pwdNivel }} de {{ pwdReglas.length }} reglas cumplidas</span>
+          </div>
+          <div class="pw-medidor" aria-hidden="true">
+            <span class="pw-seg" *ngFor="let regla of pwdReglas; trackBy: trackRegla; let i = index" [class.is-on]="i < pwdNivel"></span>
+          </div>
+        </div>
+        <ul class="pw-reglas">
+          <li class="pw-regla" *ngFor="let regla of pwdReglas; trackBy: trackRegla; let i = index" [class.is-ok]="regla.ok">
+            <span class="pw-regla__ico"><i class="fas" [ngClass]="regla.icono"></i></span>
+            <span class="pw-regla__txt">{{ regla.texto }}</span>
+            <span class="pw-regla__check"><i class="fas fa-check"></i></span>
+          </li>
+        </ul>
+      </div>
 
       <label class="sf-label" for="ccConfirmar">Confirmar Contraseña</label>
-      <input id="ccConfirmar" name="confirmar" [(ngModel)]="confirmar" [type]="ver ? 'text' : 'password'" class="sf-input sf-input--txt" autocomplete="new-password" />
+      <div class="input-sleek input-sleek--eye-right">
+        <i class="fas fa-check-double"></i>
+        <input id="ccConfirmar" name="confirmar" [ngModel]="confirmar" (input)="confirmar = $any($event.target).value" [type]="verC ? 'text' : 'password'" class="sf-input sf-input--txt" placeholder="Repite la contraseña nueva" autocomplete="new-password" />
+        <button type="button" class="eyeButton eyeButton--right" (mousedown)="$event.preventDefault()" (click)="verC = !verC" [attr.aria-label]="verC ? 'Ocultar contraseña' : 'Mostrar contraseña'"><i class="fas" [ngClass]="verC ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+      </div>
 
-      <label class="sf-check"><input type="checkbox" name="ver" [(ngModel)]="ver" /><span>Mostrar contraseñas</span></label>
-
-      <small class="sf-err" *ngIf="confirmar && password !== confirmar"><i class="fas fa-exclamation-circle"></i>Las contraseñas no coinciden.</small>
-      <small class="sf-err" *ngIf="password && password === passwordActual"><i class="fas fa-exclamation-circle"></i>La nueva debe ser distinta a la actual.</small>
+      <div class="pw-igual" *ngIf="confirmar" [class.is-ok]="password === confirmar">
+        <i class="fas" [ngClass]="password === confirmar ? 'fa-check-circle' : 'fa-times-circle'"></i>
+        <span>{{ password === confirmar ? '¡Las contraseñas coinciden!' : 'Las contraseñas no coinciden' }}</span>
+      </div>
+      <small class="sf-err" *ngIf="password && pwdAllOk && password === passwordActual"><i class="fas fa-exclamation-circle"></i>La nueva debe ser distinta a la actual.</small>
       <small class="sf-err" *ngIf="error"><i class="fas fa-exclamation-circle"></i>{{ error }}</small>
 
-      <button class="sf-btn sf-btn--primary" type="submit" [disabled]="!valido || guardando">
-        <i class="fas" [class.fa-save]="!guardando" [class.fa-spinner]="guardando" [class.fa-spin]="guardando"></i>
-        {{ guardando ? 'Guardando...' : 'Guardar Contraseña' }}
-      </button>
-      <button class="sf-btn sf-btn--ghost" type="button" (click)="salir()"><i class="fas fa-sign-out-alt"></i>Salir</button>
+      <div class="row g-2 cc-botones">
+        <div class="col-12 col-md-6">
+          <button class="sf-btn sf-btn--primary w-100" type="submit" [disabled]="!valido || guardando">
+            <i class="fas" [class.fa-check]="!guardando" [class.fa-spinner]="guardando" [class.fa-spin]="guardando"></i>
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+        <div class="col-12 col-md-6">
+          <button class="sf-btn sf-btn--ghost w-100" type="button" (click)="salir()"><i class="fas fa-sign-out-alt"></i>Salir</button>
+        </div>
+      </div>
     </form>
   </div>
 </app-auth-escena>

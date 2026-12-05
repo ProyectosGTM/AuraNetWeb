@@ -105,7 +105,7 @@ const ACCIONES: Record<AccionConControlRol, ConfigAccionRol> = {
     tituloRolesPermitidos: 'Roles que sí pueden realizar esta acción',
   },
   registrarAfiliado: {
-    /** Alta y edición de afiliados en consola: solo perfil Cliente (misma regla que la validación actual). */
+    /** Alta y edición de afiliados: Gerente, Jefe de Sala y Cajero (matriz R2, §8). */
     rolesPermitidosIds: ['5', '6', '7'],
     titulo: 'No puedes agregar, ni actualizar afiliados',
     subtitulo:
@@ -164,14 +164,14 @@ const ACCIONES: Record<AccionConControlRol, ConfigAccionRol> = {
     rolesPermitidosIds: ['5', '6'],
     titulo: 'No puedes reponer efectivo',
     subtitulo:
-      'Con tu usuario no está permitido transferir efectivo de tesorería a caja durante el turno. Pide apoyo a alguien con el perfil indicado.',
+      'Con tu usuario no está permitido transferir efectivo de bóveda a caja durante el turno. Pide apoyo a alguien con el perfil indicado.',
     tituloRolesPermitidos: 'Roles que sí pueden realizar esta acción',
   },
   retirarEfectivoTurno: {
     rolesPermitidosIds: ['5', '6'],
     titulo: 'No puedes retirar efectivo',
     subtitulo:
-      'Con tu usuario no está permitido retirar efectivo de caja hacia tesorería durante el turno. Pide apoyo a alguien con el perfil indicado.',
+      'Con tu usuario no está permitido retirar efectivo de caja hacia bóveda durante el turno. Pide apoyo a alguien con el perfil indicado.',
     tituloRolesPermitidos: 'Roles que sí pueden realizar esta acción',
   },
   suspenderTurno: {
@@ -195,12 +195,12 @@ const ACCIONES: Record<AccionConControlRol, ConfigAccionRol> = {
       'Con tu usuario no está permitido generar un corte parcial (Corte X) sin cerrar el turno. Pide apoyo a alguien con el perfil indicado.',
     tituloRolesPermitidos: 'Roles que sí pueden realizar esta acción',
   },
-  /** Alta de promoción en consola — Cliente y Administrador. */
+  /** Alta y edición de promociones — mismos roles que el API (POST/PUT /promociones): SA, Dev, Administrador y Gerente. */
   registrarPromocion: {
-    rolesPermitidosIds: ['3', '4'],
+    rolesPermitidosIds: ['1', '2', '4', '5'],
     titulo: 'No puedes registrar promociones',
     subtitulo:
-      'Con tu usuario no está permitido dar de alta promociones. Pide apoyo a un usuario con perfil Cliente o Administrador.',
+      'Con tu usuario no está permitido dar de alta promociones. Pide apoyo a un usuario con perfil Administrador o Gerente.',
     tituloRolesPermitidos: 'Roles que sí pueden realizar esta acción',
   },
   /** Descarga de efectivo desde monedero a caja — solo Cajero (`user.rol` `7`). */

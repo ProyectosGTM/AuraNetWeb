@@ -1,186 +1,207 @@
-<div class="container-fluid" [@fadeInRight]>
-    <div class="row">
-        <div class="col-12">
-            <div class="title-banner-card shadow-sm">
-                <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="title-icon">
-                            <i class="fas fa-door-open"></i>
-                        </div>
-                        <div>
-                            <h4 class="title-title">Abrir Boveda del Día</h4>
-                            <p class="title-subtitle">Captura la información requerida para abrir la boveda.</p>
-                        </div>
-                    </div>
-                    <div class="title-actions">
-                        <div class="title-tagline">
-                            <span class="line"></span>
-                            <span class="text">Control y gestión de bovedas</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-5 gy-0">
-                    <div class="col-12 mb-0">
-                        <div class="form-indication">
-                            <i class="fas fa-door-open"></i>
-                            <span>Abre la bóveda del día para una sala. Define el fondo inicial y los turnos de caja a abrir.</span>
-                        </div>
-                    </div>
-                    <form [formGroup]="abrirTesoreriaForm">
-                        <div class="col-12">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="field">
-                                        <span class="field-label text-white">Sala *</span>
-                                        <dx-select-box
-                                            [dataSource]="listaSalas"
-                                            displayExpr="text"
-                                            valueExpr="id"
-                                            formControlName="idSala"
-                                            placeholder="Selecciona una sala..."
-                                            searchEnabled="true"
-                                            searchMode="contains"
-                                            [showClearButton]="true"
-                                            class="dx-select-box-custom dx-select-box-sala">
-                                        </dx-select-box>
-                                        <div *ngIf="listaSalas.length === 0" class="text-muted small mt-1">No hay salas disponibles</div>
-                                    </label>
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <label class="field">
-                                        <span class="field-label text-white">Fondo Inicial *</span>
-                                        <div class="input-sleek">
-                                            <i class="fas fa-dollar-sign"></i>
-                                            <input
-                                                #inpFondoInicialBoveda
-                                                class="sleek-control"
-                                                type="text"
-                                                inputmode="decimal"
-                                                autocomplete="off"
-                                                placeholder="0"
-                                                (input)="onMontoCampoInput($event, null)"
-                                                (blur)="onMontoCampoBlur($event, null)" />
-                                            <span class="sleek-line"></span>
-                                        </div>
-                                    </label>
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <label class="field">
-                                        <span class="field-label text-white">Observaciones</span>
-                                        <div class="input-sleek">
-                                            <i class="fas fa-comment-alt"></i>
-                                            <input formControlName="observaciones" class="sleek-control" type="text" placeholder="Opcional" />
-                                            <span class="sleek-line"></span>
-                                        </div>
-                                    </label>
-                                </div>
-                                <!-- Sección de Turnos a Abrir (compacta) -->
-                                <div class="col-12 mt-3">
-                                    <div class="turnos-section turnos-section--compact">
-                                        <div class="turnos-section-header">
-                                            <div class="turnos-header-content">
-                                                <h5 class="turnos-title">
-                                                    <i class="fas fa-cash-register"></i>
-                                                    Turnos a Abrir *
-                                                </h5>
-                                                <p class="turnos-subtitle">Al menos un turno de caja</p>
-                                            </div>
-                                            <button type="button" class="btn-add-turno" (click)="agregarTurnoAbrir()">
-                                                <i class="fas fa-plus"></i>
-                                                <span>Agregar</span>
-                                            </button>
-                                        </div>
-                                        <div class="turnos-list" *ngIf="turnosAbrirArray.length > 0" formArrayName="turnosAbrir">
-                                            <div class="turno-item" *ngFor="let turno of turnosAbrirArray.controls; let i = index" [formGroupName]="i">
-                                                <div class="turno-row">
-                                                    <span class="turno-number">#{{ i + 1 }}</span>
-                                                    <div class="row g-2 turno-fields flex-grow-1">
-                                                        <div class="col-4">
-                                                            <label class="field field--inline">
-                                                                <span class="field-label text-white">Caja</span>
-                                                                <dx-select-box
-                                                                    [dataSource]="listaCajas"
-                                                                    displayExpr="text"
-                                                                    valueExpr="id"
-                                                                    formControlName="idCaja"
-                                                                    placeholder="Caja..."
-                                                                    searchEnabled="true"
-                                                                    searchMode="contains"
-                                                                    [showClearButton]="true"
-                                                                    [dropDownOptions]="selectDropDownOptions"
-                                                                    class="dx-select-box-custom dx-select-box-caja dx-select-box--compact">
-                                                                </dx-select-box>
-                                                            </label>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <label class="field field--inline">
-                                                                <span class="field-label text-white">Monto *</span>
-                                                                <div class="input-sleek input-sleek--compact">
-                                                                    <i class="fas fa-dollar-sign"></i>
-                                                                    <input
-                                                                        class="sleek-control"
-                                                                        type="text"
-                                                                        inputmode="decimal"
-                                                                        autocomplete="off"
-                                                                        placeholder="0"
-                                                                        [attr.data-turno-monto-index]="i"
-                                                                        (input)="onMontoCampoInput($event, i)"
-                                                                        (blur)="onMontoCampoBlur($event, i)" />
-                                                                    <span class="sleek-line"></span>
-                                                                </div>
-                                                            </label>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <label class="field field--inline">
-                                                                <span class="field-label text-white">Usuario (opcional)</span>
-                                                                <dx-select-box
-                                                                    [dataSource]="listaUsuarios"
-                                                                    displayExpr="text"
-                                                                    valueExpr="id"
-                                                                    formControlName="idUsuario"
-                                                                    placeholder="Usuario..."
-                                                                    searchEnabled="true"
-                                                                    searchMode="contains"
-                                                                    [showClearButton]="true"
-                                                                    acceptCustomValue="false"
-                                                                    [dropDownOptions]="selectDropDownOptions"
-                                                                    class="dx-select-box-custom dx-select-box-usuario dx-select-box--compact">
-                                                                </dx-select-box>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                    <button type="button" class="btn-remove-turno" 
-                                                        (click)="eliminarTurnoAbrir(i)"
-                                                        [disabled]="turnosAbrirArray.length === 1"
-                                                        [title]="turnosAbrirArray.length === 1 ? 'Debe haber al menos un turno' : 'Eliminar'">
-                                                        <i class="fas fa-times"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="form-placeholder form-placeholder--compact" *ngIf="turnosAbrirArray.length === 0">
-                                            <i class="fas fa-plus-circle"></i>
-                                            <p>Agrega al menos un turno</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="row mt-4">
-                    <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-                        <button (click)="guardarAbrirTesoreria()" type="button" class="btn-alt btn-alt--success" [disabled]="abrirTesoreriaForm.invalid || turnosAbrirArray.length === 0">
-                            <i class="fas fa-check"></i>
-                            <span>Abrir Boveda</span>
-                        </button>
-                        <button (click)="cancelar()" type="button" class="btn-alt btn-alt--cancel">
-                            <i class="fas fa-times"></i>
-                            <span>Cancelar</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="container-fluid ap-page hm-admin ab-pagina" [@fadeInRight]>
+  <div class="wz-fondo" aria-hidden="true">
+    <span class="wz-luz wz-luz--1"></span><span class="wz-luz wz-luz--2"></span>
+    <i class="wz-f wz-f--1">♠</i><i class="wz-f wz-f--2">♦</i><i class="wz-f wz-f--3">♣</i><i class="wz-f wz-f--4">♥</i>
+    <i class="wz-f wz-f--5 fas fa-coins"></i><i class="wz-f wz-f--6 fas fa-coins"></i>
+    <i class="wz-f wz-f--7">♦</i><i class="wz-f wz-f--8">♠</i>
+  </div>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas fa-door-open"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-cash-register"></i>Operación</span><i class="fas fa-chevron-right sep"></i>
+          <span>Bóveda</span><i class="fas fa-chevron-right sep"></i><span class="now">Abrir</span>
+        </nav>
+        <h1 class="ap-title mb-1">Abrir Bóveda Del Día</h1>
+        <p class="ap-sub mb-0">Te guiamos paso a paso.</p>
+      </div>
     </div>
+  </section>
+
+  <form [formGroup]="abrirTesoreriaForm" class="wz">
+
+    <!-- ===== Progreso ===== -->
+    <nav class="wz-pasos" aria-label="Pasos">
+      <div class="wz-pasos-barra"><span [style.width.%]="(paso - 1) * 33.34"></span></div>
+      <button type="button" class="wz-paso" *ngFor="let p of pasos" (click)="irAPaso(p.n)"
+        [class.wz-paso--actual]="paso === p.n" [class.wz-paso--hecho]="paso > p.n">
+        <span class="wz-paso-bola"><i class="fas" [ngClass]="paso > p.n ? 'fa-check' : p.ico"></i></span>
+        <span class="wz-paso-txt">{{ p.txt }}</span>
+      </button>
+    </nav>
+
+    <!-- ===== Panel ===== -->
+    <section class="wz-panel">
+
+      <!-- Paso 1: Sala -->
+      <div class="wz-vista" [hidden]="paso !== 1">
+        <div class="wz-preg">
+          <span class="wz-preg-ico wz-c1"><i class="fas fa-building"></i></span>
+          <h2>¿En Qué Sala Abres La Bóveda?</h2>
+          <p>Toca la sala. La bóveda se abre para una sola.</p>
+        </div>
+        <div class="wz-fichas">
+          <button type="button" class="wz-ficha" *ngFor="let s of listaSalas; let i = index" [style.--i]="i"
+            [class.wz-ficha--on]="esSalaElegida(s.id)" (click)="elegirSala(s.id)">
+            <span class="wz-ficha-ico"><i class="fas fa-building"></i></span>
+            <span class="wz-ficha-txt">
+              <span class="wz-dato"><small>Sala</small><b>{{ partes(s.text)[0] }}</b></span>
+              <span class="wz-dato" *ngIf="partes(s.text)[1]"><small>Nombre Comercial</small><em>{{ partes(s.text)[1] }}</em></span>
+            </span>
+            <span class="wz-ficha-ok"><i class="fas fa-check"></i></span>
+          </button>
+          <p class="wz-vacio" *ngIf="!listaSalas.length"><i class="fas fa-info-circle"></i>No hay salas disponibles.</p>
+        </div>
+      </div>
+
+      <!-- Paso 2: Dinero -->
+      <div class="wz-vista" [hidden]="paso !== 2">
+        <div class="wz-preg">
+          <span class="wz-preg-ico wz-c2"><i class="fas fa-coins"></i></span>
+          <h2>¿Con Cuánto Dinero Abre?</h2>
+          <p>El efectivo con el que inicia la bóveda hoy.</p>
+        </div>
+        <label class="wz-dinero">
+          <span class="wz-dinero-sig">$</span>
+          <input #inpFondoInicialBoveda type="text" inputmode="decimal" autocomplete="off" placeholder="0"
+            (input)="onMontoCampoInput($event, null)" (blur)="onMontoCampoBlur($event, null)" />
+        </label>
+        <label class="wz-nota">
+          <i class="fas fa-pen"></i>
+          <input formControlName="observaciones" type="text" placeholder="Agrega una nota (opcional)" />
+        </label>
+      </div>
+
+      <!-- Paso 3: Cajas -->
+      <div class="wz-vista" [hidden]="paso !== 3">
+        <div class="wz-preg">
+          <span class="wz-preg-ico wz-c3"><i class="fas fa-cash-register"></i></span>
+          <h2>¿Qué Cajas Abren Turno?</h2>
+          <p>Toca las cajas y escribe cuánto dinero le das a cada una.</p>
+        </div>
+        <div class="wz-fichas wz-fichas--cajas">
+          <button type="button" class="wz-ficha" *ngFor="let c of listaCajas; let i = index" [style.--i]="i"
+            [class.wz-ficha--on]="indiceTurnoDeCaja(c.id) >= 0" (click)="alternarCaja(c.id)">
+            <span class="wz-ficha-ico"><i class="fas fa-cash-register"></i></span>
+            <span class="wz-ficha-txt">
+              <span class="wz-dato"><small>Código</small><em>{{ partes(c.text)[0] }}</em></span>
+              <span class="wz-dato" *ngIf="partes(c.text)[1]"><small>Nombre</small><b>{{ partes(c.text)[1] }}</b></span>
+              <em>{{ indiceTurnoDeCaja(c.id) >= 0 ? 'Abre turno' : 'Toca para abrir turno' }}</em>
+            </span>
+            <span class="wz-ficha-ok"><i class="fas fa-check"></i></span>
+          </button>
+          <p class="wz-vacio" *ngIf="!listaCajas.length"><i class="fas fa-info-circle"></i>Esta sala no tiene cajas.</p>
+        </div>
+
+        <div class="wz-reparto" formArrayName="turnosAbrir">
+          <div class="wz-reparto-cab" *ngIf="hayCajasElegidas">
+            <span>Caja</span><span>Fondo Del Turno *</span><span>Cajero Que Atiende</span>
+          </div>
+          <div class="wz-turno" *ngFor="let turno of turnosAbrirArray.controls; let i = index" [formGroupName]="i"
+            [hidden]="!turno.get('idCaja')?.value">
+            <div class="wz-turno-nom">
+              <span class="wz-turno-ico"><i class="fas fa-cash-register"></i></span>
+              <b>{{ partes(nombreCaja(turno.get('idCaja')?.value))[1] || nombreCaja(turno.get('idCaja')?.value) }}</b>
+            </div>
+            <label class="wz-dinero wz-dinero--chico">
+              <span class="wz-dinero-sig">$</span>
+              <input type="text" inputmode="decimal" autocomplete="off" placeholder="0"
+                [attr.data-turno-monto-index]="i" (input)="onMontoCampoInput($event, i)"
+                (blur)="onMontoCampoBlur($event, i)" />
+            </label>
+            <dx-select-box [dataSource]="listaUsuarios" displayExpr="text" valueExpr="id" formControlName="idUsuario"
+              placeholder="Opcional: quien abre la bóveda" searchEnabled="true" searchMode="contains" [showClearButton]="true"
+              acceptCustomValue="false" [dropDownOptions]="selectDropDownOptions" class="wz-select">
+            </dx-select-box>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 4: Confirmar -->
+      <div class="wz-vista" [hidden]="paso !== 4">
+        <div class="wz-preg">
+          <span class="wz-preg-ico wz-c4"><i class="fas fa-check-double"></i></span>
+          <h2>Revisa Y Confirma</h2>
+          <p>Así quedará la apertura de hoy.</p>
+        </div>
+        <div class="wz-conf">
+          <!-- Ecuación del día -->
+          <div class="wz-ec" [class.wz-mal]="restanteBoveda < 0">
+            <div class="wz-ec-t">
+              <span>Fondo De La Bóveda</span>
+              <b>{{ moneda(fondoBoveda) }}</b>
+            </div>
+            <span class="wz-ec-op">−</span>
+            <div class="wz-ec-t">
+              <span>Sale A {{ turnosAbrirArray.length }} Caja{{ turnosAbrirArray.length !== 1 ? 's' : '' }}</span>
+              <b class="wz-ec-rosa">{{ moneda(totalTurnos) }}</b>
+            </div>
+            <span class="wz-ec-op">=</span>
+            <div class="wz-ec-t wz-ec-t--res">
+              <span>{{ restanteBoveda < 0 ? 'Te Pasas Por' : 'Queda En Bóveda' }}</span>
+              <b>{{ moneda(restanteBoveda < 0 ? -restanteBoveda : restanteBoveda) }}</b>
+            </div>
+          </div>
+          <div class="wz-linea">
+            <div class="wz-rep-barra">
+              <span *ngFor="let t of turnosAbrirArray.controls; let i = index" [attr.data-c]="i % 4"
+                [style.width.%]="pctDeFondo(t.get('fondoInicial')?.value)"></span>
+            </div>
+            <div class="wz-rep-ley">
+              <span *ngFor="let t of turnosAbrirArray.controls; let i = index"><i [attr.data-c]="i % 4"></i>{{ partes(nombreCaja(t.get('idCaja')?.value))[0] }}</span>
+              <span><i class="wz-rep-boveda"></i>Bóveda</span>
+              <small>{{ pctAsignado }}% del fondo va a cajas</small>
+            </div>
+          </div>
+
+          <!-- Recibo -->
+          <div class="wz-recibo">
+            <div class="wz-recibo-cab">
+              <span class="wz-recibo-logo"><i class="fas fa-university"></i></span>
+              <b>AURANET · APERTURA DE BÓVEDA</b>
+              <span>{{ hoyTexto }}</span>
+            </div>
+            <div class="wz-recibo-fila"><span>Sala</span><b>{{ nombreSalaElegida || '—' }}</b></div>
+            <div class="wz-recibo-fila"><span>Fondo inicial</span><b>{{ moneda(fondoBoveda) }}</b></div>
+            <div class="wz-recibo-sep">Turnos de caja</div>
+            <div class="wz-recibo-fila wz-recibo-fila--caja" *ngFor="let t of turnosAbrirArray.controls">
+              <span>{{ nombreCaja(t.get('idCaja')?.value) }}<small>Cajero: {{ nombreCajero(t.get('idUsuario')?.value) }}</small></span>
+              <b>− {{ moneda(t.get('fondoInicial')?.value) }}</b>
+            </div>
+            <div class="wz-recibo-corte" aria-hidden="true"></div>
+            <div class="wz-recibo-total" [class.wz-mal]="restanteBoveda < 0">
+              <span>{{ restanteBoveda < 0 ? 'TE PASAS POR' : 'QUEDA EN BÓVEDA' }}</span>
+              <b>{{ moneda(restanteBoveda < 0 ? -restanteBoveda : restanteBoveda) }}</b>
+            </div>
+            <p class="wz-aviso" *ngIf="restanteBoveda < 0">
+              <i class="fas fa-exclamation-triangle"></i>Las cajas suman más que el fondo. Regresa al paso 3 para ajustarlo.
+            </p>
+            <span class="wz-recibo-sello" aria-hidden="true">AURANET<small>Apertura</small></span>
+            <p class="wz-recibo-pie" *ngIf="abrirTesoreriaForm.get('observaciones')?.value">Nota: {{ abrirTesoreriaForm.get('observaciones')?.value }}</p>
+            <div class="wz-recibo-barras" aria-hidden="true"></div>
+            <div class="wz-revisa" role="alert"><span class="wz-revisa-ico"><i class="fas fa-exclamation-triangle"></i></span><div><b>¡Revisa Antes De Abrir!</b></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación -->
+      <footer class="wz-nav">
+        <button type="button" class="wz-atras" (click)="paso === 1 ? cancelar() : irAPaso(paso - 1)">
+          <i class="fas fa-arrow-left"></i><span>{{ paso === 1 ? 'Cancelar' : 'Atrás' }}</span>
+        </button>
+        <span class="wz-cuenta">Paso {{ paso }} de 4</span>
+        <button *ngIf="paso < 4" type="button" class="wz-sig" [disabled]="!pasoValido" (click)="irAPaso(paso + 1)">
+          <span>Siguiente</span><i class="fas fa-arrow-right"></i>
+        </button>
+        <button *ngIf="paso === 4" type="button" class="wz-sig wz-sig--abrir" (click)="guardarAbrirTesoreria()"
+          [disabled]="abrirTesoreriaForm.invalid || turnosAbrirArray.length === 0">
+          <i class="fas fa-door-open"></i><span>Abrir Bóveda</span>
+        </button>
+      </footer>
+    </section>
+  </form>
 </div>

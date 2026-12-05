@@ -20,7 +20,7 @@
     <div class="col-12">
       <section class="ap-panel h-100">
         <header class="ap-panel-head">
-          <h2 class="ap-panel-title"><i class="fas fa-wallet"></i>Información del Monedero</h2>
+          <h2 class="ap-panel-title"><i class="fas fa-wallet"></i>Información Del Monedero</h2>
           <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
         </header>
         <div>
@@ -30,7 +30,7 @@
                 <span class="cs-suit" aria-hidden="true">♠</span>
                 <div class="cs-head">
                   <div class="cs-ico"><i class="fas fa-id-card"></i></div>
-                  <h5 class="cs-title">Afiliado y Monedero</h5>
+                  <h5 class="cs-title">Afiliado Y Monedero</h5>
                   <div class="cs-line"><span aria-hidden="true">♠</span></div>
                 </div>
               <div class="row g-3">
@@ -47,7 +47,7 @@
                 </div>
 <div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
-                    <span class="field-label text-white">Número de Monedero</span>
+                    <span class="field-label text-white">Número De Monedero</span>
                     <div class="input-sleek">
                       <i class="fas fa-hashtag"></i>
                       <input formControlName="numeroMonedero" class="sleek-control" type="text"
@@ -77,7 +77,7 @@
                   <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
               <div class="row g-3">
-<div class="col-12 col-md-6 col-lg-3">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Monedero Principal</span>
                     <dx-select-box [dataSource]="listaEsPrincipal" displayExpr="text" valueExpr="id"
@@ -90,7 +90,7 @@
                     </small>
                   </label>
                 </div>
-<div class="col-12 col-md-6 col-lg-3">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
                     <span class="field-label text-white">Alias</span>
                     <div class="input-sleek">
@@ -101,24 +101,27 @@
                     </div>
                   </label>
                 </div>
-<div class="col-12 col-md-6 col-lg-3">
+<div class="col-12 col-md-6 col-lg-4">
                   <label class="field">
-                    <span class="field-label text-white">{{ idMonedero ? 'PIN Nuevo (Opcional)' : 'PIN del Monedero' }}</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-key"></i>
-                      <input formControlName="pin" class="sleek-control" type="password" inputmode="numeric" maxlength="6"
-                        autocomplete="new-password" placeholder="4 a 6 dígitos" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-<div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Estatus del Monedero</span>
-                    <dx-select-box [dataSource]="listaEstatusMonedero" displayExpr="text" valueExpr="id"
-                      formControlName="idEstatusMonedero" placeholder="Selecciona un estatus..." searchEnabled="true"
-                      searchMode="contains" [showClearButton]="true" class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
+                    <span class="field-label text-white">{{ idMonedero ? 'PIN Nuevo (Opcional)' : 'PIN Del Monedero' }}</span>
+                    <span class="pin-fila">
+                      <span class="pin-otp" [class.pin-otp--ver]="pinVisible">
+                        <input formControlName="pin" class="pin-otp-input" [type]="pinVisible ? 'text' : 'password'" inputmode="numeric" maxlength="6"
+                          autocomplete="new-password" aria-label="PIN de 4 a 6 dígitos"
+                          (focus)="pinFoco = true" (blur)="pinFoco = false" />
+                        <span class="pin-otp-caja" *ngFor="let i of [0,1,2,3,4,5]"
+                          [class.pin-otp-caja--llena]="(monederoForm.get('pin')?.value || '').length > i"
+                          [class.pin-otp-caja--opcional]="i >= 4"
+                          [class.pin-otp-caja--activa]="pinFoco && (monederoForm.get('pin')?.value || '').length === i">{{ pinVisible ? ((monederoForm.get('pin')?.value || '')[i] || '') : '' }}</span>
+                      </span>
+                      <button type="button" class="pin-ojo" [class.pin-ojo--on]="pinVisible"
+                        (click)="$event.preventDefault(); pinVisible = !pinVisible"
+                        [attr.aria-label]="pinVisible ? 'Ocultar PIN' : 'Ver PIN'"
+                        [ngbTooltip]="pinVisible ? 'Ocultar PIN' : 'Ver PIN'" placement="top">
+                        <i class="fas" [ngClass]="pinVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
+                      </button>
+                    </span>
+                    <small class="pin-otp-ayuda">4 a 6 dígitos</small>
                   </label>
                 </div>
               </div>

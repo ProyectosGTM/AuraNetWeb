@@ -228,6 +228,21 @@ export class ListaTransaccionesComponent {
     return valor;
   }
 
+  /** Color de la etiqueta según el tipo de movimiento. */
+  tonoMovimiento(nombre: any): string {
+    const n = String(nombre || '').toLowerCase();
+    if (!n) return 'vacio';
+    if (/retir|descarga|pago|devoluci|salida|cobro/.test(n)) return 'rojo';
+    if (/dep[oó]sit|recarga|carga|reposici|entrada|abono|dotaci/.test(n)) return 'verde';
+    if (/apuesta|jugad/.test(n)) return 'oro';
+    if (/premio|ganan|bono|promo/.test(n)) return 'azul';
+    return 'caja';
+  }
+
+  iconoMovimiento(nombre: any): string {
+    return ({ rojo: 'fa-arrow-down', verde: 'fa-arrow-up', oro: 'fa-dice', azul: 'fa-trophy', caja: 'fa-exchange-alt', vacio: 'fa-minus' } as any)[this.tonoMovimiento(nombre)];
+  }
+
   formatearOrigen(rowData: any): string {
     if (!rowData.origen || !rowData.origen.idContenedor) return 'Sin registro';
     const tipo = this.obtenerValorAnidado(rowData.origen, 'tipoContenedor.nombre');

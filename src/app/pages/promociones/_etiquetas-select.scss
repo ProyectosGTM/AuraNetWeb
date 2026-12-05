@@ -1,0 +1,57 @@
+/* Lista desplegable (el popup vive fuera del componente) */
+::ng-deep .pf-tag-pop {
+  .dx-overlay-content {
+    border-radius: 14px !important; overflow: hidden;
+    background: linear-gradient(170deg, #1c1622, #11131b) !important;
+    border: 1px solid rgba(228, 0, 65, .35) !important;
+    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .9), 0 0 0 4px rgba(228, 0, 65, .08) !important;
+  }
+  .dx-list-select-all {
+    padding: 10px 14px !important; border-bottom: 1px dashed rgba(255, 255, 255, .12) !important;
+    background: rgba(228, 0, 65, .08);
+    .dx-list-select-all-label { color: #fff; font-size: 13px; padding-left: 10px; }
+  }
+  .dx-list { padding: 6px 8px 8px; }
+  .dx-list-item {
+    margin: 0 0 4px; border-radius: 10px; border: 0 !important; color: rgba(255, 255, 255, .8);
+    transition: background .2s ease;
+    .dx-list-item-content { padding: 10px 10px 10px 6px; font-size: 13.5px; }
+    &.dx-state-hover { background: rgba(255, 255, 255, .06) !important; }
+    &.dx-list-item-selected { background: linear-gradient(90deg, rgba(228, 0, 65, .22), rgba(228, 0, 65, .05)) !important; color: #fff; }
+  }
+  .dx-checkbox-icon {
+    width: 18px; height: 18px; border-radius: 6px !important; border: 1.5px solid rgba(255, 255, 255, .35) !important; background: transparent !important;
+  }
+  .dx-checkbox-checked .dx-checkbox-icon, .dx-checkbox-indeterminate .dx-checkbox-icon {
+    background: linear-gradient(135deg, #ff3d6e, #e40041) !important; border-color: transparent !important; color: #fff !important;
+    box-shadow: 0 0 10px rgba(228, 0, 65, .6);
+  }
+  .dx-empty-message { color: rgba(255, 255, 255, .5); padding: 14px; }
+}
+
+/* Opciones elegidas como etiquetas */
+::ng-deep .field .pf-tags {
+  &.dx-tagbox, & { width: 100% !important; min-width: 0; }
+  .dx-texteditor-container { display: flex; align-items: center; min-height: 48px; min-width: 0; overflow: hidden; }
+  .dx-tag-container { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; align-items: center; align-content: center; gap: 6px; min-height: 48px; height: 100%; padding: 8px 34px 8px 58px; }
+  .dx-tag-container .dx-texteditor-input { flex: 1 1 0 !important; width: 1px !important; min-width: 30px !important; height: 28px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; align-self: center; }
+  .dx-tag { margin: 0; display: inline-flex; flex: 0 0 auto; }
+  .dx-tag-content {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 32px 0 10px; border-radius: 99px;
+    font-size: 12.5px; line-height: 1; color: #fff; background: linear-gradient(135deg, rgba(228, 0, 65, .35), rgba(228, 0, 65, .15));
+    border: 1px solid rgba(228, 0, 65, .55); box-shadow: 0 6px 14px -8px #e40041;
+    &::before { content: var(--tag-ico, '\f52b'); font-family: 'Font Awesome 5 Free'; font-weight: 900; font-size: 10px; color: #ff8fab; }
+  }
+  .dx-tag-remove-button {
+    position: absolute; right: 5px; top: 50%; width: 18px; height: 18px; margin: 0; padding: 0; transform: translateY(-50%);
+    border: 0 !important; border-radius: 50%; background: rgba(255, 255, 255, .18) !important; cursor: pointer; transition: background .2s;
+    &::before, &::after {
+      content: '' !important; position: absolute; left: 50%; top: 50%; width: 8px; height: 1.5px; margin: 0; border-radius: 2px;
+      background: #fff !important; transform: translate(-50%, -50%) rotate(45deg); font-size: 0;
+    }
+    &::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    &:hover { background: #e40041 !important; }
+  }
+}
+
+::ng-deep .field .pf-tags--monedero { --tag-ico: '\f555'; }

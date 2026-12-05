@@ -9,109 +9,129 @@
           <div class="ap-hero-icon"><i class="fas fa-dice"></i></div>
           <div class="min-w-0 flex-grow-1">
             <nav class="ap-crumbs mb-1" aria-label="Ruta">
-              <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i><span class="now">Máquinas</span>
+              <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i><span
+                class="now">Máquinas</span>
             </nav>
             <h1 class="ap-title mb-1">Apartado de Máquinas</h1>
             <p class="ap-sub mb-0">Control de las máquinas de cada sala</p>
           </div>
           <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
             <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
-            <span class="ap-btn-text"><span class="ap-btn-label">Nueva Máquina</span><span class="ap-btn-desc">Registrar una máquina</span></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Nueva Máquina</span><span class="ap-btn-desc">Registrar
+                una máquina</span></span>
           </button>
         </div>
       </div>
       <div class="col-12 col-xl-5">
         <div class="row g-2 g-sm-3">
-          <div class="col-4"><app-stat-card label="Registradas" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Activas en Página" icon="fas fa-check-circle" tone="green" [value]="activosPagina"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+          <div class="col-4"><app-stat-card label="Registradas" icon="fas fa-database" tone="red"
+              [value]="totalRegistros"></app-stat-card></div>
+          <div class="col-4"><app-stat-card label="Activas en Página" icon="fas fa-check-circle" tone="green"
+              [value]="activosPagina"></app-stat-card></div>
+          <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual"
+              [total]="totalPaginas"></app-stat-card></div>
         </div>
       </div>
     </div>
 
-                
-                <div class="ap-grid-wrap mt-4">
-                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
-                        [showColumnLines]="false" [dataSource]="listaMaquinas" [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
-                        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" 
-                        [pager]="{ 
+
+    <div class="ap-grid-wrap mt-4">
+      <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true"
+        [showBorders]="'true'" [showColumnLines]="false" [dataSource]="listaMaquinas" [showRowLines]="true"
+        [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
+        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
                             showPageSizeSelector: true, 
                             allowedPageSizes: [20], 
                             showInfo: true,
                             infoText: 'Página {0} de {1}', 
                             visible: true 
-                        }" (onPageIndexChanged)=" onPageIndexChanged($event)" (onOptionChanged)="onGridOptionChanged($event)">
-                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
-                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-                        <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
-                        <dxo-toolbar>
-                            <dxi-item name="groupPanel" location="before"></dxi-item>
-                            <dxi-item location="after" template="tbContraer"></dxi-item>
-                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
-                            <dxi-item name="searchPanel" location="after"></dxi-item>
-                        </dxo-toolbar>
-                        <div *dxTemplate="let t of 'tbContraer'">
-                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
-                            </button>
-                        </div>
-                        <div *dxTemplate="let t of 'tbRestablecer'">
-                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
-                            </button>
-                        </div>
-                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string" [width]="180"></dxi-column>
-                        <dxi-column dataField="numeroSerieMaquina" caption="Número de Serie" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreMaquina" caption="Nombre" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="marcaMaquina" caption="Marca" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="modeloMaquina" caption="Modelo" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreZona" caption="Zona" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreCliente" caption="Cliente" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreTipoMaquina" caption="Tipo de Máquina" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreFabricante" caption="Fabricante" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreEstatusMaquina" caption="Estatus" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="proximoMantenimiento" caption="Próximo Mantenimiento" alignment="center" dataType="datetime" [format]="'dd/MM/yyyy'"></dxi-column>
-                        <dxi-column dataField="denominacionMinima" caption="Denominación Mínima" alignment="center" dataType="number"></dxi-column>
-                        <dxi-column dataField="denominacionMaxima" caption="Denominación Máxima" alignment="center" dataType="number"></dxi-column>
-                        <dxi-column dataField="porcentajePago" caption="Porcentaje de Pago" alignment="center" dataType="number"></dxi-column>
-                        <dxi-column dataField="direccionIP" caption="Dirección IP" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="mac" caption="MAC" alignment="center" dataType="string"></dxi-column>
-                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
-                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
-                        </dxo-export>
-                        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
-                            <div><button type="button" class="btnAcciones btnAcciones--rb-enrolar" (click)="seg.enrolarRb(row.data)" ngbTooltip="Generar código de enrolamiento del RB" placement="top"><i class="fas fa-microchip"></i></button></div>
-                            <div><button type="button" class="btnAcciones btnAcciones--rb-revocar" (click)="seg.revocarRb(row.data)" ngbTooltip="Revocar RB de la máquina" placement="top"><i class="fas fa-unlink"></i></button></div>
-                            <div>
-                                <button valueExpr="id" id="actualizarButton" class="btnAcciones"
-                                    (click)="actualizarMaquina(row.data.id || row.data.id)"
-                                    ngbTooltip="Editar máquina" placement="top">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button *ngIf="row.data.estatusMaquina === 0 || row.data.estatus === 0" id="pinButton" class="btnAcciones" (click)="activar(row.data)"
-                                    [disabled]="procesandoEstatusMaquinaId === row.data.id"
-                                    ngbTooltip="Activar máquina" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusMaquinaId === row.data.id"></i>
-                                    <i class="fa fa-arrow-up" *ngIf="procesandoEstatusMaquinaId !== row.data.id"></i>
-                                </button>
-                                <button *ngIf="row.data.estatusMaquina === 1 || row.data.estatus === 1" id="deleteButton" class="btnAcciones" (click)="desactivar(row.data)"
-                                    [disabled]="procesandoEstatusMaquinaId === row.data.id"
-                                    ngbTooltip="Desactivar máquina" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusMaquinaId === row.data.id"></i>
-                                    <i class="fa fa-arrow-down" *ngIf="procesandoEstatusMaquinaId !== row.data.id"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </dx-data-grid>
-                </div>
-            
+                        }" (onPageIndexChanged)=" onPageIndexChanged($event)"
+        (onOptionChanged)="onGridOptionChanged($event)">
+        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+        <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
+        <dxo-toolbar>
+          <dxi-item name="groupPanel" location="before"></dxi-item>
+          <dxi-item location="after" template="tbContraer"></dxi-item>
+          <dxi-item location="after" template="tbRestablecer"></dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+        <div *dxTemplate="let t of 'tbContraer'">
+          <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+            ngbTooltip="Abrir o cerrar grupos" placement="top">
+            <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer
+              Grid</span>
+          </button>
+        </div>
+        <div *dxTemplate="let t of 'tbRestablecer'">
+          <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+            ngbTooltip="Quitar agrupación y recargar" placement="top">
+            <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+              class="ap-tool-label">Restablecer</span>
+          </button>
+        </div>
+        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string"
+          [width]="250"></dxi-column>
+        <dxi-column dataField="numeroSerieMaquina" caption="Número de Serie" alignment="center"
+          dataType="string"></dxi-column>
+        <dxi-column dataField="nombreMaquina" caption="Nombre" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="marcaMaquina" caption="Marca" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="modeloMaquina" caption="Modelo" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="nombreZona" caption="Zona" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="nombreCliente" caption="Cliente" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="nombreTipoMaquina" caption="Tipo de Máquina" alignment="center"
+          dataType="string"></dxi-column>
+        <dxi-column dataField="nombreFabricante" caption="Fabricante" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="nombreEstatusMaquina" caption="Estatus" alignment="center"
+          dataType="string"></dxi-column>
+        <dxi-column dataField="proximoMantenimiento" caption="Próximo Mantenimiento" alignment="center"
+          dataType="datetime" [format]="'dd/MM/yyyy'"></dxi-column>
+        <dxi-column dataField="denominacionMinima" caption="Denominación Mínima" alignment="center"
+          [customizeText]="txtMoneda" dataType="number"></dxi-column>
+        <dxi-column dataField="denominacionMaxima" caption="Denominación Máxima" alignment="center"
+          [customizeText]="txtMoneda" dataType="number"></dxi-column>
+        <dxi-column dataField="porcentajePago" caption="Porcentaje de Pago" alignment="center"
+          [customizeText]="txtPorcentaje" dataType="number"></dxi-column>
+        <dxi-column dataField="direccionIP" caption="Dirección IP" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="mac" caption="MAC" alignment="center" dataType="string"></dxi-column>
+        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+          [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+        </dxo-export>
+        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
+          <div>
+            <button valueExpr="id" id="actualizarButton" class="btnAcciones"
+              (click)="actualizarMaquina(row.data.id || row.data.id)" ngbTooltip="Editar máquina" placement="top">
+              <i class="fa fa-edit"></i>
+            </button>
+          </div>
+          <div><button type="button" class="btnAcciones btnAcciones--rb-enrolar" (click)="seg.enrolarRb(row.data)"
+              ngbTooltip="Generar código de enrolamiento del RB" placement="top"><i
+                class="fas fa-microchip"></i></button></div>
+          <div><button type="button" class="btnAcciones btnAcciones--rb-revocar" (click)="seg.revocarRb(row.data)"
+              ngbTooltip="Revocar RB de la máquina" placement="top"><i class="fas fa-unlink"></i></button></div>
+          <div>
+            <button *ngIf="row.data.estatusMaquina === 0 || row.data.estatus === 0" id="pinButton" class="btnAcciones"
+              (click)="activar(row.data)" [disabled]="procesandoEstatusMaquinaId === row.data.id"
+              ngbTooltip="Activar máquina" placement="top">
+              <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusMaquinaId === row.data.id"></i>
+              <i class="fa fa-arrow-up" *ngIf="procesandoEstatusMaquinaId !== row.data.id"></i>
+            </button>
+            <button *ngIf="row.data.estatusMaquina === 1 || row.data.estatus === 1" id="deleteButton"
+              class="btnAcciones" (click)="desactivar(row.data)" [disabled]="procesandoEstatusMaquinaId === row.data.id"
+              ngbTooltip="Desactivar máquina" placement="top">
+              <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusMaquinaId === row.data.id"></i>
+              <i class="fa fa-arrow-down" *ngIf="procesandoEstatusMaquinaId !== row.data.id"></i>
+            </button>
+          </div>
+        </div>
+      </dx-data-grid>
+    </div>
+
   </section>
 </div>
 

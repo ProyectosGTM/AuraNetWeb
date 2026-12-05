@@ -1,138 +1,120 @@
-<div class="container-fluid" [@fadeInRight]>
-    <div class="row">
-        <div class="col-12">
-            <div class="title-banner-card shadow-sm">
-                <div class="row mt-1">
-                    <div class="monitoreo-shell">
-                        <div
-                            class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="title-icon">
-                                    <i class="fas fa-archive"></i>
-                                </div>
-                                <div>
-                                    <h4 class="title-title">Ubicaciones</h4>
-                                    <p class="title-subtitle">
-                                        Administra los componentes activos del sistema
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="monitoreo-grid">
-                            <aside class="panel">
-                                <div class="panel-top">
-                                    <div class="panel-title">
-                                        <span class="dot"></span>
-                                        Casinos
-                                        <span class="count">{{ filteredCasinos.length }}</span>
-                                    </div>
-                                    <div class="panel-search">
-                                        <i class="fas fa-search"></i>
-                                        <input type="text" placeholder="Buscar casino..." [(ngModel)]="query"
-                                            (ngModelChange)="applyFilters()" />
-                                        <button class="clear" type="button" *ngIf="query" (click)="clearSearch()">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                    <div class="panel-chips">
-                                        <button type="button" class="chip" [class.active]="statusFilter === 'ALL'"
-                                            (click)="setStatus('ALL')">Todos</button>
-                                        <button type="button" class="chip" [class.active]="statusFilter === 'ONLINE'"
-                                            (click)="setStatus('ONLINE')">Online</button>
-                                        <button type="button" class="chip" [class.active]="statusFilter === 'OFFLINE'"
-                                            (click)="setStatus('OFFLINE')">Offline</button>
-                                    </div>
-                                </div>
-                                <div class="panel-list">
-                                    <button type="button" class="casino-item"
-                                        *ngFor="let c of filteredCasinos; trackBy: trackById"
-                                        [class.active]="selectedCasino?.id === c.id" (click)="selectCasino(c)">
-                                        <div class="ci-left">
-                                            <div class="ci-badge" [class.online]="c.status==='ONLINE'"
-                                                [class.offline]="c.status==='OFFLINE'"
-                                                [class.alert]="c.status==='ALERT'">
-                                                <span></span>
-                                            </div>
-                                        </div>
-                                        <div class="ci-mid">
-                                            <div class="ci-name">
-                                                {{ c.client }}
-                                            </div>
+<div class="mn">
 
-                                            <div class="ci-meta">
-                                                <span class="ci-time">{{ c.name }}</span>
-                                                <span class="ci-sep">•</span>
-                                                <span class="ci-city">{{ c.city }}</span>
-                                            </div>
-                                        </div>
-                                        <div class="ci-right">
-                                            <i class="fas fa-chevron-right"></i>
-                                        </div>
-                                    </button>
-                                </div>
-                                <div class="panel-detail" *ngIf="selectedCasino as s">
-                                    <div class="pd-head">
-                                        <div class="pd-title">{{ s.client }} · {{ s.name }}</div>
+    <!-- El mapa es el fondo de toda la vista -->
+    <div #mapa class="mn-mapa"></div>
+    <div class="mn-velo" aria-hidden="true"></div>
 
-                                        <div class="pd-status" [class.online]="s.status==='ONLINE'"
-                                            [class.offline]="s.status==='OFFLINE'" [class.alert]="s.status==='ALERT'">
-                                            <span class="pd-dot"></span>
-                                            <span class="pd-text">{{ getStatusLabel(s.status) }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="pd-body">
-                                        <div class="pd-row">
-                                            <div class="pd-k">Ciudad</div>
-                                            <div class="pd-v">{{ s.city }}</div>
-                                        </div>
-                                        <div class="pd-row">
-                                            <div class="pd-k">Dirección</div>
-                                            <div class="pd-v">{{ s.address }}</div>
-                                        </div>
-                                        <div class="pd-row">
-                                            <div class="pd-k">Última actualización</div>
-                                            <div class="pd-v">{{ s.updatedAt }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="pd-actions">
-                                        <button type="button" class="btn-ghost" (click)="centerOnSelected()">
-                                            <i class="fas fa-crosshairs"></i>
-                                            Centrar
-                                        </button>
-                                        <button type="button" class="btn-primary">
-                                            <i class="fas fa-route"></i>
-                                            Sala
-                                        </button>
-                                    </div>
-                                </div>
-                            </aside>
-                            <section class="map-wrap">
-                                <div class="map-topbar">
-                                    <div class="mt-left">
-                                        <div class="mt-chip">
-                                            <span class="shine"></span>
-                                            <i class="fas fa-satellite-dish"></i>
-                                            <span>En vivo</span>
-                                        </div>
-                                        <div class="mt-hint">Haz click en un marcador o selecciona un casino</div>
-                                    </div>
-                                    <div class="mt-right">
-                                        <button type="button" class="icon-btn" (click)="fitAll()">
-                                            <i class="fas fa-expand"></i>
-                                        </button>
-                                        <button type="button" class="icon-btn" (click)="toggleMapStyle()">
-                                            <i class="fas fa-layer-group"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div id="map"></div>
-                                <div class="map-glow"></div>
-                                <div class="map-gradient"></div>
-                            </section>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- ================= Búsqueda ================= -->
+    <div class="mn-top">
+        <div class="mn-busca">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Buscar sala, cliente o ciudad…" aria-label="Buscar sala, cliente o ciudad"
+                [(ngModel)]="query" (ngModelChange)="aplicarFiltros()" />
+            <button type="button" *ngIf="query" (click)="limpiarBusqueda()" aria-label="Limpiar"><i
+                    class="fas fa-times"></i></button>
         </div>
+        <button type="button" class="mn-tool" (click)="ajustar()" title="Ver Todas" aria-label="Ver Todas"><i
+                class="fas fa-expand-arrows-alt"></i></button>
+        <button type="button" class="mn-tool" (click)="alternarEstilo()" aria-label="Cambiar Mapa"
+            [title]="estiloOscuro ? 'Mapa Claro' : 'Mapa Oscuro'"><i class="fas" [class.fa-sun]="estiloOscuro"
+                [class.fa-moon]="!estiloOscuro"></i></button>
     </div>
+
+    <!-- ================= Fichas: filtran por licencia ================= -->
+    <nav class="mn-fichas" aria-label="Filtrar salas">
+        <button type="button" class="mn-ficha" *ngFor="let f of filtros" [style.--c]="f.c"
+            [class.is-on]="filtro === f.id" [attr.aria-pressed]="filtro === f.id" (click)="setFiltro(f.id)">
+            <span class="mn-ficha__disco"><span>{{ conteo(f.id) }}</span></span>
+            <span class="mn-ficha__txt">{{ f.texto }}</span>
+        </button>
+    </nav>
+
+    <!-- ================= Avisos ================= -->
+    <div class="mn-aviso" *ngIf="cargando"><i class="fas fa-spinner fa-spin"></i>Buscando Salas…</div>
+    <div class="mn-aviso mn-aviso--error" *ngIf="!cargando && error">
+        <i class="fas fa-plug"></i><span>{{ error }}</span><button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+    <div class="mn-aviso" *ngIf="!cargando && !error && !filtradas.length"><i class="fas fa-search-location"></i>No hay
+        salas con estos filtros.</div>
+
+    <!-- ================= Mano de cartas: las salas ================= -->
+    <div class="mn-mano" *ngIf="filtradas.length">
+        <button type="button" class="mn-mano__nav" (click)="mover(-1)" aria-label="Anteriores"><i
+                class="fas fa-chevron-left"></i></button>
+        <div class="mn-cartas" #cartas>
+            <button type="button" class="mn-carta" *ngFor="let s of filtradas; let i = index; trackBy: trackById"
+                [id]="'sala-' + s.id" [style.--c]="color[s.licencia]" [style.--i]="i"
+                [class.is-sel]="seleccionada?.id === s.id" (click)="seleccionar(s)">
+                <span class="mn-carta__palo" aria-hidden="true">{{ palo[s.licencia] }}</span>
+                <span class="mn-logo"><img *ngIf="s.logo" [src]="s.logo" alt="" /><span *ngIf="!s.logo">{{
+                        iniciales(s.nombre) }}</span></span>
+                <span class="mn-carta__txt">
+                    <span class="mn-carta__nom">{{ s.nombre }}</span>
+                    <small><i class="fas" [class.fa-map-marker-alt]="s.lat !== null"
+                            [class.fa-question-circle]="s.lat === null"></i>{{ s.lat === null ? 'Sin Ubicación' : (s.lugar
+                        || 'Sin Ciudad') }}</small>
+                    <span class="mn-carta__lic">{{ textoDias(s) }}</span>
+                </span>
+            </button>
+        </div>
+        <button type="button" class="mn-mano__nav" (click)="mover(1)" aria-label="Siguientes"><i
+                class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <!-- ================= Tooltip: aparece al pasar el mouse y se fija al presionar ================= -->
+    <div class="mn-globo" *ngFor="let s of globos; trackBy: trackById" [id]="'globo-' + s.id"
+        [style.--c]="color[s.licencia]" [class.is-fijo]="seleccionada?.id === s.id">
+        <ng-container *ngIf="seleccionada?.id === s.id; else breve" [ngTemplateOutlet]="boleto"
+            [ngTemplateOutletContext]="{ $implicit: s }"></ng-container>
+        <ng-template #breve>
+            <div class="mn-globo__in">
+                <span class="mn-globo__palo" aria-hidden="true">{{ palo[s.licencia] }}</span>
+                <header class="mn-globo__head">
+                    <span class="mn-logo"><img *ngIf="s.logo" [src]="s.logo" alt="" /><span *ngIf="!s.logo">{{
+                            iniciales(s.nombre) }}</span></span>
+                    <span class="mn-globo__tit"><span>{{ s.nombre }}</span><small>{{ s.comercial || s.cliente
+                            }}</small></span>
+                </header>
+                <div class="mn-globo__lic"><span>{{ etiqueta(s.licencia) }}</span><small>{{ textoDias(s) }}</small></div>
+                <p class="mn-globo__lugar"><i class="fas fa-map-marker-alt"></i>{{ s.lugar || 'Sin Ciudad' }}</p>
+            </div>
+        </ng-template>
+    </div>
+
+    <!-- Sala sin ubicación: el mismo boleto, al centro del mapa -->
+    <div class="mn-globo is-fijo es-suelto" *ngIf="seleccionada?.lat === null && seleccionada as s"
+        [style.--c]="color[s.licencia]">
+        <ng-container [ngTemplateOutlet]="boleto" [ngTemplateOutletContext]="{ $implicit: s }"></ng-container>
+    </div>
+
+    <!-- ================= Boleto: toda la información de la sala ================= -->
+    <ng-template #boleto let-s>
+        <div class="mn-bol">
+            <article class="mn-bol__papel">
+                <div class="mn-bol__talon">
+                    <span class="mn-bol__palo" aria-hidden="true">{{ palo[s.licencia] }}</span>
+                    <span class="mn-logo"><img *ngIf="s.logo" [src]="s.logo" alt="" /><span *ngIf="!s.logo">{{
+                            iniciales(s.nombre) }}</span></span>
+                    <span class="mn-bol__lic">{{ etiqueta(s.licencia) }}</span>
+                    <span class="mn-bol__dias"><span>{{ s.diasLicencia === null ? '—' : numDias(s) }}</span><small>{{
+                            pieDias(s) }}</small></span>
+                </div>
+                <div class="mn-bol__cuerpo">
+                    <button type="button" class="mn-bol__x" (click)="cerrarDetalle()" aria-label="Cerrar"><i
+                            class="fas fa-times"></i></button>
+                    <h2>{{ s.nombre }}</h2>
+                    <p class="mn-bol__com" *ngIf="s.comercial && s.comercial !== s.nombre">{{ s.comercial }}</p>
+                    <p class="mn-bol__dir">{{ s.direccion || 'Sin Dirección' }}<span>{{ s.lugar || 'Sin Ciudad' }}</span></p>
+                    <dl class="mn-bol__datos">
+                        <div><dt>Cliente</dt><dd>{{ s.cliente }}</dd></div>
+                        <div><dt>Capacidad</dt><dd>{{ s.capacidad !== null ? (s.capacidad | number) + ' Personas' : 'Sin Registro' }}</dd></div>
+                        <div><dt>Superficie</dt><dd>{{ s.metros !== null ? (s.metros | number:'1.0-0') + ' m²' : 'Sin Registro' }}</dd></div>
+                    </dl>
+                    <button type="button" class="mn-bol__ir" *ngIf="s.lat !== null" (click)="comoLlegar(s)">Cómo Llegar<i
+                            class="fas fa-arrow-right"></i></button>
+                    <p class="mn-bol__sin" *ngIf="s.lat === null"><i class="fas fa-map-marker-alt"></i>Sin Ubicación Registrada</p>
+                </div>
+            </article>
+        </div>
+    </ng-template>
 </div>

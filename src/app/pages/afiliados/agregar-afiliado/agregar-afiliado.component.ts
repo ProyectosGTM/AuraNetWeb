@@ -1,7 +1,9 @@
+import { dxDateBoxInputAttr } from 'src/app/shared/utils/dx-date-box-input-attr';
 import { PreviewSection } from 'src/app/shared/ui/form-preview/form-preview.component';
 import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { mensajeError } from 'src/app/shared/utils/api-error';
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
   AbstractControl,
   FormBuilder,
@@ -48,6 +50,8 @@ function optionalEmailValidator(control: AbstractControl): ValidationErrors | nu
   animations: [fadeInRightAnimation],
 })
 export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
+  readonly dateBoxAttr = dxDateBoxInputAttr;
+
   public submitButton: string = 'Guardar';
   public loading: boolean = false;
   public idAfiliado: number;
@@ -109,6 +113,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
   };
 
   constructor(
+    private sanitizer: DomSanitizer,
     private fb: FormBuilder,
     private route: Router,
     private activatedRoute: ActivatedRoute,
@@ -203,6 +208,68 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
   identificacionArchivoEsPdf(): boolean {
     const u = this.trimStr(this.afiliadoForm?.get('archivoIdentificacionFrente')?.value);
     return u !== '' && this.esUrlPdf(u);
+  }
+
+  /* Tarjetas de archivos y vista previa */
+  docAbierto: 'ident' | 'foto' | null = null;
+  private docSeguros = new Map<string, SafeResourceUrl>();
+
+  docFuente(k: 'ident' | 'foto' | null): string {
+    if (k === 'ident') return this.trimStr(this.afiliadoForm?.get('archivoIdentificacionFrente')?.value) || this.identificacionPreviewUrl || '';
+    if (k === 'foto') return typeof this.fotoPerfilPreviewUrl === 'string' ? this.fotoPerfilPreviewUrl : '';
+    return '';
+  }
+
+  docTiene(k: 'ident' | 'foto'): boolean {
+    return k === 'ident' ? this.tieneArchivoIdentificacionFrente() || !!this.identificacionPreviewUrl : !!this.fotoPerfilPreviewUrl;
+  }
+
+  docTipo(k: 'ident' | 'foto' | null): 'imagen' | 'pdf' | 'archivo' {
+    const src = this.docFuente(k);
+    if (!src) return 'archivo';
+    if (this.esUrlPdf(src) || src.startsWith('data:application/pdf')) return 'pdf';
+    return 'imagen';
+  }
+
+  docTitulo(k: 'ident' | 'foto' | null): string {
+    return k === 'foto' ? 'Foto de Perfil' : 'Identificación (frente)';
+  }
+
+  docNombre(k: 'ident' | 'foto' | null): string {
+    const nombre = k === 'ident' ? this.identificacionFrenteNombre : k === 'foto' ? this.fotoPerfilNombre : null;
+    if (nombre) return nombre;
+    const src = this.docFuente(k);
+    const ultimo = src.split(/[?#]/)[0].split('/').pop() || '';
+    if (!ultimo || src.startsWith('data:')) return 'Archivo cargado';
+    try {
+      return decodeURIComponent(ultimo);
+    } catch {
+      return ultimo;
+    }
+  }
+
+  docSeguro(url: string): SafeResourceUrl {
+    let s = this.docSeguros.get(url);
+    if (!s) {
+      s = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+      this.docSeguros.set(url, s);
+    }
+    return s;
+  }
+
+  docMiniatura(k: 'ident' | 'foto'): SafeResourceUrl | null {
+    const src = this.docFuente(k);
+    return src ? this.docSeguro(`${src}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`) : null;
+  }
+
+  verDoc(k: 'ident' | 'foto', e: Event) {
+    e.stopPropagation();
+    this.docAbierto = k;
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarDoc() {
+    this.docAbierto = null;
   }
 
   tieneArchivoIdentificacionFrente(): boolean {
@@ -460,7 +527,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
   guardar() {
     if (this.uploadingIdentificacionFrente || this.uploadingFotoPerfil) {
       Swal.fire({
-        title: 'Espera un momento',
+        title: '¡Espera Un Momento!',
         text: 'Aún se está subiendo un archivo. Intenta de nuevo en unos segundos.',
         icon: 'info',
         background: '#0d121d',
@@ -477,8 +544,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    if (!this.rolAcceso.esPerfilClienteLogueado()) {
-      this.rolAcceso.mostrarAccesoDenegado('registrarAfiliado');
+    if (!this.rolAcceso.validar('registrarAfiliado')) {
       return;
     }
 
@@ -493,6 +559,8 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
     const payload = this.buildPayloadAfiliado();
 
     if (this.idAfiliado) {
+      // La API no acepta idSala al editar ("property idSala should not exist"): la sala no se cambia aquí.
+      delete payload.idSala;
       CargandoGlobal.mostrar('Actualizando');
       this.afiliadosService.actualizarAfiliado(this.idAfiliado, payload).subscribe({
         next: (response) => {
@@ -637,7 +705,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
           onOk(String(url));
         } else {
           Swal.fire({
-            title: 'Subida incompleta',
+            title: '¡Subida Incompleta!',
             text: 'No se recibió la URL del archivo. Intenta de nuevo.',
             icon: 'warning',
             background: '#0d121d',
@@ -648,7 +716,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
       },
       error: () => {
         Swal.fire({
-          title: 'Error al subir',
+          title: '¡Error Al Subir!',
           text: 'No se pudo subir el archivo. Revisa tu conexión o vuelve a intentarlo.',
           icon: 'error',
           background: '#0d121d',
@@ -676,7 +744,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
     }
     if (!this.isDocIdentificacion(file) || file.size > this.MAX_FILE_MB * 1024 * 1024) {
       Swal.fire({
-        title: 'Archivo no válido',
+        title: '¡Archivo No Válido!',
         text: `Usa imagen (JPG, PNG, WEBP) o PDF de hasta ${this.MAX_FILE_MB} MB.`,
         icon: 'info',
         background: '#0d121d',
@@ -707,7 +775,7 @@ export class AgregarAfiliadoComponent implements OnInit, AfterViewInit {
     }
     if (!this.isImagenPerfil(file) || file.size > this.MAX_FILE_MB * 1024 * 1024) {
       Swal.fire({
-        title: 'Archivo no válido',
+        title: '¡Archivo No Válido!',
         text: `Usa imagen JPG, PNG o WEBP de hasta ${this.MAX_FILE_MB} MB.`,
         icon: 'info',
         background: '#0d121d',

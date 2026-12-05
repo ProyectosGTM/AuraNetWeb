@@ -229,6 +229,85 @@ export class ListaTurnosComponent {
     this.tabTurnos = tab;
   }
 
+  taSaldoTotal(): number {
+    return (this.turnosActivos || []).reduce((acc: number, x: any) => acc + (Number(x?.saldoActual) || 0), 0);
+  }
+
+  tfIniciales(txt: string): string {
+    const p = (txt || '').trim().split(/\s+/).filter(Boolean);
+    return ((p[0]?.[0] || '') + (p[1]?.[0] || '')).toUpperCase() || '?';
+  }
+
+  /** Suma de movimientos del turno: 1 = entradas, -1 = salidas (en positivo). */
+  Math = Math;
+
+  tfTotalMov(signo: 1 | -1): number {
+    return (this.movimientosTurnoData || []).reduce((acc: number, m: any) => {
+      const v = Math.abs(Number(m?.monto) || 0);
+      return this.movSale(m) === (signo === -1) ? acc + v : acc;
+    }, 0);
+  }
+
+  /** El API manda montos positivos: la dirección se deduce del tipo (retiros y devoluciones salen de la caja). */
+  /** ok = cuadrado, mal = faltante, mas = sobrante (por el resultado o por la diferencia). */
+  corteTono(): 'ok' | 'mal' | 'mas' {
+    const r = String(this.corteParcialData?.corte?.resultado || '').toUpperCase();
+    if (r.includes('FALTA')) return 'mal';
+    if (r.includes('SOBRA')) return 'mas';
+    if (r.includes('CUADR')) return 'ok';
+    const d = Number(this.corteParcialData?.corte?.diferencia) || 0;
+    return d < -0.01 ? 'mal' : d > 0.01 ? 'mas' : 'ok';
+  }
+
+  corteTextoResultado(): string {
+    return { ok: 'Cuadrado', mal: 'Faltante', mas: 'Sobrante' }[this.corteTono()];
+  }
+
+  /** Saldo que el sistema espera en la caja elegida para el corte parcial. */
+  get saldoEsperadoCorte(): number | null {
+    const id = Number(this.corteParcialForm?.get('idCaja')?.value);
+    const c: any = (this.listaCajasCorteParcial || []).find((x: any) => Number(x.id) === id);
+    return c?.saldo ?? null;
+  }
+
+  /** Saldo que el sistema espera en la caja elegida para suspender. */
+  get saldoEsperadoSuspender(): number | null {
+    const id = Number(this.suspenderTurnoForm?.get('idCaja')?.value);
+    const c: any = (this.listaCajasSuspender || []).find((x: any) => Number(x.id) === id);
+    return c?.saldo ?? null;
+  }
+
+  /** Líneas de observaciones marcadas [SUSPENDIDO], sin la marca. */
+  turnoSuspendido(t: any): boolean {
+    return /suspend/i.test(String(t?.nombreEstatusTurno || t?.codigoEstatusTurno || t?.estatusTurnoTexto || ''));
+  }
+
+  motivosSuspension(obs: any): string[] {
+    return String(this.limpiarTextoTurno(obs) || '').split(/\r?\n/).filter((l) => /^\s*\[SUSPENDID[OA]\]/i.test(l)).map((l) => l.replace(/^\s*\[SUSPENDID[OA]\]\s*/i, '').trim()).filter(Boolean);
+  }
+
+  tipoLinea(l: string): number {
+    return /repos|reactiv/i.test(l) ? 1 : /retir|suspend/i.test(l) ? -1 : 0;
+  }
+
+  lineasObs(obs: any, conSuspension = false): string[] {
+    return (conSuspension ? String(this.limpiarTextoTurno(obs) || '') : this.obsSinSuspension(obs)).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  }
+
+  obsSinSuspension(obs: any): string {
+    return String(this.limpiarTextoTurno(obs) || '').split(/\r?\n/).filter((l) => !/^\s*\[SUSPENDID[OA]\]/i.test(l)).join('\n').trim();
+  }
+
+  movSale(m: any): boolean {
+    if ((Number(m?.monto) || 0) < 0) return true;
+    const tipo = String(m?.tipo || m?.tipoMovimiento?.nombre || m?.tipoMovimiento || '');
+    return /retir|devoluci|cierre|salida|descarga|pago/i.test(tipo);
+  }
+
+  get indiceTabTurnos(): number {
+    return ['consulta-turnos', 'efectivo', 'control', 'corte'].indexOf(this.tabTurnos);
+  }
+
   esTabTurnos(tab: TabTurnosPanel): boolean {
     return this.tabTurnos === tab;
   }
@@ -342,7 +421,7 @@ export class ListaTurnosComponent {
     this.loadingDetalleTurno = true;
     this.modalRef = this.modalService.open(this.modalDetalleTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-detalle-turno',
+      windowClass: 'modal-holder modal-detalle-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -356,7 +435,7 @@ export class ListaTurnosComponent {
         this.loadingDetalleTurno = false;
         this.detalleTurnoData = null;
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: err?.error?.message || err?.error || 'No se pudo cargar el detalle del turno.',
           icon: 'error',
           background: '#0d121d',
@@ -381,7 +460,7 @@ export class ListaTurnosComponent {
   abrirModalMiTurno(): void {
     this.modalRef = this.modalService.open(this.modalMiTurnoActivo, {
       size: 'lg',
-      windowClass: 'modal-holder modal-mi-turno-activo',
+      windowClass: 'modal-holder modal-mi-turno-activo am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -456,7 +535,7 @@ export class ListaTurnosComponent {
     this.cargarTurnosActivos();
     this.modalRef = this.modalService.open(this.modalTurnosActivos, {
       size: 'lg',
-      windowClass: 'modal-holder modal-turnos-activos',
+      windowClass: 'modal-holder modal-turnos-activos am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -524,7 +603,7 @@ export class ListaTurnosComponent {
     this.loadingResumenTurno = true;
     this.modalRef = this.modalService.open(this.modalResumenTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-resumen-turno',
+      windowClass: 'modal-holder modal-resumen-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -551,7 +630,7 @@ export class ListaTurnosComponent {
               ? err.message
               : 'No se pudo cargar el resumen del turno.';
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: texto,
           icon: 'error',
           background: '#0d121d',
@@ -568,7 +647,7 @@ export class ListaTurnosComponent {
     this.loadingMovimientosTurno = true;
     this.modalRef = this.modalService.open(this.modalMovimientosTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-movimientos-turno',
+      windowClass: 'modal-holder modal-movimientos-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -583,7 +662,7 @@ export class ListaTurnosComponent {
         this.loadingMovimientosTurno = false;
         this.movimientosTurnoData = [];
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: err?.error?.message || err?.error || 'No se pudieron cargar los movimientos.',
           icon: 'error',
           background: '#0d121d',
@@ -676,7 +755,10 @@ export class ListaTurnosComponent {
 
             // Badge para estatus turno
             const estatusTurnoTexto = item?.nombreEstatusTurno || 'Sin registro';
-            const estatusTurnoColor = item?.colorEstatusTurno || '#6c757d';
+            const coloresTurno: Record<string, string> = { ABIERTO: '#22c55e', CERRANDO: '#f59e0b', CUADRADO: '#3b82f6', DESCUADRADO: '#ef4444', CANCELADO: '#6b7280', SUSPENDIDO: '#a855f7', PROGRAMADO: '#06b6d4' };
+            const codTurno = String(item?.codigoEstatusTurno || '').toUpperCase() || (/descuadr/i.test(estatusTurnoTexto) ? 'DESCUADRADO' : /cuadrad/i.test(estatusTurnoTexto) ? 'CUADRADO' : /suspend/i.test(estatusTurnoTexto) ? 'SUSPENDIDO' : /abiert/i.test(estatusTurnoTexto) ? 'ABIERTO' : /cierre/i.test(estatusTurnoTexto) ? 'CERRANDO' : /cancel/i.test(estatusTurnoTexto) ? 'CANCELADO' : /program/i.test(estatusTurnoTexto) ? 'PROGRAMADO' : '');
+            const contraste = (hex: string): string => { const h = String(hex || '').replace('#', ''); if (h.length < 6) return '#fff'; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); const m = (c: number, d: number) => c * 0.22 + d * 0.78; return (m(r, 12) * 299 + m(g, 16) * 587 + m(b, 23) * 114) / 1000 > 150 ? '#0b0f17' : '#fff'; };
+            const estatusTurnoColor = coloresTurno[codTurno] || item?.colorEstatusTurno || '#6c757d';
 
             // Formatear fechas
             const formatearFecha = (fecha: string | null): string => {
@@ -713,7 +795,7 @@ export class ListaTurnosComponent {
               ...item,
               estatusTexto,
               estatusTurnoTexto,
-              estatusTurnoColor,
+              estatusTurnoColor, estatusTurnoTxtColor: contraste(estatusTurnoColor),
               nombreCompletoCliente,
               nombreCompletoUsuario,
               fechaAperturaFormateada: formatearFechaHora(item?.fechaApertura),
@@ -743,6 +825,32 @@ export class ListaTurnosComponent {
               observaciones: sinRegistro(item?.observaciones)
             };
           });
+
+          const saldosActivos = new Map<number, number>();
+          try {
+            const ra: any = await lastValueFrom(this.turnosService.obtenerTurnosActivos());
+            const la = ra?.data ?? ra ?? [];
+            (Array.isArray(la) ? la : [la]).forEach((x: any) => { if (x?.id != null && x?.saldoActual != null) saldosActivos.set(Number(x.id), Number(x.saldoActual)); });
+          } catch { /* sin activos */ }
+          dataTransformada.forEach((row: any) => {
+            const v = saldosActivos.get(Number(row?.id));
+            row.fondoActualFormateado = v != null ? this.formatearMoneda(v) : 'Sin registro';
+          });
+
+          await Promise.all(dataTransformada.map(async (row: any) => {
+            row.ultimoMov = null;
+            if (row?.id == null) return;
+            try {
+              const r: any = await lastValueFrom(this.turnosService.obtenerMovimientosTurno(Number(row.id)));
+              const raw = r?.data ?? r;
+              const list: any[] = Array.isArray(raw) ? raw : raw?.movimientos ?? [];
+              const ops = list.filter((m: any) => /repos|retir/i.test(String(m?.tipo || m?.tipoMovimiento?.nombre || m?.tipoMovimiento || '')));
+              if (!ops.length) return;
+              const u = ops.reduce((x: any, y: any) => (new Date(y?.fecha || y?.fechaMovimiento || 0).getTime() >= new Date(x?.fecha || x?.fechaMovimiento || 0).getTime() ? y : x));
+              const sale = this.movSale(u);
+              row.ultimoMov = { sale, texto: sale ? 'Retiró' : 'Repuso', monto: this.formatearMoneda(Math.abs(Number(u?.monto) || 0)) };
+            } catch { /* sin movimientos */ }
+          }));
 
           this.totalRegistros = totalRegistros;
           this.paginaActual = paginaActual;
@@ -836,7 +944,7 @@ export class ListaTurnosComponent {
 
         this.modalRef = this.modalService.open(this.modalAbrirTurno, {
           size: 'lg',
-          windowClass: 'modal-holder modal-abrir-turno',
+          windowClass: 'modal-holder modal-abrir-turno am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -968,15 +1076,53 @@ export class ListaTurnosComponent {
     });
   }
 
+  /** Saldo que el sistema calcula por caja (de los turnos activos), para guiar el cierre. */
+  saldoEsperadoPorCaja: Record<number, number> = {};
+
+  get saldoEsperadoCerrar(): number | null {
+    const id = Number(this.cerrarTurnoForm?.get('idCaja')?.value);
+    return id && this.saldoEsperadoPorCaja[id] != null ? this.saldoEsperadoPorCaja[id] : null;
+  }
+
+  /** Contado − esperado; null si aún no hay ambos datos. */
+  get diferenciaCerrar(): number | null {
+    const esperado = this.saldoEsperadoCerrar;
+    const raw = String(this.cerrarTurnoForm?.get('fondoContado')?.value ?? '').replace(/[^\d.-]/g, '');
+    if (esperado == null || raw === '' || isNaN(Number(raw))) return null;
+    return Math.round((Number(raw) - esperado) * 100) / 100;
+  }
+
+  /** Gerente/admin: cierra el turno de otro cajero (cierre forzado, requiere motivo). */
+  cierreForzado = false;
+
   cerrarTurno() {
+    this.cierreForzado = this.rolAcceso.puede('cerrarTurnoForzado');
     this.cerrarTurnoForm.reset({ idCaja: null, fondoContado: '', observaciones: '' });
+    const obs = this.cerrarTurnoForm.get('observaciones');
+    if (obs) {
+      obs.setValidators(this.cierreForzado ? [Validators.required, Validators.minLength(5), Validators.maxLength(500)] : null);
+      obs.updateValueAndValidity({ emitEvent: false });
+    }
     this.listaCajasCerrarTurno = [];
-    this.cajasService.obtenerCajas().subscribe({
-      next: (response) => {
-        this.listaCajasCerrarTurno = this.mapearCajasDisponiblesReponer(response);
+    // Solo cajas con turno abierto: son las únicas que se pueden cerrar
+    this.turnosService.obtenerTurnosActivos().subscribe({
+      next: (resp) => {
+        const data = resp?.data ?? resp;
+        const turnos = Array.isArray(data) ? data : (data ? [data] : []);
+        const vistos = new Set<number>();
+        this.saldoEsperadoPorCaja = {};
+        turnos.forEach((t: any) => {
+          if (t?.caja?.id != null && t?.saldoActual != null) this.saldoEsperadoPorCaja[Number(t.caja.id)] = Number(t.saldoActual);
+        });
+        this.listaCajasCerrarTurno = turnos
+          .filter((t: any) => t?.caja?.id != null && !vistos.has(Number(t.caja.id)) && vistos.add(Number(t.caja.id)))
+          .map((t: any) => ({
+            id: Number(t.caja.id),
+            text: `${t.caja.codigo || ''} - ${t.caja.nombre || ''}`.replace(/^ - | - $/g, '').trim() || `Caja ${t.caja.id}`,
+          }));
         this.modalRef = this.modalService.open(this.modalCerrarTurno, {
           size: 'lg',
-          windowClass: 'modal-holder modal-cerrar-turno',
+          windowClass: 'modal-holder modal-cerrar-turno am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -1009,6 +1155,19 @@ export class ListaTurnosComponent {
     } catch {
       return '';
     }
+  }
+
+  /** Turno abierto cuya bóveda es de un día anterior: ya caducó y hay que cerrarlo. */
+  turnoCaducado(row: any): boolean {
+    const f = String(row?.fechaTesoreria || '').slice(0, 10);
+    return this.esTurnoAbierto(row) && /^\d{4}-\d{2}-\d{2}$/.test(f) && f < this.hoyYmd();
+  }
+
+  /** Fecha de hoy (hora local) como AAAA-MM-DD. */
+  private hoyYmd(): string {
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   }
 
   esTurnoAbierto(row: any): boolean {
@@ -1050,21 +1209,21 @@ export class ListaTurnosComponent {
     this.listaCajasReponer = [];
     this.modalRef = this.modalService.open(this.modalReponerTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-reponer-turno',
+      windowClass: 'modal-holder modal-reponer-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasReponer = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasReponer = this.cajasConTurnoAbierto(response);
         if (this.listaCajasReponer.some((c) => c.id === idPre)) {
           this.reponerTurnoForm.patchValue({ idCaja: idPre });
         }
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1095,21 +1254,21 @@ export class ListaTurnosComponent {
     this.listaCajasRetirar = [];
     this.modalRef = this.modalService.open(this.modalRetirarTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-retirar-turno',
+      windowClass: 'modal-holder modal-retirar-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasRetirar = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasRetirar = this.cajasConTurnoAbierto(response);
         if (this.listaCajasRetirar.some((c) => c.id === idPre)) {
           this.retirarTurnoForm.patchValue({ idCaja: idPre });
         }
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1139,7 +1298,7 @@ export class ListaTurnosComponent {
         const saldoNum = typeof saldo === 'number' ? saldo : Number(saldo);
         const saldoFormateado = isNaN(saldoNum) ? (typeof saldo === 'string' ? saldo : 'N/A') : this.formatearMoneda(saldoNum);
         Swal.fire({
-          title: 'Saldo de Caja',
+          title: '¡Saldo De Caja!',
           html: `<p class="mb-0">Saldo: <strong>${saldoFormateado}</strong></p>`,
           icon: 'info',
           background: '#0d121d',
@@ -1168,15 +1327,15 @@ export class ListaTurnosComponent {
     this.listaCajasReponer = [];
     this.modalRef = this.modalService.open(this.modalReponerTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-reponer-turno',
+      windowClass: 'modal-holder modal-reponer-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
 
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasReponer = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasReponer = this.cajasConTurnoAbierto(response);
       },
       error: () => {
         Swal.fire({
@@ -1189,6 +1348,34 @@ export class ListaTurnosComponent {
         });
       }
     });
+  }
+
+  /** Cajas con turno suspendido, tomadas de los turnos del grid. */
+  private cajasConTurnoSuspendido(): { id: number; text: string }[] {
+    const vistos = new Set<number>();
+    return (this.paginaActualData || [])
+      .filter((t: any) => /suspend/i.test(String(t?.nombreEstatusTurno || t?.estatusTurnoTexto || t?.codigoEstatusTurno || '')) && t?.idCaja != null && !vistos.has(Number(t.idCaja)) && vistos.add(Number(t.idCaja)))
+      .map((t: any) => ({ id: Number(t.idCaja), text: [t.codigoCaja, t.nombreCaja].filter((x: any) => x && x !== 'Sin registro').join(' - ') || 'Caja ' + t.idCaja }));
+  }
+
+  /** Cajas que tienen turno abierto (GET /pos/turnos/activos), sin repetir. */
+  private cajasConTurnoAbierto(response: any, soloMios = false): { id: number; text: string; saldo: number | null }[] {
+    const raw = response?.data ?? response ?? [];
+    let arr = Array.isArray(raw) ? raw : [raw];
+    if (soloMios) {
+      let u: any = null;
+      try { u = JSON.parse(sessionStorage.getItem('user') || 'null'); } catch { u = null; }
+      const yo = Number(u?.id ?? u?.idUsuario ?? u?.userId);
+      arr = arr.filter((x: any) => Number(x?.cajero?.id) === yo);
+    }
+    const vistos = new Set<number>();
+    return arr
+      .filter((x: any) => x?.caja?.id != null && !vistos.has(Number(x.caja.id)) && vistos.add(Number(x.caja.id)))
+      .map((x: any) => ({
+        id: Number(x.caja.id),
+        saldo: x?.saldoActual != null ? Number(x.saldoActual) : null,
+        text: `${x.caja.codigo || ''} - ${x.caja.nombre || ''}`.replace(/^ - | - $/g, '').trim() || `Caja ${x.caja.id}`,
+      }));
   }
 
   /**
@@ -1216,14 +1403,14 @@ export class ListaTurnosComponent {
     this.listaCajasSuspender = [];
     this.modalRef = this.modalService.open(this.modalSuspenderTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-suspender-turno',
+      windowClass: 'modal-holder modal-suspender-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasSuspender = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasSuspender = this.cajasConTurnoAbierto(response);
       },
       error: (error) => {
         Swal.fire({
@@ -1258,21 +1445,21 @@ export class ListaTurnosComponent {
     this.listaCajasSuspender = [];
     this.modalRef = this.modalService.open(this.modalSuspenderTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-suspender-turno',
+      windowClass: 'modal-holder modal-suspender-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasSuspender = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasSuspender = this.cajasConTurnoAbierto(response);
         if (this.listaCajasSuspender.some((c) => c.id === idPre)) {
           this.suspenderTurnoForm.patchValue({ idCaja: idPre });
         }
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1341,14 +1528,14 @@ export class ListaTurnosComponent {
     this.listaCajasReactivar = [];
     this.modalRef = this.modalService.open(this.modalReactivarTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-reactivar-turno',
+      windowClass: 'modal-holder modal-reactivar-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
     this.cajasService.obtenerCajas().subscribe({
       next: (response) => {
-        this.listaCajasReactivar = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasReactivar = this.cajasConTurnoSuspendido();
       },
       error: () => {
         this.listaCajasReactivar = [];
@@ -1384,21 +1571,21 @@ export class ListaTurnosComponent {
     this.listaCajasReactivar = [];
     this.modalRef = this.modalService.open(this.modalReactivarTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-reactivar-turno',
+      windowClass: 'modal-holder modal-reactivar-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
     this.cajasService.obtenerCajas().subscribe({
       next: (response) => {
-        this.listaCajasReactivar = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasReactivar = this.cajasConTurnoSuspendido();
         if (this.listaCajasReactivar.some((c) => c.id === idPre)) {
           this.reactivarTurnoForm.patchValue({ idCaja: idPre });
         }
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1468,19 +1655,19 @@ export class ListaTurnosComponent {
     this.procesandoCorteParcial = false;
     this.modalRef = this.modalService.open(this.modalCorteParcial, {
       size: 'lg',
-      windowClass: 'modal-holder modal-corte-parcial',
+      windowClass: 'modal-holder modal-corte-parcial am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasCorteParcial = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasCorteParcial = this.cajasConTurnoAbierto(response, true);
       },
       error: () => {
         this.listaCajasCorteParcial = [];
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1513,21 +1700,21 @@ export class ListaTurnosComponent {
     this.procesandoCorteParcial = false;
     this.modalRef = this.modalService.open(this.modalCorteParcial, {
       size: 'lg',
-      windowClass: 'modal-holder modal-corte-parcial',
+      windowClass: 'modal-holder modal-corte-parcial am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasCorteParcial = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasCorteParcial = this.cajasConTurnoAbierto(response, true);
         if (this.listaCajasCorteParcial.some((c) => c.id === idPre)) {
           this.corteParcialForm.patchValue({ idCaja: idPre });
         }
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudieron cargar las cajas.',
           icon: 'error',
           background: '#0d121d',
@@ -1536,6 +1723,12 @@ export class ListaTurnosComponent {
         });
       }
     });
+  }
+
+  /** Otro corte en el mismo modal (antes abría un modal encima del anterior). */
+  nuevoCorteParcial() {
+    this.corteParcialData = null;
+    this.corteParcialForm.reset({ idCaja: null, efectivoContado: '', observaciones: '' });
   }
 
   guardarCorteParcial() {
@@ -1590,15 +1783,15 @@ export class ListaTurnosComponent {
     this.listaCajasRetirar = [];
     this.modalRef = this.modalService.open(this.modalRetirarTurno, {
       size: 'lg',
-      windowClass: 'modal-holder modal-retirar-turno',
+      windowClass: 'modal-holder modal-retirar-turno am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
     });
 
-    this.cajasService.obtenerCajas().subscribe({
+    this.turnosService.obtenerTurnosActivos().subscribe({
       next: (response) => {
-        this.listaCajasRetirar = this.mapearCajasDisponiblesReponer(response);
+        this.listaCajasRetirar = this.cajasConTurnoAbierto(response);
       },
       error: (error) => {
         Swal.fire({
@@ -1752,7 +1945,10 @@ export class ListaTurnosComponent {
       observaciones: this.cerrarTurnoForm.value.observaciones || null
     };
 
-    this.turnosService.cerrarTurno(payload).subscribe({
+    const peticion = this.cierreForzado
+      ? this.turnosService.cerrarTurnoForzado({ idCaja, fondoContado: payload.fondoContado, motivo: String(payload.observaciones || '').trim() })
+      : this.turnosService.cerrarTurno(payload);
+    peticion.subscribe({
       next: (response) => {
         Swal.fire({
           title: '¡Operación Exitosa!',
@@ -1791,7 +1987,7 @@ export class ListaTurnosComponent {
         this.listaCajasSaldo = this.mapearCajasDisponiblesReponer(resp);
         this.modalRef = this.modalService.open(this.modalConsultarSaldoCaja, {
           size: 'lg',
-          windowClass: 'modal-holder modal-consultar-saldo-caja',
+          windowClass: 'modal-holder modal-consultar-saldo-caja am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true

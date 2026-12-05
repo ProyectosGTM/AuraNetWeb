@@ -1,6 +1,6 @@
 import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { mensajeError } from 'src/app/shared/utils/api-error';
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { fadeInRightAnimation } from 'src/app/core/fade-in-right.animation';
@@ -497,6 +497,48 @@ export class AgregarMaquinaComponent implements OnInit, AfterViewInit {
       this.uploadIconoAuto();
     }
     input.value = '';
+  }
+
+  /* Vista previa de imagen e icono */
+  docAbierto: 'imagen' | 'icono' | null = null;
+
+  get imagenFuente(): string | null {
+    return typeof this.imagenPreviewUrl === 'string' && this.imagenPreviewUrl ? this.imagenPreviewUrl : null;
+  }
+
+  get iconoFuente(): string | null {
+    return typeof this.iconoPreviewUrl === 'string' && this.iconoPreviewUrl ? this.iconoPreviewUrl : null;
+  }
+
+  docFuente(k: 'imagen' | 'icono' | null): string | null {
+    return k === 'imagen' ? this.imagenFuente : k === 'icono' ? this.iconoFuente : null;
+  }
+
+  docTitulo(k: 'imagen' | 'icono' | null): string {
+    return k === 'icono' ? 'Icono de la Máquina' : 'Imagen de la Máquina';
+  }
+
+  docNombre(k: 'imagen' | 'icono' | null): string {
+    const archivo = k === 'imagen' ? this.imagenFileName : k === 'icono' ? this.iconoFileName : null;
+    if (archivo) return archivo;
+    const fuente = this.docFuente(k) || '';
+    const ultimo = fuente.split(/[?#]/)[0].split('/').pop() || '';
+    if (!ultimo || fuente.startsWith('data:')) return 'Imagen cargada';
+    try {
+      return decodeURIComponent(ultimo);
+    } catch {
+      return ultimo;
+    }
+  }
+
+  verDoc(k: 'imagen' | 'icono', e: Event) {
+    e.stopPropagation();
+    this.docAbierto = k;
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarDoc() {
+    this.docAbierto = null;
   }
 
   openImagenFilePicker() {

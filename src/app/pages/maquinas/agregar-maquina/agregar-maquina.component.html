@@ -179,7 +179,7 @@
                         [openOnFieldClick]="true"
                         placeholder="Selecciona una fecha"
                         [inputAttr]="dateBoxAttr('anio-fabricacion')"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
                       </dx-date-box>
                     </label>
                   </div>
@@ -195,7 +195,7 @@
                         [openOnFieldClick]="true"
                         placeholder="Selecciona una fecha"
                         [inputAttr]="dateBoxAttr('fecha-adquisicion')"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
                       </dx-date-box>
                     </label>
                   </div>
@@ -246,8 +246,7 @@
                       <span class="field-label text-white">Porcentaje de Pago</span>
                       <div class="input-sleek">
                         <i class="fas fa-percent"></i>
-                        <input formControlName="porcentajePago" class="sleek-control" type="text" placeholder="0"
-                          (keypress)="allowOnlyNumbers($event)" />
+                        <input formControlName="porcentajePago" class="sleek-control" type="text" appMonto="porcentaje" placeholder="%0" />
                         <span class="sleek-line"></span>
                       </div>
                     </label>
@@ -300,7 +299,7 @@
                         [openOnFieldClick]="true"
                         placeholder="Selecciona una fecha"
                         [inputAttr]="dateBoxAttr('ultimo-mantenimiento')"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
                       </dx-date-box>
                     </label>
                   </div>
@@ -316,7 +315,7 @@
                         [openOnFieldClick]="true"
                         placeholder="Selecciona una fecha"
                         [inputAttr]="dateBoxAttr('proximo-mantenimiento')"
-                        class="dx-select-box-custom">
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
                       </dx-date-box>
                     </label>
                   </div>
@@ -364,92 +363,66 @@
                   <div class="cs-line"><span aria-hidden="true">♦</span></div>
                 </div>
                 <div class="row g-3">
-                  <div class="col-12 col-md-6">
-                    <div class="field">
-                      <span class="field-label text-white">Imagen de la Máquina</span>
-                      <div class="pf-uploader" (click)="openImagenFilePicker()">
-                        <div class="pf-top">
-                          <div class="pf-title">
-                            <i class="fas fa-image"></i>
-                            <span>Imagen de la Máquina</span>
-                          </div>
-                          <div class="pf-badge" *ngIf="imagenFileName">{{ imagenFileName }}</div>
-                        </div>
-                        <div class="pf-mid">
-                          <div class="pf-hero" *ngIf="imagenPreviewUrl">
-                            <img [src]="imagenPreviewUrl" alt="Imagen" />
-                          </div>
-                          <div class="pf-empty" *ngIf="!imagenPreviewUrl">
-                            <div class="pf-orb">
-                              <i class="fas fa-cloud-upload-alt"></i>
-                            </div>
-                            <div class="pf-copy">
-                              <div class="pf-main">Subir imagen</div>
-                              <div class="pf-sub">Arrastra o haz clic · JPG/PNG/WEBP</div>
-                            </div>
-                            <div class="pf-cta">
-                              <span>Seleccionar</span>
-                              <i class="fas fa-arrow-right"></i>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="pf-actions" *ngIf="imagenPreviewUrl" (click)="$event.stopPropagation()">
-                          <button type="button" class="pf-btn pf-btn--primary" (click)="openImagenFilePicker()">
-                            <i class="fas fa-sync"></i>
-                            <span>Reemplazar</span>
-                          </button>
-                          <button type="button" class="pf-btn pf-btn--ghost" (click)="clearImagen($event)">
-                            <i class="fas fa-trash"></i>
-                            <span>Eliminar</span>
-                          </button>
-                        </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dc dc--blue" [class.is-loaded]="imagenFuente || imagenFileName" data-campo-destino="imagenMaquina" (click)="openImagenFilePicker()">
+                      <header class="dc-head">
+                        <span class="dc-ico"><i class="fas fa-image"></i></span>
+                        <span class="dc-title">Imagen de la Máquina</span>
+                        <span class="dc-peso">5 MB</span>
+                      </header>
+                      <div class="dc-stage dc-stage--vacio" *ngIf="!(imagenFuente || imagenFileName); else imagenLleno">
+                        <span class="dc-orb"><i class="fas fa-cloud-upload-alt"></i></span>
+                        <span class="dc-main">Subir imagen</span>
+                        <span class="dc-sub">Arrastra o haz clic · JPG/PNG/WEBP</span>
+                        <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
                       </div>
-                      <input type="file" #imagenFileInput accept=".jpg,.jpeg,.png,.webp" hidden
-                        (change)="onImagenSelected($event)" />
+                      <ng-template #imagenLleno>
+                        <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc('imagen', $event)" aria-label="Ver imagen de la máquina">
+                          <img *ngIf="imagenFuente; else imagenSinMiniatura" class="dc-img" [src]="imagenFuente" alt="Imagen de la Máquina" />
+                          <ng-template #imagenSinMiniatura><span class="dc-placeholder"><i class="fas fa-file"></i></span></ng-template>
+                          <span class="dc-tipo">imagen</span>
+                          <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+                        </button>
+                        <div class="dc-foot" (click)="$event.stopPropagation()">
+                          <span class="dc-nombre" [title]="docNombre('imagen')"><i class="fas fa-check-circle"></i><span>{{ docNombre('imagen') }}</span></span>
+                          <div class="dc-acciones">
+                            <button type="button" class="dc-btn" (click)="openImagenFilePicker()"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+                            <button type="button" class="dc-btn dc-btn--quitar" (click)="clearImagen($event)"><i class="fas fa-trash"></i>Eliminar</button>
+                          </div>
+                        </div>
+                      </ng-template>
+                      <input type="file" #imagenFileInput accept=".jpg,.jpeg,.png,.webp" hidden (change)="onImagenSelected($event)" />
                     </div>
                   </div>
-                  <div class="col-12 col-md-6">
-                    <div class="field">
-                      <span class="field-label text-white">Icono de la Máquina</span>
-                      <div class="pf-uploader" (click)="openIconoFilePicker()">
-                        <div class="pf-top">
-                          <div class="pf-title">
-                            <i class="fas fa-icons"></i>
-                            <span>Icono de la Máquina</span>
-                          </div>
-                          <div class="pf-badge" *ngIf="iconoFileName">{{ iconoFileName }}</div>
-                        </div>
-                        <div class="pf-mid">
-                          <div class="pf-hero" *ngIf="iconoPreviewUrl">
-                            <img [src]="iconoPreviewUrl" alt="Icono" />
-                          </div>
-                          <div class="pf-empty" *ngIf="!iconoPreviewUrl">
-                            <div class="pf-orb">
-                              <i class="fas fa-cloud-upload-alt"></i>
-                            </div>
-                            <div class="pf-copy">
-                              <div class="pf-main">Subir icono</div>
-                              <div class="pf-sub">Arrastra o haz clic · JPG/PNG/WEBP</div>
-                            </div>
-                            <div class="pf-cta">
-                              <span>Seleccionar</span>
-                              <i class="fas fa-arrow-right"></i>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="pf-actions" *ngIf="iconoPreviewUrl" (click)="$event.stopPropagation()">
-                          <button type="button" class="pf-btn pf-btn--primary" (click)="openIconoFilePicker()">
-                            <i class="fas fa-sync"></i>
-                            <span>Reemplazar</span>
-                          </button>
-                          <button type="button" class="pf-btn pf-btn--ghost" (click)="clearIcono($event)">
-                            <i class="fas fa-trash"></i>
-                            <span>Eliminar</span>
-                          </button>
-                        </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dc dc--gold" [class.is-loaded]="iconoFuente || iconoFileName" data-campo-destino="iconoMaquina" (click)="openIconoFilePicker()">
+                      <header class="dc-head">
+                        <span class="dc-ico"><i class="fas fa-icons"></i></span>
+                        <span class="dc-title">Icono de la Máquina</span>
+                        <span class="dc-peso">5 MB</span>
+                      </header>
+                      <div class="dc-stage dc-stage--vacio" *ngIf="!(iconoFuente || iconoFileName); else iconoLleno">
+                        <span class="dc-orb"><i class="fas fa-cloud-upload-alt"></i></span>
+                        <span class="dc-main">Subir icono</span>
+                        <span class="dc-sub">Arrastra o haz clic · JPG/PNG/WEBP</span>
+                        <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
                       </div>
-                      <input type="file" #iconoFileInput accept=".jpg,.jpeg,.png,.webp" hidden
-                        (change)="onIconoSelected($event)" />
+                      <ng-template #iconoLleno>
+                        <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc('icono', $event)" aria-label="Ver icono de la máquina">
+                          <img *ngIf="iconoFuente; else iconoSinMiniatura" class="dc-img" [src]="iconoFuente" alt="Icono de la Máquina" />
+                          <ng-template #iconoSinMiniatura><span class="dc-placeholder"><i class="fas fa-file"></i></span></ng-template>
+                          <span class="dc-tipo">imagen</span>
+                          <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+                        </button>
+                        <div class="dc-foot" (click)="$event.stopPropagation()">
+                          <span class="dc-nombre" [title]="docNombre('icono')"><i class="fas fa-check-circle"></i><span>{{ docNombre('icono') }}</span></span>
+                          <div class="dc-acciones">
+                            <button type="button" class="dc-btn" (click)="openIconoFilePicker()"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+                            <button type="button" class="dc-btn dc-btn--quitar" (click)="clearIcono($event)"><i class="fas fa-trash"></i>Eliminar</button>
+                          </div>
+                        </div>
+                      </ng-template>
+                      <input type="file" #iconoFileInput accept=".jpg,.jpeg,.png,.webp" hidden (change)="onIconoSelected($event)" />
                     </div>
                   </div>
                 </div>
@@ -470,5 +443,29 @@
         </footer>
       </section>
     </div>
+  </div>
+</div>
+
+<!-- ================= Modal de vista previa ================= -->
+<div class="dm-fondo" *ngIf="docAbierto" (click)="cerrarDoc()">
+  <div class="dm" role="dialog" aria-modal="true" [attr.aria-label]="docTitulo(docAbierto)" (click)="$event.stopPropagation()">
+    <header class="dm-head">
+      <span class="dm-ico"><i class="fas fa-image"></i></span>
+      <div class="dm-textos">
+        <h3 class="dm-titulo">{{ docTitulo(docAbierto) }}</h3>
+        <span class="dm-nombre">{{ docNombre(docAbierto) }}</span>
+      </div>
+      <button type="button" class="dm-cerrar" (click)="cerrarDoc()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="dm-cuerpo">
+      <img *ngIf="docFuente(docAbierto) as src; else dmVacio" class="dm-img" [src]="src" [alt]="docTitulo(docAbierto)" />
+      <ng-template #dmVacio>
+        <div class="dm-vacio"><i class="fas fa-file"></i><span>Este archivo no se puede previsualizar aquí.</span></div>
+      </ng-template>
+    </div>
+    <footer class="dm-pie">
+      <a *ngIf="docFuente(docAbierto) as src" class="dm-abrir" [href]="src" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Abrir en otra pestaña</a>
+      <button type="button" class="dm-listo" (click)="cerrarDoc()">Cerrar</button>
+    </footer>
   </div>
 </div>

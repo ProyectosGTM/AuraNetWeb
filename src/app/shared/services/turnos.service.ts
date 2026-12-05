@@ -70,12 +70,12 @@ export class TurnosService {
     return this.http.post(`${environment.API_SECURITY}/pos/turnos/cerrar-forzado`, data);
   }
 
-  /** POST /pos/turnos/reponer - Reponer efectivo (Tesorería -> Caja) durante turno activo */
+  /** POST /pos/turnos/reponer - Reponer efectivo (Bóveda -> Caja) durante turno activo */
   reponerTurno(data: { idCaja: number; monto: number; motivo?: string }): Observable<any> {
     return this.http.post(`${environment.API_SECURITY}/pos/turnos/reponer`, data);
   }
 
-  /** POST /pos/turnos/retirar - Retiro parcial (Caja -> Tesorería) durante turno activo */
+  /** POST /pos/turnos/retirar - Retiro parcial (Caja -> Bóveda) durante turno activo */
   retirarTurno(data: { idCaja: number; monto: number; motivo?: string }): Observable<any> {
     return this.http.post(`${environment.API_SECURITY}/pos/turnos/retirar`, data);
   }

@@ -125,3 +125,36 @@ export function textoMontoDesdeValorControl(valor: unknown): string {
   }
   return vistaMontoDesdeNumero(n);
 }
+
+/**
+ * Borrado natural en inputs con formato ($11,450 o %92.5): si el cursor está junto a una coma
+ * o al símbolo, Backspace/Supr saltan el separador y borran el dígito, en lugar de quedarse atorados.
+ * Se registra una sola vez para todo el sistema (también cubre inputs dentro de alertas).
+ */
+export function saltarSeparadorAlBorrar(e: KeyboardEvent): void {
+  if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement)) return;
+  const a = el.selectionStart;
+  if (a === null || a !== el.selectionEnd || !/^-?[$%]/.test(el.value)) return;
+  const sep = /[,$%]/;
+  if (e.key === 'Backspace') {
+    let i = a;
+    while (i > 0 && sep.test(el.value[i - 1])) i--;
+    if (i === a) return;
+    if (i === 0 || (i === 1 && el.value[0] === '-')) {
+      e.preventDefault();
+      return;
+    }
+    el.setSelectionRange(i, i);
+  } else {
+    let i = a;
+    while (i < el.value.length && sep.test(el.value[i])) i++;
+    if (i !== a) el.setSelectionRange(i, i);
+  }
+}
+
+if (typeof document !== 'undefined' && !(window as any).__borradoMontoListo) {
+  (window as any).__borradoMontoListo = true;
+  document.addEventListener('keydown', saltarSeparadorAlBorrar, true);
+}

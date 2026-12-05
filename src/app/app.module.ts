@@ -35,6 +35,7 @@ import { initFirebaseBackend } from './authUtils';
 import { UIModule } from './shared/ui/ui.module';
 import { ErrorInterceptor } from './core/helpers/error.interceptor';
 import { IdempotencyInterceptor } from './core/helpers/idempotency.interceptor';
+import { TextosBovedaInterceptor } from './core/helpers/textos-boveda.interceptor';
 import { SesionSalaInterceptor } from './core/helpers/sesion-sala.interceptor';
 import { JwtInterceptor } from './core/helpers/jwt.interceptor';
 import { FakeBackendInterceptor } from './core/helpers/fake-backend';
@@ -109,6 +110,7 @@ providers: [
   { provide: HTTP_INTERCEPTORS, useClass: SesionSalaInterceptor, multi: true },
   { provide: HTTP_INTERCEPTORS, useClass: IdempotencyInterceptor, multi: true },
   { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+  { provide: HTTP_INTERCEPTORS, useClass: TextosBovedaInterceptor, multi: true },
 
 
 ],

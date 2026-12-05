@@ -1,3 +1,4 @@
+import { MontoInputDirective } from 'src/app/shared/ui/monto-input.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -16,6 +17,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     AgregarMaquinaComponent
   ],
   imports: [
+    MontoInputDirective,
     CommonModule,
     MaquinasRoutingModule,
     NgbTooltipModule,

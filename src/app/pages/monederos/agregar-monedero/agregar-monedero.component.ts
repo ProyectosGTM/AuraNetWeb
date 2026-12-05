@@ -29,6 +29,10 @@ export class AgregarMonederoComponent implements OnInit {
     { id: 1, text: 'Sí' },
   ];
   public afiliadoTienePrincipal: boolean = false;
+  /** Foco del PIN (cajas tipo código) */
+  public pinFoco = false;
+  /** Muestra u oculta los dígitos del PIN */
+  public pinVisible = false;
 
   monederoForm: FormGroup;
 
@@ -229,8 +233,9 @@ export class AgregarMonederoComponent implements OnInit {
       codigoRFID: [''],
       esPrincipal: [0],
       alias: [''],
-      idEstatusMonedero: [null, Validators.required],
-      pin: ['', Validators.pattern(/^d{4,6}$/)],
+      // Por defecto Activo (1); el campo ya no se muestra en el formulario
+      idEstatusMonedero: [1, Validators.required],
+      pin: ['', Validators.pattern(/^\d{4,6}$/)],
     });
   }
 

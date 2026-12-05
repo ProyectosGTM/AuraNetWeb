@@ -1,318 +1,309 @@
 <div class="container-fluid ap-page" [@fadeInRight]>
 
-  <!-- ================= Encabezado ================= -->
-  <section class="ap-hero mb-4">
-    <span class="ap-corner tl">J<br>♥</span><span class="ap-corner br">J<br>♥</span>
-    <div class="row g-4 align-items-center">
-      <div class="col-12 col-xl-7">
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <div class="ap-hero-icon"><i class="fas fa-users"></i></div>
-          <div class="min-w-0 flex-grow-1">
-            <nav class="ap-crumbs mb-1" aria-label="Ruta">
-              <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i><span class="now">Afiliados</span>
-            </nav>
-            <h1 class="ap-title mb-1">Apartado de Afiliados</h1>
-            <p class="ap-sub mb-0">Gestión de los jugadores afiliados</p>
-          </div>
-          <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
-            <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
-            <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Afiliado</span><span class="ap-btn-desc">Registrar un afiliado</span></span>
-          </button>
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">J<br>♥</span><span class="ap-corner br">J<br>♥</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-users"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-sitemap"></i>Estructura</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Afiliados</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Apartado De Afiliados</h1>
+                        <p class="ap-sub mb-0">Gestión de los jugadores afiliados</p>
+                    </div>
+                    <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
+                        <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
+                        <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Afiliado</span><span
+                                class="ap-btn-desc">Registrar un afiliado</span></span>
+                    </button>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red"
+                            [value]="totalRegistros"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green"
+                            [value]="activosPagina"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div class="col-12 col-xl-5">
-        <div class="row g-2 g-sm-3">
-          <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green" [value]="activosPagina"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
-        </div>
-      </div>
-    </div>
 
-                
-                <!-- Vistas del listado — mismo patrón que Monederos / Bóveda (action-buttons-card + btn-action-large) -->
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <div class="action-buttons-card">
-                            <div class="action-buttons-header">
-                                <h5 class="action-buttons-title">
-                                    <i class="fas fa-th-large"></i>
-                                    <span>Vistas del listado</span>
-                                </h5>
-                            </div>
-                            <div class="action-buttons-content">
-                                <button type="button" class="btn-action-large btn-afiliados-inactivos"
-                                    [class.btn-afiliados-vista--activa]="modoLista === 'inactivos'"
-                                    (click)="setModoLista('inactivos')">
-                                    <div class="btn-action-icon">
-                                        <i class="fas fa-user-slash"></i>
-                                    </div>
-                                    <div class="btn-action-text">
-                                        <span class="btn-action-label">Solo inactivos</span>
-                                        <span class="btn-action-desc">Afiliados dados de baja o inactivos</span>
-                                    </div>
-                                </button>
-                                <button type="button" class="btn-action-large btn-afiliados-cumpleaneros"
-                                    [class.btn-afiliados-vista--activa]="modoLista === 'cumpleaneros'"
-                                    (click)="abrirModalCumpleanerosTipo()">
-                                    <div class="btn-action-icon">
-                                        <i class="fas fa-birthday-cake"></i>
-                                    </div>
-                                    <div class="btn-action-text">
-                                        <span class="btn-action-label">Cumpleañeros</span>
-                                        <span class="btn-action-desc">Próximos cumpleaños según el servicio</span>
-                                    </div>
-                                </button>
-                                <!-- <button type="button" class="btn-action-large btn-afiliados-filtros-modal"
-                                    [class.btn-afiliados-vista--activa]="modoLista === 'buscar'"
-                                    (click)="abrirModalFiltrosGrid()">
-                                    <div class="btn-action-icon">
-                                        <i class="fas fa-sliders-h"></i>
-                                    </div>
-                                    <div class="btn-action-text">
-                                        <span class="btn-action-label">Filtros del grid</span>
-                                        <span class="btn-action-desc">Búsqueda avanzada por nombre, sala y más</span>
-                                    </div>
-                                </button> -->
-                            </div>
+
+        <!-- Vistas del listado -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="avl">
+                    <div class="avl-head">
+                        <span class="avl-head-ico"><i class="fas fa-th-large"></i></span>
+                        <h5 class="avl-head-title">Vistas Del Listado</h5>
+                        <span class="avl-head-line"></span>
+                    </div>
+                    <div class="co-grid avl-ops">
+                        <button type="button" class="co-op co-op--toggle"
+                            [class.co-op--slate]="modoLista !== 'inactivos'"
+                            [class.co-op--green]="modoLista === 'inactivos'"
+                            [class.co-op--on]="modoLista === 'inactivos'"
+                            (click)="setModoLista(modoLista === 'inactivos' ? 'paginado' : 'inactivos')">
+                            <i class="fas co-op-mark" [ngClass]="modoLista === 'inactivos' ? 'fa-user-check' : 'fa-user-slash'"></i>
+                            <span class="co-op-ico"><i class="fas" [ngClass]="modoLista === 'inactivos' ? 'fa-user-check' : 'fa-user-slash'"></i></span>
+                            <span class="co-op-txt">
+                                <b>{{ modoLista === 'inactivos' ? 'Solo Activos' : 'Solo Inactivos' }}</b>
+                                <small>{{ modoLista === 'inactivos' ? 'Volver a ver los afiliados activos' : 'Afiliados dados de baja o inactivos' }}</small>
+                            </span>
+                            <span class="co-switch" aria-hidden="true"><span></span></span>
+                        </button>
+                        <button type="button" class="co-op co-op--gold"
+                            [class.co-op--on]="vistaElegida && modoLista === 'cumpleaneros'"
+                            (click)="abrirModalCumpleanerosTipo()">
+                            <i class="fas fa-birthday-cake co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-birthday-cake"></i></span>
+                            <span class="co-op-txt">
+                                <b>Cumpleañeros</b>
+                                <small>Próximos cumpleaños según el servicio</small>
+                            </span>
+                            <span class="co-op-go co-op-go--fijo"><i class="fas fa-chevron-right"></i></span>
+                        </button>
+                    </div>
+                    <div class="acb" *ngIf="modoLista === 'cumpleaneros' && hayCumpleaneros" [class.acb--mes]="esVistaCumpleanerosMes"
+                        [class.acb--vacio]="!hayCumpleaneros">
+                        <div class="acb-bg"></div>
+                        <div class="acb-dots" *ngIf="hayCumpleaneros">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <i class="fas fa-birthday-cake acb-mark"></i>
+                        <div class="acb-medal">
+                            <span class="acb-medal-ring"></span>
+                            <span class="acb-medal-core"><i class="fas fa-birthday-cake"></i></span>
+                        </div>
+                        <div class="acb-txt">
+                            <span class="acb-pill">
+                                <i class="fas fa-star"></i>
+                                {{ esVistaCumpleanerosHoy ? 'Cumpleaños De Hoy' : 'Cumpleaños Del Mes' }}
+                            </span>
+                            <h5 class="acb-title">{{ esVistaCumpleanerosHoy ? 'Celebraciones De Hoy' : 'Celebraciones
+                                del mes' }}</h5>
+                            <p class="acb-sub">{{ esVistaCumpleanerosHoy ? 'Afiliados que cumplen años el día de hoy.' :
+                                'Afiliados que cumplen años durante este mes.' }}</p>
+                        </div>
+                        <div class="acb-stat">
+                            <span class="acb-stat-ico"><i class="fas fa-gift"></i></span>
+                            <strong class="acb-stat-num">{{ cumpleanerosTotal }}</strong>
+                            <span class="acb-stat-lbl">
+                                {{ cumpleanerosTotal === 1 ? 'cumpleañero' : 'cumpleañeros' }}
+                                {{ esVistaCumpleanerosHoy ? 'hoy' : 'del mes' }}
+                            </span>
                         </div>
                     </div>
                 </div>
-                <div class="row mt-3" *ngIf="modoLista === 'cumpleaneros'">
-                    <div class="col-12">
-                        <div class="cumpleaneros-hero" [ngClass]="{
-                                'cumpleaneros-hero--hoy': esVistaCumpleanerosHoy,
-                                'cumpleaneros-hero--mes': esVistaCumpleanerosMes,
-                                'cumpleaneros-hero--has-data': hayCumpleaneros
-                            }">
-                            <div class="cumpleaneros-hero__aurora"></div>
-                            <div class="cumpleaneros-hero__stars" *ngIf="hayCumpleaneros">
-                                <i class="fas fa-star star star--1"></i>
-                                <i class="fas fa-star star star--2"></i>
-                                <i class="fas fa-star star star--3"></i>
-                            </div>
-                            <div class="cumpleaneros-hero__confetti" *ngIf="hayCumpleaneros">
-                                <span class="confetti confetti--1"></span>
-                                <span class="confetti confetti--2"></span>
-                                <span class="confetti confetti--3"></span>
-                                <span class="confetti confetti--4"></span>
-                                <span class="confetti confetti--5"></span>
-                            </div>
-                            <div class="cumpleaneros-hero__sparkle">
-                                <i class="fas fa-birthday-cake"></i>
-                            </div>
-                            <div class="cumpleaneros-hero__content">
-                                <span class="cumpleaneros-hero__eyebrow">
-                                    Panel destacado
-                                </span>
-                                <h5 class="cumpleaneros-hero__title" *ngIf="esVistaCumpleanerosHoy">Celebraciones de hoy</h5>
-                                <h5 class="cumpleaneros-hero__title" *ngIf="esVistaCumpleanerosMes">Agenda De Celebraciones Del Mes</h5>
-                                <p class="cumpleaneros-hero__text" *ngIf="esVistaCumpleanerosHoy">
-                                    Afiliados con cumpleaños durante el día de hoy.
-                                </p>
-                                <p class="cumpleaneros-hero__text" *ngIf="esVistaCumpleanerosMes">
-                                    Vista consolidada para organizar acciones durante todo el período.
-                                </p>
-                            </div>
-                            <div class="cumpleaneros-hero__badge">
-                                <i class="fas fa-gift"></i>
-                                <div class="cumpleaneros-hero__badge-copy">
-                                    <strong>{{ cumpleanerosTotal }}</strong>
-                                    <span>
-                                        {{ cumpleanerosTotal === 1 ? 'cumpleañero' : 'cumpleañeros' }}
-                                        {{ esVistaCumpleanerosHoy ? 'hoy' : 'del mes' }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="ap-grid-wrap mt-4">
-                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
-                        [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="'true'"
-                        [dataSource]="listaAfiliados" [keyExpr]="'id'" [width]="'100%'"
-                        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
+            </div>
+        </div>
+        <div class="ap-grid-wrap mt-4">
+            <dx-data-grid (onCellPrepared)="celdaVacia($event)" (onRowPrepared)="marcarFilaCumple($event)"
+                #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
+                [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="'true'"
+                [dataSource]="listaAfiliados" [keyExpr]="'id'" [width]="'100%'"
+                [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
                                 showPageSizeSelector: true, 
                                 allowedPageSizes: [20], 
                                 showInfo: true,
                                 infoText: 'Página {0} de {1}', 
                                 visible: true 
                             }" (onPageIndexChanged)="onPageIndexChanged($event)"
-                        (onOptionChanged)="onGridOptionChanged($event)">
-                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-                        <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
-                        <dxo-toolbar>
-                            <dxi-item name="groupPanel" location="before"></dxi-item>
-                            <dxi-item location="after" template="tbContraer"></dxi-item>
-                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
-                            <dxi-item name="searchPanel" location="after"></dxi-item>
-                        </dxo-toolbar>
-                        <div *dxTemplate="let t of 'tbContraer'">
-                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
-                            </button>
-                        </div>
-                        <div *dxTemplate="let t of 'tbRestablecer'">
-                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
-                            </button>
-                        </div>
-                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]"
-                            [showInfo]="true"></dxo-pager>
-                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string" [width]="350"></dxi-column>
-                        <dxi-column dataField="nombreCompleto" caption="Nombre Completo" alignment="center" dataType="string"
-                            cellTemplate="nombreCumpleTemplate"></dxi-column>
-                        <dxi-column dataField="numeroIdentificacion" caption="Número Identificación" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreEstatusAfiliado" caption="Estatus Afiliado" alignment="center" dataType="string"
-                            cellTemplate="estatusAfiliadoTpl"></dxi-column>
-                        <dxi-column dataField="email" caption="Email" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="telefonoCelular" caption="Teléfono" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="sexoTexto" caption="Sexo" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="fechaNacimientoFormateada" caption="Fecha Nacimiento" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreTipoIdentificacion" caption="Tipo Identificación" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="string" [width]="100"></dxi-column>
-                        <dxi-column dataField="fechaCreacionFormateada" caption="Fecha Creación" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="fechaActualizacionFormateada" caption="Fecha Actualización" alignment="center" dataType="string"></dxi-column>
-                        
-                        <!-- Columnas ocultas para búsqueda -->
-                        <dxi-column dataField="nombre" caption="Nombre" dataType="string" [visible]="false"></dxi-column>
-                        <dxi-column dataField="apellidoPaterno" caption="Apellido Paterno" dataType="string" [visible]="false"></dxi-column>
-                        <dxi-column dataField="apellidoMaterno" caption="Apellido Materno" dataType="string" [visible]="false"></dxi-column>
-                        <dxi-column dataField="nombreComercialSala" caption="Nombre Comercial Sala" dataType="string" [visible]="false"></dxi-column>
-
-                        <div *dxTemplate="let row of 'nombreCumpleTemplate'" class="cumple-grid-nombre"
-                            [ngClass]="{
-                                'cumple-grid-nombre--hoy': modoLista === 'cumpleaneros' && esCumpleaneroHoy(row.data),
-                                'cumple-grid-nombre--mes': modoLista === 'cumpleaneros' && !esCumpleaneroHoy(row.data)
-                            }">
-                            <div class="cumple-grid-nombre__main">{{ row.data.nombreCompleto }}</div>
-                            <div class="cumple-grid-nombre__meta" *ngIf="modoLista === 'cumpleaneros'">
-                                <span class="cumple-chip cumple-chip--hoy" *ngIf="esCumpleaneroHoy(row.data)">
-                                    <i class="fas fa-cake-candles"></i>
-                                    Cumple hoy
-                                </span>
-                                <span class="cumple-chip cumple-chip--mes" *ngIf="!esCumpleaneroHoy(row.data)">
-                                    <i class="fas fa-calendar-star"></i>
-                                    Cumple este mes
-                                </span>
-                                <span class="cumple-chip cumple-chip--edad">
-                                    <i class="fas fa-user-clock"></i>
-                                    {{ getEdadDesdeFechaNacimiento(row.data.fechaNacimiento) }}
-                                </span>
-                                <span class="cumple-chip cumple-chip--fecha">
-                                    <i class="fas fa-calendar-day"></i>
-                                    {{ formatearFecha(row.data.fechaNacimiento) }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div *dxTemplate="let row of 'estatusAfiliadoTpl'" class="d-flex justify-content-center">
-                            <span class="estatus-afiliado-pill" [ngClass]="obtenerClaseEstatusAfiliado(row.data)">
-                                {{ sinRegistro(row.data?.nombreEstatusAfiliado || row.data?.estatusAfiliado?.nombre) }}
-                            </span>
-                        </div>
-
-                        <div *dxTemplate="let row of 'Acciones'" class="d-flex flex-wrap gap-2 justify-content-center align-items-center">  
-                            <ng-container>
-                                <button valueExpr="id" id="actualizarButton" class="btnAcciones btnAcciones--editar"
-                                    (click)="actualizarAfiliado(row.data.id)"
-                                    ngbTooltip="Editar afiliado" placement="top">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container>
-                                <button type="button" id="resumenAfiliadoButton" class="btnAcciones btnAcciones--resumen"
-                                    (click)="verResumenAfiliado(row.data)"
-                                    ngbTooltip="Ver resumen del afiliado" placement="top">
-                                    <i class="fa fa-id-card"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container>
-                                <button type="button" id="monederosAfiliadoButton" class="btnAcciones btnAcciones--monederos"
-                                    (click)="verMonederosAfiliado(row.data)"
-                                    ngbTooltip="Ver monederos del afiliado" placement="top">
-                                    <i class="fa fa-wallet"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container>
-                                <button type="button" id="nivelVipAfiliadoButton" class="btnAcciones btnAcciones--nivel-vip"
-                                    (click)="abrirModalNivelVipAfiliado(row.data)"
-                                    ngbTooltip="Actualizar nivel VIP" placement="top">
-                                    <i class="fas fa-crown"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container *ngIf="!esAfiliadoBloqueado(row.data)">
-                                <button type="button" id="bloquearAfiliadoButton" class="btnAcciones btnAcciones--bloquear"
-                                    (click)="abrirModalBloquearAfiliado(row.data)"
-                                    ngbTooltip="Bloquear afiliado y monederos" placement="top">
-                                    <i class="fa fa-ban"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container>
-                                <button *ngIf="esAfiliadoBloqueado(row.data)" type="button" id="pinButton"
-                                    class="btnAcciones btnAcciones--desbloquear"
-                                    (click)="desbloquearAfiliado(row.data)"
-                                    [disabled]="procesandoDesbloqueoAfiliadoId === row.data.id"
-                                    ngbTooltip="Desbloquear afiliado y monederos" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoDesbloqueoAfiliadoId === row.data.id"></i>
-                                    <i class="fa fa-unlock" *ngIf="procesandoDesbloqueoAfiliadoId !== row.data.id"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container *ngIf="puedeRegistrarAutoexclusion(row.data)">
-                                <button type="button" id="autoexclusionAfiliadoButton" class="btnAcciones btnAcciones--autoexclusion"
-                                    (click)="abrirModalAutoexclusionAfiliado(row.data)"
-                                    ngbTooltip="Registrar autoexclusión (juego responsable)" placement="top">
-                                    <i class="fa fa-hand-paper"></i>
-                                </button>
-                            </ng-container>
-                            <ng-container *ngIf="!puedeRegistrarAutoexclusion(row.data)">
-                                <button type="button" id="cancelarAutoexclusionButton" class="btnAcciones btnAcciones--cancelar-autoexclusion"
-                                    (click)="cancelarAutoexclusionAfiliado(row.data)"
-                                    ngbTooltip="Cancelar autoexclusión (tras fecha de fin del periodo)" placement="top">
-                                    <i class="fas fa-calendar-times"></i>
-                                </button>
-                            </ng-container>
-                            <!-- PATCH /afiliados/estatus/{id} — AfiliadosEstatusService (mismo patrón que zonas, máquinas, etc.) -->
-                            
-                            <ng-container>
-                                <button *ngIf="row.data.estatus === 0" type="button" id="activarAfiliadoButton"
-                                    class="btnAcciones btnAcciones--activar"
-                                    (click)="activarAfiliado(row.data)"
-                                    [disabled]="procesandoEstatusAfiliadoId === row.data.id"
-                                    ngbTooltip="Activar afiliado (estatus en listado)" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusAfiliadoId === row.data.id"></i>
-                                    <i class="fa fa-arrow-up" *ngIf="procesandoEstatusAfiliadoId !== row.data.id"></i>
-                                </button>
-                                <button *ngIf="row.data.estatus === 1" type="button" id="deleteButton"
-                                    class="btnAcciones btnAcciones--desactivar"
-                                    (click)="desactivar(row.data)"
-                                    [disabled]="procesandoEstatusAfiliadoId === row.data.id"
-                                    ngbTooltip="Desactivar afiliado (estatus en listado)" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusAfiliadoId === row.data.id"></i>
-                                    <i class="fa fa-arrow-down" *ngIf="procesandoEstatusAfiliadoId !== row.data.id"></i>
-                                </button>
-                            </ng-container>
-                            <!-- POST /afiliados/{id}/desbloquear — AfiliadosService (bloqueo de monederos; no es el PATCH de estatus) -->
-                            
-                        </div>
-
-                        <div *dxTemplate="let f of 'est'">
-                            <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
-                                Activo
-                            </span>
-                            <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
-                                Inactivo
-                            </span>
-                        </div>
-                    </dx-data-grid>
+                (onOptionChanged)="onGridOptionChanged($event)">
+                <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+                <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+                <dxo-load-panel [enabled]="false"></dxo-load-panel>
+                <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
+                <dxo-toolbar>
+                    <dxi-item name="groupPanel" location="before"></dxi-item>
+                    <dxi-item location="after" template="tbContraer"></dxi-item>
+                    <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                    <dxi-item name="searchPanel" location="after"></dxi-item>
+                </dxo-toolbar>
+                <div *dxTemplate="let t of 'tbContraer'">
+                    <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                        ngbTooltip="Abrir o cerrar grupos" placement="top">
+                        <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span
+                            class="ap-tool-label">Contraer Grid</span>
+                    </button>
                 </div>
-            
-  </section>
+                <div *dxTemplate="let t of 'tbRestablecer'">
+                    <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                        ngbTooltip="Quitar agrupación y recargar" placement="top">
+                        <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+                            class="ap-tool-label">Restablecer</span>
+                    </button>
+                </div>
+                <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+                <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string"
+                    [width]="350"></dxi-column>
+                <dxi-column dataField="nombreCompleto" caption="Nombre Completo" alignment="center" dataType="string"
+                    cellTemplate="nombreCumpleTemplate" [width]="250"></dxi-column>
+                <dxi-column dataField="numeroIdentificacion" caption="Número Identificación" alignment="center" [width]="220"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="nombreEstatusAfiliado" caption="Estatus Afiliado" alignment="center"
+                    dataType="string" cellTemplate="estatusAfiliadoTpl"></dxi-column>
+                    <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string" [width]="250"></dxi-column>
+                <dxi-column dataField="email" caption="Email" alignment="center" dataType="string" [width]="250"></dxi-column>
+                <dxi-column dataField="telefonoCelular" caption="Teléfono" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="sexoTexto" caption="Sexo" alignment="center" dataType="string"></dxi-column>
+                <dxi-column dataField="fechaNacimientoFormateada" caption="Fecha Nacimiento" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="nombreTipoIdentificacion" caption="Tipo Identificación" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est"
+                    dataType="string" [width]="100"></dxi-column>
+                <dxi-column dataField="fechaCreacionFormateada" caption="Fecha Creación" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="fechaActualizacionFormateada" caption="Fecha Actualización" alignment="center"
+                    dataType="string"></dxi-column>
+
+                <!-- Columnas ocultas para búsqueda -->
+                <dxi-column dataField="nombre" caption="Nombre" dataType="string" [visible]="false"></dxi-column>
+                <dxi-column dataField="apellidoPaterno" caption="Apellido Paterno" dataType="string"
+                    [visible]="false"></dxi-column>
+                <dxi-column dataField="apellidoMaterno" caption="Apellido Materno" dataType="string"
+                    [visible]="false"></dxi-column>
+                <dxi-column dataField="nombreComercialSala" caption="Nombre Comercial Sala" dataType="string"
+                    [visible]="false"></dxi-column>
+
+                <div *dxTemplate="let row of 'nombreCumpleTemplate'" class="acn"
+                    [class.acn--hoy]="esCumpleaneroHoy(row.data)">
+                    <span class="acn-nombre">
+                        <i class="fas fa-crown acn-crown" *ngIf="esCumpleaneroHoy(row.data)"></i>
+                        {{ row.data.nombreCompleto }}
+                    </span>
+                    <span class="acn-ribbon" *ngIf="esCumpleaneroHoy(row.data)">
+                        <i class="fas fa-birthday-cake"></i>
+                        ¡Cumple {{ getEdadDesdeFechaNacimiento(row.data.fechaNacimiento) }} hoy!
+                    </span>
+                    <span class="acn-mes" *ngIf="modoLista === 'cumpleaneros' && !esCumpleaneroHoy(row.data)">
+                        <i class="fas fa-calendar-day"></i>
+                        {{ formatearFecha(row.data.fechaNacimiento) }} · {{
+                        getEdadDesdeFechaNacimiento(row.data.fechaNacimiento) }}
+                    </span>
+                </div>
+
+                <div *dxTemplate="let row of 'estatusAfiliadoTpl'" class="d-flex justify-content-center">
+                    <span class="st-tag" [attr.data-tono]="obtenerClaseEstatusAfiliado(row.data)">
+                        <span class="st-tag-dot" aria-hidden="true"></span>
+                        <span class="st-tag-text">{{ sinRegistro(row.data?.nombreEstatusAfiliado ||
+                            row.data?.estatusAfiliado?.nombre) }}</span>
+                    </span>
+                </div>
+
+                <div *dxTemplate="let row of 'Acciones'"
+                    class="d-flex flex-wrap gap-2 justify-content-center align-items-center">
+                    <!-- Afiliado inactivo (estatus 0): solo se muestra el botón de activar -->
+                    <ng-container *ngIf="row.data.estatus !== 0">
+                    <ng-container>
+                        <button valueExpr="id" id="actualizarButton" class="btnAcciones btnAcciones--editar"
+                            (click)="actualizarAfiliado(row.data.id)" ngbTooltip="Editar afiliado" placement="top">
+                            <i class="fa fa-edit"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container>
+                        <button type="button" id="resumenAfiliadoButton" class="btnAcciones btnAcciones--resumen"
+                            (click)="verResumenAfiliado(row.data)" ngbTooltip="Ver resumen del afiliado"
+                            placement="top">
+                            <i class="fa fa-id-card"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container>
+                        <button type="button" id="monederosAfiliadoButton" class="btnAcciones btnAcciones--monederos"
+                            (click)="verMonederosAfiliado(row.data)" ngbTooltip="Ver monederos del afiliado"
+                            placement="top">
+                            <i class="fa fa-wallet"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container>
+                        <button type="button" id="nivelVipAfiliadoButton" class="btnAcciones btnAcciones--nivel-vip"
+                            (click)="abrirModalNivelVipAfiliado(row.data)" ngbTooltip="Actualizar nivel VIP"
+                            placement="top">
+                            <i class="fas fa-crown"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container *ngIf="!esAfiliadoBloqueado(row.data)">
+                        <button type="button" id="bloquearAfiliadoButton" class="btnAcciones btnAcciones--bloquear"
+                            (click)="abrirModalBloquearAfiliado(row.data)" ngbTooltip="Bloquear afiliado y monederos"
+                            placement="top">
+                            <i class="fa fa-ban"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container>
+                        <button *ngIf="esAfiliadoBloqueado(row.data)" type="button" id="pinButton"
+                            class="btnAcciones btnAcciones--desbloquear" (click)="desbloquearAfiliado(row.data)"
+                            [disabled]="procesandoDesbloqueoAfiliadoId === row.data.id"
+                            ngbTooltip="Desbloquear afiliado y monederos" placement="top">
+                            <i class="fa fa-spinner fa-spin" *ngIf="procesandoDesbloqueoAfiliadoId === row.data.id"></i>
+                            <i class="fa fa-unlock" *ngIf="procesandoDesbloqueoAfiliadoId !== row.data.id"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container *ngIf="puedeRegistrarAutoexclusion(row.data)">
+                        <button type="button" id="autoexclusionAfiliadoButton"
+                            class="btnAcciones btnAcciones--autoexclusion"
+                            (click)="abrirModalAutoexclusionAfiliado(row.data)"
+                            ngbTooltip="Registrar autoexclusión (juego responsable)" placement="top">
+                            <i class="fa fa-hand-paper"></i>
+                        </button>
+                    </ng-container>
+                    <ng-container *ngIf="!puedeRegistrarAutoexclusion(row.data)">
+                        <button type="button" id="cancelarAutoexclusionButton"
+                            class="btnAcciones btnAcciones--cancelar-autoexclusion"
+                            (click)="cancelarAutoexclusionAfiliado(row.data)"
+                            ngbTooltip="Cancelar autoexclusión (tras fecha de fin del periodo)" placement="top">
+                            <i class="fas fa-calendar-times"></i>
+                        </button>
+                    </ng-container>
+                    </ng-container>
+                    <!-- PATCH /afiliados/estatus/{id} — AfiliadosEstatusService (mismo patrón que zonas, máquinas, etc.) -->
+
+                    <ng-container>
+                        <button *ngIf="row.data.estatus === 0" type="button" id="activarAfiliadoButton"
+                            class="act-solo" (click)="activarAfiliado(row.data)"
+                            [disabled]="procesandoEstatusAfiliadoId === row.data.id">
+                            <span class="act-solo-ico">
+                                <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusAfiliadoId === row.data.id"></i>
+                                <i class="fas fa-power-off" *ngIf="procesandoEstatusAfiliadoId !== row.data.id"></i>
+                            </span>
+                            <span class="act-solo-txt">
+                                <b>Activar Afiliado</b>
+                                <small>Dado De Baja</small>
+                            </span>
+                        </button>
+                        <button *ngIf="row.data.estatus === 1" type="button" id="deleteButton"
+                            class="btnAcciones btnAcciones--desactivar" (click)="desactivar(row.data)"
+                            [disabled]="procesandoEstatusAfiliadoId === row.data.id"
+                            ngbTooltip="Desactivar afiliado (estatus en listado)" placement="top">
+                            <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusAfiliadoId === row.data.id"></i>
+                            <i class="fa fa-arrow-down" *ngIf="procesandoEstatusAfiliadoId !== row.data.id"></i>
+                        </button>
+                    </ng-container>
+                    <!-- POST /afiliados/{id}/desbloquear — AfiliadosService (bloqueo de monederos; no es el PATCH de estatus) -->
+
+                </div>
+
+                <div *dxTemplate="let f of 'est'">
+                    <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
+                        Activo
+                    </span>
+                    <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
+                        Inactivo
+                    </span>
+                </div>
+            </dx-data-grid>
+        </div>
+
+    </section>
 </div>
 
 
@@ -338,8 +329,8 @@
                     <span class="field-label text-white">Texto</span>
                     <div class="input-sleek">
                         <i class="fas fa-font"></i>
-                        <input type="text" class="sleek-control" placeholder="Texto libre"
-                            [(ngModel)]="filtroTexto" [ngModelOptions]="{standalone: true}">
+                        <input type="text" class="sleek-control" placeholder="Texto libre" [(ngModel)]="filtroTexto"
+                            [ngModelOptions]="{standalone: true}">
                         <span class="sleek-line"></span>
                     </div>
                 </label>
@@ -349,15 +340,15 @@
                     <span class="field-label text-white">Nombre</span>
                     <div class="input-sleek">
                         <i class="fas fa-user"></i>
-                        <input type="text" class="sleek-control" placeholder="Nombre"
-                            [(ngModel)]="filtroNombre" [ngModelOptions]="{standalone: true}">
+                        <input type="text" class="sleek-control" placeholder="Nombre" [(ngModel)]="filtroNombre"
+                            [ngModelOptions]="{standalone: true}">
                         <span class="sleek-line"></span>
                     </div>
                 </label>
             </div>
             <div class="col-12 col-md-6">
                 <label class="field">
-                    <span class="field-label text-white">Apellido paterno</span>
+                    <span class="field-label text-white">Apellido Paterno</span>
                     <div class="input-sleek">
                         <i class="fas fa-user"></i>
                         <input type="text" class="sleek-control" placeholder="Apellido paterno"
@@ -368,7 +359,7 @@
             </div>
             <div class="col-12 col-md-6">
                 <label class="field">
-                    <span class="field-label text-white">Apellido materno</span>
+                    <span class="field-label text-white">Apellido Materno</span>
                     <div class="input-sleek">
                         <i class="fas fa-user"></i>
                         <input type="text" class="sleek-control" placeholder="Apellido materno"
@@ -379,7 +370,7 @@
             </div>
             <div class="col-12 col-md-6">
                 <label class="field">
-                    <span class="field-label text-white">Número de identificación</span>
+                    <span class="field-label text-white">Número De Identificación</span>
                     <div class="input-sleek">
                         <i class="fas fa-id-card"></i>
                         <input type="text" class="sleek-control" placeholder="Para filtrar en grid"
@@ -391,17 +382,11 @@
             <div class="col-12 col-md-6">
                 <label class="field">
                     <span class="field-label text-white">Sala</span>
-                    <div class="input-sleek input-sleek--select">
-                        <i class="fas fa-door-open"></i>
-                        <select class="sleek-control sleek-control--select" [(ngModel)]="filtroIdSala"
-                            [ngModelOptions]="{standalone: true}">
-                            <option [ngValue]="null">Todas</option>
-                            <option *ngFor="let s of salasParaFiltro" [ngValue]="s.id">
-                                {{ s.nombreSala || s.nombreComercialSala || ('Sala ' + s.id) }}
-                            </option>
-                        </select>
-                        <span class="sleek-line"></span>
-                    </div>
+                    <dx-select-box [dataSource]="salasParaFiltro" [displayExpr]="textoSalaFiltro" valueExpr="id"
+                        [(ngModel)]="filtroIdSala" [ngModelOptions]="{ standalone: true }" placeholder="Todas"
+                        [searchEnabled]="true" searchMode="contains" [showClearButton]="true"
+                        class="dx-select-box-custom dx-ico dx-ico--sala">
+                    </dx-select-box>
                 </label>
             </div>
         </div>
@@ -411,463 +396,533 @@
             <i class="fas fa-times"></i><span>Cancelar</span>
         </button>
         <button type="button" class="btn-alt btn-alt--success" (click)="aplicarBusquedaFiltrosDesdeModal()">
-            <i class="fas fa-filter"></i><span>Aplicar búsqueda al grid</span>
+            <i class="fas fa-filter"></i><span>Aplicar Búsqueda Al Grid</span>
         </button>
     </div>
 </ng-template>
 
 <!-- Modal resumen afiliado — GET /afiliados/{id}/resumen -->
 <ng-template #modalResumenAfiliado let-modal>
-    <div class="modal-header modal-header-info-afiliados">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fa fa-id-card"></i>
-                <span>Resumen del afiliado</span>
-            </h5>
-            <!-- <span class="historial-chip" *ngIf="resumenAfiliadoEtiqueta">
-                <i class="fas fa-user"></i>
-                <span><b>{{ resumenAfiliadoEtiqueta }}</b></span>
-            </span> -->
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="header-badge">
-                {{ resumenAfiliadoData?.monederos ?? 0 }} monedero{{ (resumenAfiliadoData?.monederos ?? 0) !== 1 ? 's' : '' }}
-            </span>
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalResumenAfiliado()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-accion-body--resumen-afiliado">
-        <!-- <div class="modal-afiliado-nombre-autoexclusion" *ngIf="resumenAfiliadoEtiqueta">
-            {{ resumenAfiliadoEtiqueta }}
-        </div> -->
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fa fa-id-card"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Resumen Del Afiliado</h5>
+                    <span class="am-desc">Saldos, actividad del mes, promociones y juego responsable</span>
+                    <span class="am-sub" *ngIf="resumenAfiliadoData?.afiliado?.nombreCompleto"><i class="fas fa-user"></i>{{ resumenAfiliadoData?.afiliado?.nombreCompleto }}</span>
+                </div>
+                <span class="am-chip">
+                    <i class="fas fa-wallet"></i>
+                    {{ resumenAfiliadoData?.monederos ?? 0 }} monedero{{ (resumenAfiliadoData?.monederos ?? 0) !== 1 ? 's' : '' }}
+                </span>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalResumenAfiliado()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
 
-        <div class="resumen-afiliado-loading" *ngIf="resumenAfiliadoCargando">
-            <i class="fas fa-spinner fa-spin"></i>
-            <span>Cargando resumen del afiliado...</span>
-        </div>
+        <div class="am-body am-body--flush">
+            <div class="am-loading" *ngIf="resumenAfiliadoCargando">
+                <span class="am-spinner"></span>
+                <span>Cargando resumen del afiliado...</span>
+            </div>
 
-        <ng-container *ngIf="!resumenAfiliadoCargando">
-            <div class="resumen-afiliado-modal" *ngIf="resumenAfiliadoData as payload; else resumenSinDatos">
-                <section class="resumen-afiliado-card resumen-afiliado-card--principal">
-                    <div class="resumen-afiliado-card__header">
-                        <div class="resumen-afiliado-card__title-wrap">
-                            <h3 class="resumen-afiliado-card__title">{{ safeText(payload?.afiliado?.nombreCompleto) }}</h3>
-                            <p class="resumen-afiliado-card__subtitle">
-                                ID {{ safeText(payload?.afiliado?.id, '—') }} ·
-                                No. identificación {{ safeText(payload?.afiliado?.numeroIdentificacion, '—') }}
-                            </p>
+            <ng-container *ngIf="!resumenAfiliadoCargando">
+                <div class="ar" *ngIf="resumenAfiliadoData as payload; else resumenSinDatos">
+
+                    <!-- ===== Columna del perfil ===== -->
+                    <aside class="ar-side">
+                        <div class="ar-avatar">
+                            <span class="ar-avatar-ring"></span>
+                            <span class="ar-avatar-core">{{ iniciales(safeText(payload?.afiliado?.nombreCompleto, '')) || '?' }}</span>
+                            <span class="ar-avatar-dot"
+                                [class.ar-avatar-dot--ok]="(safeText(payload?.afiliado?.estatus, '') | lowercase) === 'activo'"></span>
                         </div>
-                        <span class="resumen-afiliado-card__badge"
-                            [ngClass]="(safeText(payload?.afiliado?.estatus, 'Sin estatus') | lowercase) === 'activo' ? 'is-activo' : 'is-inactivo'">
-                            {{ safeText(payload?.afiliado?.estatus, 'Sin estatus') }}
+                        <h3 class="ar-name">{{ safeText(payload?.afiliado?.nombreCompleto) }}</h3>
+                        <span class="am-status"
+                            [class.am-status--ok]="(safeText(payload?.afiliado?.estatus, 'Sin estatus') | lowercase) === 'activo'">
+                            <span class="am-status-dot"></span>{{ safeText(payload?.afiliado?.estatus, 'Sin estatus') }}
                         </span>
-                    </div>
-                    <div class="resumen-afiliado-grid resumen-afiliado-grid--mini">
-                        <div class="resumen-item"><span class="label">Edad</span><span class="value">{{ safeText(payload?.afiliado?.edad, '0') }}</span></div>
-                        <div class="resumen-item"><span class="label">Nivel VIP</span><span class="value">{{ safeText(payload?.afiliado?.nivelVIP, 'Sin nivel VIP') }}</span></div>
-                        <div class="resumen-item"><span class="label">Correo</span><span class="value">{{ safeText(payload?.afiliado?.email) }}</span></div>
-                        <div class="resumen-item"><span class="label">Teléfono</span><span class="value">{{ safeText(payload?.afiliado?.telefono) }}</span></div>
-                        <div class="resumen-item"><span class="label">Monederos</span><span class="value">{{ toNumber(payload?.monederos) }}</span></div>
-                    </div>
-                </section>
 
-                <div class="resumen-afiliado-grid resumen-afiliado-grid--cards">
-                    <section class="resumen-afiliado-card">
-                        <h4 class="resumen-afiliado-card__section-title"><i class="fas fa-wallet"></i> Saldos</h4>
-                        <div class="resumen-afiliado-grid resumen-afiliado-grid--mini">
-                            <div class="resumen-item"><span class="label">Efectivo total</span><span class="value">{{ toMoney(payload?.saldos?.efectivoTotal) }}</span></div>
-                            <div class="resumen-item"><span class="label">Promocional total</span><span class="value">{{ toMoney(payload?.saldos?.promocionalTotal) }}</span></div>
-                            <div class="resumen-item"><span class="label">Puntos disponibles</span><span class="value">{{ toNumber(payload?.saldos?.puntosDisponibles) }}</span></div>
-                            <div class="resumen-item"><span class="label">Total jugable</span><span class="value">{{ toMoney(payload?.saldos?.totalJugable) }}</span></div>
-                        </div>
-                    </section>
-
-                    <section class="resumen-afiliado-card">
-                        <h4 class="resumen-afiliado-card__section-title"><i class="fas fa-chart-line"></i> Actividad del mes</h4>
-                        <div class="resumen-afiliado-grid resumen-afiliado-grid--mini">
-                            <div class="resumen-item"><span class="label">Visitas</span><span class="value">{{ toNumber(payload?.actividadMes?.visitas) }}</span></div>
-                            <div class="resumen-item"><span class="label">Horas jugadas</span><span class="value">{{ toNumber(payload?.actividadMes?.horasJugadas) }}</span></div>
-                            <div class="resumen-item"><span class="label">Total apuestas</span><span class="value">{{ toMoney(payload?.actividadMes?.totalApuestas) }}</span></div>
-                            <div class="resumen-item"><span class="label">Total ganancias</span><span class="value">{{ toMoney(payload?.actividadMes?.totalGanancias) }}</span></div>
-                            <div class="resumen-item"><span class="label">Neto bruto</span><span class="value">{{ toMoney(payload?.actividadMes?.netoBruto) }}</span></div>
-                        </div>
-                    </section>
-
-                    <section class="resumen-afiliado-card">
-                        <h4 class="resumen-afiliado-card__section-title"><i class="fas fa-gift"></i> Promociones</h4>
-                        <div class="resumen-afiliado-grid resumen-afiliado-grid--mini">
-                            <div class="resumen-item"><span class="label">Activas</span><span class="value">{{ toNumber(payload?.promociones?.activas) }}</span></div>
-                            <div class="resumen-item"><span class="label">Completadas</span><span class="value">{{ toNumber(payload?.promociones?.completadas) }}</span></div>
-                            <div class="resumen-item"><span class="label">Canceladas</span><span class="value">{{ toNumber(payload?.promociones?.canceladas) }}</span></div>
-                        </div>
-                    </section>
-
-                    <section class="resumen-afiliado-card">
-                        <h4 class="resumen-afiliado-card__section-title"><i class="fas fa-shield-alt"></i> Juego responsable</h4>
-                        <div class="resumen-afiliado-card__autoexclusion is-warning" *ngIf="payload?.autoexclusion; else sinAutoexclusion">
-                            <i class="fas fa-hand-paper"></i>
+                        <div class="ar-vip">
+                            <span class="ar-vip-ico"><i class="fas fa-crown"></i></span>
                             <div>
-                                <div class="resumen-afiliado-card__autoexclusion-title">Autoexclusión vigente</div>
-                                <div class="resumen-afiliado-card__autoexclusion-text">{{ payload?.autoexclusion | json }}</div>
+                                <span>Nivel VIP</span>
+                                <b>{{ safeText(payload?.afiliado?.nivelVIP, 'Sin nivel VIP') }}</b>
                             </div>
                         </div>
-                        <ng-template #sinAutoexclusion>
-                            <div class="resumen-afiliado-card__autoexclusion is-ok">
-                                <i class="fas fa-check-circle"></i>
-                                <div>
-                                    <div class="resumen-afiliado-card__autoexclusion-title">Sin autoexclusión activa</div>
-                                    <div class="resumen-afiliado-card__autoexclusion-text">
-                                        El afiliado no tiene periodos de autoexclusión vigentes.
+
+                        <div class="ar-mini">
+                            <div><b>{{ safeText(payload?.afiliado?.edad, '0') }}</b><span>años</span></div>
+                            <div><b>{{ toNumber(payload?.monederos) }}</b><span>monederos</span></div>
+                            <div><b>{{ toNumber(payload?.saldos?.puntosDisponibles) }}</b><span>puntos</span></div>
+                        </div>
+
+                        <ul class="ar-contact">
+                            <li><i class="fas fa-hashtag"></i><span>ID</span><b>{{ safeText(payload?.afiliado?.id, '—') }}</b></li>
+                            <li><i class="fas fa-id-badge"></i><span>Identificación</span><b>{{ safeText(payload?.afiliado?.numeroIdentificacion, '—') }}</b></li>
+                            <li><i class="fas fa-envelope"></i><span>Correo</span><b>{{ safeText(payload?.afiliado?.email) }}</b></li>
+                            <li><i class="fas fa-phone"></i><span>Teléfono</span><b>{{ safeText(payload?.afiliado?.telefono) }}</b></li>
+                        </ul>
+                    </aside>
+
+                    <!-- ===== Contenido ===== -->
+                    <div class="ar-main">
+                        <!-- Total jugable + composición -->
+                        <section class="ar-balance">
+                            <div class="ar-donut" [style.background]="donaSaldos(payload)">
+                                <div class="ar-donut-hole">
+                                    <span>Efectivo</span>
+                                    <b>{{ pctEfectivo(payload) }}%</b>
+                                </div>
+                            </div>
+                            <div class="ar-balance-txt">
+                                <span class="ar-kicker"><i class="fas fa-coins"></i>Total Jugable</span>
+                                <strong class="ar-big">{{ toMoney(payload?.saldos?.totalJugable) }}</strong>
+                                <div class="ar-legend">
+                                    <div class="ar-legend-row">
+                                        <i class="ar-sw ar-sw--efe"></i><span>Efectivo</span>
+                                        <b>{{ toMoney(payload?.saldos?.efectivoTotal) }}</b>
+                                    </div>
+                                    <div class="ar-legend-row">
+                                        <i class="ar-sw ar-sw--pro"></i><span>Promocional</span>
+                                        <b>{{ toMoney(payload?.saldos?.promocionalTotal) }}</b>
                                     </div>
                                 </div>
                             </div>
-                        </ng-template>
-                    </section>
-                </div>
-            </div>
-        </ng-container>
+                        </section>
 
-        <ng-template #resumenSinDatos>
-            <div class="resumen-afiliado-empty">
-                <i class="fas fa-inbox"></i>
-                <span>No hay información disponible para este afiliado.</span>
-            </div>
-        </ng-template>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalResumenAfiliado()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+                        <!-- Pestañas -->
+                        <nav class="ar-tabs" role="tablist">
+                            <span class="ar-tabs-ind" [attr.data-pos]="resumenTab"></span>
+                            <button type="button" role="tab" [class.on]="resumenTab === 'actividad'" (click)="resumenTab = 'actividad'">
+                                <i class="fas fa-chart-line"></i><span>Actividad</span>
+                            </button>
+                            <button type="button" role="tab" [class.on]="resumenTab === 'promos'" (click)="resumenTab = 'promos'">
+                                <i class="fas fa-gift"></i><span>Promociones</span>
+                            </button>
+                            <button type="button" role="tab" [class.on]="resumenTab === 'jr'" (click)="resumenTab = 'jr'">
+                                <i class="fas fa-shield-alt"></i><span>Juego Responsable</span>
+                            </button>
+                        </nav>
+
+                        <!-- Actividad del mes -->
+                        <section class="ar-pane" *ngIf="resumenTab === 'actividad'">
+                            <div class="ar-metrics">
+                                <div class="ar-metric">
+                                    <i class="fas fa-door-open"></i>
+                                    <b>{{ toNumber(payload?.actividadMes?.visitas) }}</b><span>visitas</span>
+                                </div>
+                                <div class="ar-metric">
+                                    <i class="fas fa-clock"></i>
+                                    <b>{{ toNumber(payload?.actividadMes?.horasJugadas) }}</b><span>horas jugadas</span>
+                                </div>
+                                <div class="ar-metric">
+                                    <i class="fas fa-stopwatch"></i>
+                                    <b>{{ horasPorVisita(payload) }}</b><span>horas por visita</span>
+                                </div>
+                            </div>
+
+                            <div class="ar-bars">
+                                <div class="ar-bar">
+                                    <div class="ar-bar-head"><span><i class="fas fa-dice"></i>Total Apuestas</span><b>{{ toMoney(payload?.actividadMes?.totalApuestas) }}</b></div>
+                                    <div class="ar-bar-track"><span class="ar-bar-fill ar-bar-fill--a" [style.width.%]="barra(payload, 'apuestas')"></span></div>
+                                </div>
+                                <div class="ar-bar">
+                                    <div class="ar-bar-head"><span><i class="fas fa-trophy"></i>Total Ganancias</span><b>{{ toMoney(payload?.actividadMes?.totalGanancias) }}</b></div>
+                                    <div class="ar-bar-track"><span class="ar-bar-fill ar-bar-fill--g" [style.width.%]="barra(payload, 'ganancias')"></span></div>
+                                </div>
+                            </div>
+
+                            <div class="ar-neto" [class.ar-neto--neg]="numero(payload?.actividadMes?.netoBruto) < 0">
+                                <span class="ar-neto-ico">
+                                    <i class="fas" [ngClass]="numero(payload?.actividadMes?.netoBruto) < 0 ? 'fa-arrow-down' : 'fa-arrow-up'"></i>
+                                </span>
+                                <div>
+                                    <span>Neto Bruto Del Mes</span>
+                                    <b>{{ toMoney(payload?.actividadMes?.netoBruto) }}</b>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Promociones -->
+                        <section class="ar-pane" *ngIf="resumenTab === 'promos'">
+                            <div class="ar-promo-top">
+                                <b>{{ totalPromos(payload) }}</b>
+                                <span>promociones en total</span>
+                            </div>
+                            <div class="ar-stack">
+                                <span class="ar-stack-a" [style.flex-grow]="numero(payload?.promociones?.activas)"></span>
+                                <span class="ar-stack-c" [style.flex-grow]="numero(payload?.promociones?.completadas)"></span>
+                                <span class="ar-stack-x" [style.flex-grow]="numero(payload?.promociones?.canceladas)"></span>
+                                <span class="ar-stack-0" *ngIf="!totalPromos(payload)"></span>
+                            </div>
+                            <ul class="ar-plist">
+                                <li class="ar-plist--a"><i></i><span>Activas</span><b>{{ toNumber(payload?.promociones?.activas) }}</b><em>{{ pctPromo(payload, 'activas') }}%</em></li>
+                                <li class="ar-plist--c"><i></i><span>Completadas</span><b>{{ toNumber(payload?.promociones?.completadas) }}</b><em>{{ pctPromo(payload, 'completadas') }}%</em></li>
+                                <li class="ar-plist--x"><i></i><span>Canceladas</span><b>{{ toNumber(payload?.promociones?.canceladas) }}</b><em>{{ pctPromo(payload, 'canceladas') }}%</em></li>
+                            </ul>
+                        </section>
+
+                        <!-- Juego responsable -->
+                        <section class="ar-pane" *ngIf="resumenTab === 'jr'">
+                            <div class="ar-shield" [class.ar-shield--warn]="payload?.autoexclusion">
+                                <span class="ar-shield-ico">
+                                    <i class="fas" [ngClass]="payload?.autoexclusion ? 'fa-hand-paper' : 'fa-shield-alt'"></i>
+                                </span>
+                                <div>
+                                    <b>{{ payload?.autoexclusion ? 'Autoexclusión vigente' : 'Sin autoexclusión activa' }}</b>
+                                    <span *ngIf="!payload?.autoexclusion">El afiliado no tiene periodos de autoexclusión vigentes.</span>
+                                    <span class="am-alert-json" *ngIf="payload?.autoexclusion">{{ payload?.autoexclusion | json }}</span>
+                                </div>
+                            </div>
+                            <ul class="ar-check">
+                                <li [class.ok]="(safeText(payload?.afiliado?.estatus, '') | lowercase) === 'activo'">
+                                    <i class="fas" [ngClass]="(safeText(payload?.afiliado?.estatus, '') | lowercase) === 'activo' ? 'fa-check' : 'fa-exclamation'"></i>
+                                    <span>Estatus Del Afiliado</span><b>{{ safeText(payload?.afiliado?.estatus, 'Sin estatus') }}</b>
+                                </li>
+                                <li [class.ok]="!payload?.autoexclusion">
+                                    <i class="fas" [ngClass]="payload?.autoexclusion ? 'fa-exclamation' : 'fa-check'"></i>
+                                    <span>Autoexclusión</span><b>{{ payload?.autoexclusion ? 'Vigente' : 'Ninguna' }}</b>
+                                </li>
+                                <li class="ok">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Horas Jugadas Este Mes</span><b>{{ toNumber(payload?.actividadMes?.horasJugadas) }}</b>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+            </ng-container>
+
+            <ng-template #resumenSinDatos>
+                <div class="am-empty">
+                    <span><i class="fas fa-inbox"></i></span>
+                    <p>No hay información disponible para este afiliado.</p>
+                </div>
+            </ng-template>
+        </div>
+
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalResumenAfiliado()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal monederos afiliado — GET /afiliados/{id}/monederos -->
 <ng-template #modalMonederosAfiliado let-modal>
-    <div class="modal-header modal-header-info-afiliados">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fa fa-wallet"></i>
-                <span>Monederos del afiliado</span>
-            </h5>
-            <!-- <span class="historial-chip" *ngIf="monederosAfiliadoEtiqueta">
-                <i class="fas fa-user"></i>
-                <span><b>{{ monederosAfiliadoEtiqueta }}</b></span>
-            </span> -->
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="header-badge">{{ monederosAfiliadoData.length }} monedero{{ monederosAfiliadoData.length !== 1 ? 's' : '' }}</span>
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalMonederosAfiliado()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="modal-afiliado-nombre-autoexclusion" *ngIf="monederosAfiliadoEtiqueta">
-            {{ monederosAfiliadoEtiqueta }}
-        </div>
-        <div class="resumen-afiliado-loading" *ngIf="monederosAfiliadoCargando">
-            <i class="fas fa-spinner fa-spin"></i>
-            <span>Cargando monederos...</span>
+    <div class="am am--info am--emerald">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fa fa-wallet"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Monederos Del Afiliado</h5>
+                    <span class="am-desc">Todos sus monederos con sus saldos</span>
+                    <span class="am-sub" *ngIf="monederosAfiliadoEtiqueta"><i class="fas fa-user"></i>{{ monederosAfiliadoEtiqueta }}</span>
+                </div>
+                <span class="am-chip">
+                    <i class="fas fa-layer-group"></i>
+                    {{ monederosAfiliadoData.length }} monedero{{ monederosAfiliadoData.length !== 1 ? 's' : '' }}
+                </span>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalMonederosAfiliado()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="am-body">
+            <div class="am-loading" *ngIf="monederosAfiliadoCargando">
+                <span class="am-spinner"></span>
+                <span>Cargando monederos...</span>
+            </div>
+
+            <ng-container *ngIf="!monederosAfiliadoCargando">
+                <ng-container *ngIf="monederosAfiliadoData.length; else monederosVacio">
+                    <!-- Totales -->
+                    <section class="mw-sum">
+                        <div class="mw-sum-main">
+                            <span><i class="fas fa-money-bill-wave"></i>Efectivo En Todos Sus Monederos</span>
+                            <strong>{{ toMoney(totalMonederos('saldoEfectivo')) }}</strong>
+                        </div>
+                        <div class="mw-sum-side">
+                            <div><span>Promocional</span><b>{{ toMoney(totalMonederos('saldoPromocional')) }}</b></div>
+                            <div><span>Puntos</span><b>{{ toNumber(totalMonederos('puntos')) }}</b></div>
+                            <div><span>Activos</span><b>{{ monederosActivos() }} / {{ monederosAfiliadoData.length }}</b></div>
+                        </div>
+                    </section>
+
+                    <!-- Reparto del efectivo -->
+                    <div class="mw-split" *ngIf="totalMonederos('saldoEfectivo') > 0">
+                        <span class="mw-split-lbl">Reparto Del Efectivo</span>
+                        <div class="mw-split-bar">
+                            <span *ngFor="let m of monederosAfiliadoData; let i = index" [style.flex-grow]="numero(m?.saldoEfectivo)"
+                                [attr.data-c]="i % 4" [title]="safeText(m?.numeroMonedero ?? m?.id ?? m?.numero, '—')"></span>
+                        </div>
+                    </div>
+
+                    <!-- Monederos -->
+                    <div class="mw-list">
+                        <article class="mw-row" *ngFor="let m of monederosAfiliadoData; let i = index" [style.--i]="i"
+                            [class.mw-row--main]="m?.esPrincipal">
+                            <div class="mw-card" [attr.data-c]="i % 4">
+                                <div class="mw-card-top">
+                                    <span class="mw-card-chip"></span>
+                                    <span class="mw-card-star" *ngIf="m?.esPrincipal"><i class="fas fa-star"></i>Principal</span>
+                                </div>
+                                <span class="mw-card-num">{{ safeText(m?.numeroMonedero ?? m?.id ?? m?.numero, '—') }}</span>
+                                <span class="mw-card-name">{{ monederosAfiliadoEtiqueta || 'Afiliado' }}</span>
+                            </div>
+                            <div class="mw-info">
+                                <span class="am-status"
+                                    [class.am-status--ok]="(safeText(m?.estatus ?? m?.nombreEstatus, '—') | lowercase) === 'activo'">
+                                    <span class="am-status-dot"></span>{{ safeText(m?.estatus ?? m?.nombreEstatus, '—') }}
+                                </span>
+                                <div class="mw-line">
+                                    <span><i class="fas fa-money-bill-wave"></i>Efectivo</span><b>{{ toMoney(m?.saldoEfectivo) }}</b>
+                                </div>
+                                <div class="mw-meter"><span [style.width.%]="pctDe(m?.saldoEfectivo, totalMonederos('saldoEfectivo'))"></span></div>
+                                <div class="mw-line">
+                                    <span><i class="fas fa-gift"></i>Promocional</span><b>{{ toMoney(m?.saldoPromocional) }}</b>
+                                </div>
+                                <div class="mw-line">
+                                    <span><i class="fas fa-star"></i>Puntos</span><b>{{ toNumber(m?.puntos) }}</b>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </ng-container>
+                <ng-template #monederosVacio>
+                    <div class="am-empty">
+                        <span><i class="fas fa-wallet"></i></span>
+                        <p>Este afiliado no tiene monederos registrados.</p>
+                    </div>
+                </ng-template>
+            </ng-container>
         </div>
 
-        <ng-container *ngIf="!monederosAfiliadoCargando">
-            <div class="monederos-resumen-tabla" *ngIf="monederosAfiliadoData.length; else monederosVacio">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Número</th>
-                            <th>Principal</th>
-                            <th>Estatus</th>
-                            <th>Efectivo</th>
-                            <th>Promocional</th>
-                            <th>Puntos</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let m of monederosAfiliadoData">
-                            <td>{{ safeText(m?.numeroMonedero ?? m?.id ?? m?.numero, '—') }}</td>
-                            <td>
-                                <span class="estado-pill" [ngClass]="m?.esPrincipal ? 'estado-pill--ok' : 'estado-pill--muted'">
-                                    {{ m?.esPrincipal ? 'Sí' : 'No' }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="estado-pill"
-                                    [ngClass]="(safeText(m?.estatus ?? m?.nombreEstatus, '—') | lowercase) === 'activo' ? 'estado-pill--ok' : 'estado-pill--warn'">
-                                    {{ safeText(m?.estatus ?? m?.nombreEstatus, '—') }}
-                                </span>
-                            </td>
-                            <td>{{ toMoney(m?.saldoEfectivo) }}</td>
-                            <td>{{ toMoney(m?.saldoPromocional) }}</td>
-                            <td>{{ toNumber(m?.puntos) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <ng-template #monederosVacio>
-                <div class="resumen-afiliado-empty">
-                    <i class="fas fa-wallet"></i>
-                    <span>Este afiliado no tiene monederos registrados.</span>
-                </div>
-            </ng-template>
-        </ng-container>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalMonederosAfiliado()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalMonederosAfiliado()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal cumpleañeros — GET /afiliados/cumpleaneros?tipo=hoy|mes -->
 <ng-template #modalCumpleanerosTipo let-modal>
-    <div class="modal-header modal-header-info-afiliados">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-birthday-cake"></i>
-                <span>Cumpleañeros</span>
-            </h5>
-            <span class="historial-chip">
-                <i class="fas fa-calendar-alt"></i>
-                <span><b>Selección de período</b></span>
-            </span>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <!-- <span class="header-badge">{{ cumpleanerosTipoSeleccion ? '1 seleccionado' : 'Sin selección' }}</span> -->
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalCumpleanerosTipo()">
+    <div class="am am--form am--amber">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-birthday-cake"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cumpleañeros</h5>
+                <span class="am-desc">Elige si ver los cumpleaños de hoy o de todo el mes</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalCumpleanerosTipo()">
                 <i class="fas fa-times"></i>
             </button>
+        </header>
+        <div class="am-fbody">
+            <div class="am-note">
+                <span class="am-note-ico"><i class="fas fa-info"></i></span>
+                <span>Selecciona si quieres ver afiliados que cumplen años hoy o durante el mes actual.</span>
+            </div>
+            <div class="am-opts">
+                <button type="button" class="am-opt" [class.am-opt--on]="cumpleanerosTipoSeleccion === 'hoy'"
+                    (click)="seleccionarTipoCumpleaneros('hoy')">
+                    <span class="am-opt-ico"><i class="fas fa-sun"></i></span>
+                    <span class="am-opt-txt"><b>Hoy</b><span>Cumpleañeros Del Día</span></span>
+                    <span class="am-opt-check"><i class="fas fa-check"></i></span>
+                </button>
+                <button type="button" class="am-opt" [class.am-opt--on]="cumpleanerosTipoSeleccion === 'mes'"
+                    (click)="seleccionarTipoCumpleaneros('mes')">
+                    <span class="am-opt-ico"><i class="fas fa-calendar-alt"></i></span>
+                    <span class="am-opt-txt"><b>Mes</b><span>Cumpleañeros Del Mes</span></span>
+                    <span class="am-opt-check"><i class="fas fa-check"></i></span>
+                </button>
+            </div>
         </div>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--info">
-            <i class="fas fa-info-circle"></i>
-            <span>Selecciona si quieres ver afiliados que cumplen años hoy o durante el mes actual.</span>
-        </div>
-        <p class="text-white-50 small mt-2 mb-3">Período</p>
-        <div class="cumpleaneros-tipo-row">
-            <button type="button" class="cumpleaneros-tipo-card"
-                [class.cumpleaneros-tipo-card--selected]="cumpleanerosTipoSeleccion === 'hoy'"
-                (click)="seleccionarTipoCumpleaneros('hoy')">
-                <span class="cumpleaneros-tipo-card__icon"><i class="fas fa-sun"></i></span>
-                <span class="cumpleaneros-tipo-card__label">Hoy</span>
-                <span class="cumpleaneros-tipo-card__hint">Cumpleañeros del día</span>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalCumpleanerosTipo()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
             </button>
-            <button type="button" class="cumpleaneros-tipo-card"
-                [class.cumpleaneros-tipo-card--selected]="cumpleanerosTipoSeleccion === 'mes'"
-                (click)="seleccionarTipoCumpleaneros('mes')">
-                <span class="cumpleaneros-tipo-card__icon"><i class="fas fa-calendar-alt"></i></span>
-                <span class="cumpleaneros-tipo-card__label">Mes</span>
-                <span class="cumpleaneros-tipo-card__hint">Cumpleañeros del mes</span>
+            <button type="button" class="am-btn am-btn--main" (click)="confirmarCumpleanerosTipo()">
+                <i class="fas fa-birthday-cake"></i><span>Ver Listado</span>
             </button>
-        </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalCumpleanerosTipo()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--cumpleaneros-tipo" (click)="confirmarCumpleanerosTipo()">
-            <i class="fas fa-birthday-cake"></i><span>Ver listado</span>
-        </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal bloquear afiliado — POST /afiliados/{id}/bloquear -->
 <ng-template #modalBloquearAfiliado let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--bloquear-afiliado">
-        <div class="modal-title-stack">
-            <h5 class="modal-title">
-                <i class="fas fa-ban"></i>
-                <span>Bloquear Afiliado</span>
-            </h5>
-            <span class="modal-title-subtext" *ngIf="afiliadoBloqueoEtiqueta">
-                {{ afiliadoBloqueoEtiqueta }}
-            </span>
-        </div>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalBloquearAfiliado()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-shield-alt"></i>
-            <span>Bloquea al afiliado y todos sus monederos. Debes indicar motivo y fecha fin (formato AAAA-MM-DD).</span>
-        </div>
-        <div class="row g-3 mt-1">
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                        <i class="fas fa-comment-alt"></i>
-                        <input type="text" class="sleek-control" name="bloqueoMotivo" maxlength="500"
-                            placeholder="Ej. Comportamiento inapropiado en sala"
-                            [(ngModel)]="bloqueoMotivo" [ngModelOptions]="{standalone: true}" autocomplete="off">
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
+    <div class="am am--form am--red">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-ban"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Bloquear Afiliado</h5>
+                <span class="am-desc">Bloquea al afiliado y todos sus monederos hasta que se desbloquee</span>
+                <span class="am-sub" *ngIf="afiliadoBloqueoEtiqueta"><i class="fas fa-user"></i>{{ afiliadoBloqueoEtiqueta }}</span>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Fecha fin de bloqueo <span class="field-req" aria-hidden="true">*</span></span>
-                    <dx-date-box
-                        type="date"
-                        displayFormat="yyyy-MM-dd"
-                        dateSerializationFormat="yyyy-MM-dd"
-                        [(ngModel)]="bloqueoFechaFin"
-                        [min]="bloqueoFechaMin"
-                        [ngModelOptions]="{standalone: true}"
-                        [openOnFieldClick]="true"
-                        [inputAttr]="dateBoxAttr('bloqueo-fecha-fin')"
-                        class="dx-select-box-custom">
-                    </dx-date-box>
-                </label>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalBloquearAfiliado()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input type="text" class="sleek-control" name="bloqueoMotivo" maxlength="500"
+                                placeholder="Ej. Comportamiento inapropiado en sala" [(ngModel)]="bloqueoMotivo"
+                                [ngModelOptions]="{standalone: true}" autocomplete="off">
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Fecha Fin De Bloqueo <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-date-box type="date" displayFormat="yyyy-MM-dd" dateSerializationFormat="yyyy-MM-dd"
+                            [(ngModel)]="bloqueoFechaFin" [min]="bloqueoFechaMin" [ngModelOptions]="{standalone: true}"
+                            [openOnFieldClick]="true" [inputAttr]="dateBoxAttr('bloqueo-fecha-fin')"
+                            class="dx-select-box-custom dx-ico dx-ico--fecha">
+                        </dx-date-box>
+                    </label>
+                </div>
             </div>
+            <p class="am-hint"><i class="fas fa-shield-alt"></i><span>Bloquea al afiliado y todos sus monederos. Debes indicar motivo y fecha fin (formato AAAA-MM-DD).</span></p>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalBloquearAfiliado()"
-            [disabled]="bloqueoEnProceso">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--bloquear-afiliado" (click)="confirmarBloqueoAfiliado()"
-            [disabled]="bloqueoEnProceso">
-            <i class="fas fa-ban"></i><span>Bloquear</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalBloquearAfiliado()" [disabled]="bloqueoEnProceso">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="confirmarBloqueoAfiliado()" [disabled]="bloqueoEnProceso">
+                <i class="fas fa-ban"></i><span>Bloquear</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal autoexclusión — POST /afiliados/{id}/autoexclusion -->
 <ng-template #modalAutoexclusionAfiliado let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--autoexclusion-afiliado">
-        <div class="modal-title-stack">
-            <h5 class="modal-title">
-                <i class="fas fa-hand-paper"></i>
-                <span>Registrar autoexclusión</span>
-            </h5>
-            <span class="modal-title-subtext" *ngIf="afiliadoAutoexclusionEtiqueta">
-                {{ afiliadoAutoexclusionEtiqueta }}
-            </span>
-        </div>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalAutoexclusionAfiliado()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-shield-alt"></i>
-            <span>Programa de juego responsable. Debes enviar motivo, duración en días (mínimo 30) y observaciones.</span>
-        </div>
-        <div class="row g-3 mt-1">
-            <div class="col-12">
-                <label class="field">
-                    <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                        <i class="fas fa-comment-alt"></i>
-                        <input type="text" class="sleek-control" name="autoexclusionMotivo" maxlength="500"
-                            placeholder="Solicitud voluntaria del cliente por juego responsable"
-                            [(ngModel)]="autoexclusionMotivo" [ngModelOptions]="{standalone: true}" autocomplete="off">
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
+    <div class="am am--form am--orange">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-hand-paper"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Registrar Autoexclusión</h5>
+                <span class="am-desc">El afiliado pide no jugar por un periodo (juego responsable)</span>
+                <span class="am-sub" *ngIf="afiliadoAutoexclusionEtiqueta"><i class="fas fa-user"></i>{{ afiliadoAutoexclusionEtiqueta }}</span>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Duración (días) <span class="field-req" aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                        <i class="fas fa-calendar-day"></i>
-                        <input type="number" class="sleek-control" name="autoexclusionDuracionDias" min="30" step="1"
-                            placeholder="Ej. 180"
-                            [(ngModel)]="autoexclusionDuracionDias" [ngModelOptions]="{standalone: true}">
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalAutoexclusionAfiliado()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input type="text" class="sleek-control" name="autoexclusionMotivo" maxlength="500"
+                                placeholder="Solicitud voluntaria del cliente por juego responsable"
+                                [(ngModel)]="autoexclusionMotivo" [ngModelOptions]="{standalone: true}" autocomplete="off">
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Duración (Días) <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-calendar-day"></i>
+                            <input type="number" class="sleek-control" name="autoexclusionDuracionDias" min="30" step="1"
+                                placeholder="Ej. 180" [(ngModel)]="autoexclusionDuracionDias"
+                                [ngModelOptions]="{standalone: true}">
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Observaciones <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-sticky-note"></i>
+                            <input type="text" class="sleek-control" name="autoexclusionObservaciones" maxlength="500"
+                                placeholder="Cliente firmó formato de autoexclusión"
+                                [(ngModel)]="autoexclusionObservaciones" [ngModelOptions]="{standalone: true}"
+                                autocomplete="off">
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Observaciones <span class="field-req" aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                        <i class="fas fa-sticky-note"></i>
-                        <input type="text" class="sleek-control" name="autoexclusionObservaciones" maxlength="500"
-                            placeholder="Cliente firmó formato de autoexclusión"
-                            [(ngModel)]="autoexclusionObservaciones" [ngModelOptions]="{standalone: true}" autocomplete="off">
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
-            </div>
+            <p class="am-hint"><i class="fas fa-shield-alt"></i><span>Programa de juego responsable. Debes enviar motivo, duración en días (mínimo 30) y observaciones.</span></p>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalAutoexclusionAfiliado()"
-            [disabled]="autoexclusionEnProceso">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--autoexclusion-afiliado" (click)="confirmarAutoexclusionAfiliado()"
-            [disabled]="autoexclusionEnProceso">
-            <i class="fas fa-hand-paper"></i><span>Registrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalAutoexclusionAfiliado()" [disabled]="autoexclusionEnProceso">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="confirmarAutoexclusionAfiliado()" [disabled]="autoexclusionEnProceso">
+                <i class="fas fa-hand-paper"></i><span>Registrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal nivel VIP — POST /afiliados/{id}/nivel-vip -->
 <ng-template #modalNivelVipAfiliado let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--nivel-vip-afiliado">
-        <h5 class="modal-title">
-            <i class="fas fa-crown"></i>
-            <span>Actualizar nivel VIP</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalNivelVipAfiliado()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <p class="text-white-50 small mb-3" *ngIf="vipAfiliadoEtiqueta">
-            <strong class="text-white">{{ vipAfiliadoEtiqueta }}</strong>
-        </p>
-        <div class="form-indication form-indication--info">
-            <i class="fas fa-info-circle"></i>
-            <span>Actualización manual del nivel VIP. Indica el nivel y el motivo del cambio.</span>
-        </div>
-        <div class="row g-3 mt-1">
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Nivel VIP</span>
-                    <div class="input-sleek input-sleek--select">
-                        <i class="fas fa-layer-group"></i>
-                        <select class="sleek-control sleek-control--select" [(ngModel)]="vipIdNivelSeleccionado"
-                            [ngModelOptions]="{standalone: true}">
-                            <option [ngValue]="null">Selecciona…</option>
-                            <option *ngFor="let n of nivelesVipOpciones" [ngValue]="n.id">{{ n.text }}</option>
-                        </select>
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
+    <div class="am am--form am--gold">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-crown"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Actualizar Nivel VIP</h5>
+                <span class="am-desc">Cambia manualmente el nivel VIP del afiliado</span>
+                <span class="am-sub" *ngIf="vipAfiliadoEtiqueta"><i class="fas fa-user"></i>{{ vipAfiliadoEtiqueta }}</span>
             </div>
-            <div class="col-12 col-md-6">
-                <label class="field">
-                    <span class="field-label text-white">Motivo</span>
-                    <div class="input-sleek">
-                        <i class="fas fa-comment-alt"></i>
-                        <input type="text" class="sleek-control" placeholder="Ej. Cliente VIP por convenio corporativo"
-                            [(ngModel)]="vipMotivo" [ngModelOptions]="{standalone: true}">
-                        <span class="sleek-line"></span>
-                    </div>
-                </label>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalNivelVipAfiliado()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Nivel VIP</span>
+                        <dx-select-box [dataSource]="nivelesVipOpciones" [displayExpr]="'text'" valueExpr="id"
+                            [(ngModel)]="vipIdNivelSeleccionado" [ngModelOptions]="{ standalone: true }"
+                            placeholder="Selecciona…" [searchEnabled]="true" searchMode="contains" [showClearButton]="true"
+                            class="dx-select-box-custom dx-ico dx-ico--vip">
+                        </dx-select-box>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo</span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input type="text" class="sleek-control" placeholder="Ej. Cliente VIP por convenio corporativo"
+                                [(ngModel)]="vipMotivo" [ngModelOptions]="{standalone: true}">
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
             </div>
+            <p class="am-hint"><i class="fas fa-info"></i><span>Actualización manual del nivel VIP. Indica el nivel y el motivo del cambio.</span></p>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalNivelVipAfiliado()"
-            [disabled]="vipEnProceso">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--nivel-vip-afiliado" (click)="confirmarNivelVipAfiliado()"
-            [disabled]="vipEnProceso">
-            <i class="fas fa-crown"></i><span>Guardar nivel VIP</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalNivelVipAfiliado()" [disabled]="vipEnProceso">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="confirmarNivelVipAfiliado()" [disabled]="vipEnProceso">
+                <i class="fas fa-crown"></i><span>Guardar Nivel VIP</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
-
-<app-cargando [visible]="loading" texto="Cargando Afiliados"></app-cargando>

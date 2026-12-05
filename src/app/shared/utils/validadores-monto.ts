@@ -4,5 +4,5 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 export function dosDecimales(c: AbstractControl): ValidationErrors | null {
   const v = c.value;
   if (v === null || v === undefined || v === '') return null;
-  return /^d+(.d{1,2})?$/.test(String(v).trim()) ? null : { decimales: true };
+  return /^\d+(\.\d{1,2})?$/.test(String(v).trim()) ? null : { decimales: true };
 }

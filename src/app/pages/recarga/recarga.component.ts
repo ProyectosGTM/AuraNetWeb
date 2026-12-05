@@ -1,3 +1,5 @@
+import { catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 
 import { Component, OnInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
@@ -21,7 +23,7 @@ import { AccionesSeguridadService } from 'src/app/shared/services/acciones-segur
 @Component({
   selector: 'app-recarga',
   templateUrl: './recarga.component.html',
-  styleUrl: './recarga.component.scss',
+  styleUrls: ['./recarga.component.scss', './recarga-pos.scss'],
   animations: [fadeInRightAnimation, slideDownFadeAnimation, staggerFadeInAnimation],
 })
 export class RecargaComponent implements OnInit {
@@ -169,20 +171,32 @@ export class RecargaComponent implements OnInit {
   cargarListas() {
     forkJoin({
       cajas: this.cajasService.obtenerCajas(),
-      monederos: this.monederosService.obtenerMonederos()
+      monederos: this.monederosService.obtenerMonederos(),
+      turnos: this.turnosService.obtenerTurnosActivos().pipe(catchError(() => of(null)))
     }).subscribe({
       next: (responses) => {
         const cajasData = responses.cajas.data || [];
         // Para recarga mostramos todas las cajas activas (estatus 1 o 2)
-        const cajasDisponibles = cajasData.filter((c: any) => {
-          const estatus = Number(c.idEstatusCaja);
-          return estatus === 1 || estatus === 2;
-        });
-        this.listaCajas = cajasDisponibles.map((c: any) => ({
-          ...c,
-          id: Number(c.id),
-          text: `${c.codigo || ''} - ${c.nombre || ''}`.trim() || 'Caja sin nombre'
-        }));
+        // Cajas con turno abierto (GET /pos/turnos/activos), completadas con el catálogo de cajas
+        const rawT: any = (responses as any).turnos?.data ?? (responses as any).turnos ?? [];
+        const activos: any[] = Array.isArray(rawT) ? rawT : [];
+        const vistos = new Set<number>();
+        this.listaCajas = activos
+          .filter((x: any) => x?.caja?.id != null && !vistos.has(Number(x.caja.id)) && vistos.add(Number(x.caja.id)))
+          .map((x: any) => {
+            const cat = cajasData.find((c: any) => Number(c.id) === Number(x.caja.id)) || {};
+            const codigo = cat.codigo ?? x.caja.codigo ?? '';
+            const nombre = cat.nombre ?? x.caja.nombre ?? '';
+            return {
+              ...cat,
+              id: Number(x.caja.id),
+              codigo,
+              nombre,
+              nombreSala: cat.nombreSala ?? x.sala?.nombre,
+              cajero: x.cajero?.nombre,
+              text: [codigo, nombre].filter(Boolean).join(' - ') || 'Caja ' + x.caja.id
+            };
+          });
 
         this.listaMonederos = (responses.monederos.data || []).map((m: any) => {
           const nombreCompletoAfiliado = `${m?.nombreAfiliado || ''} ${m?.apellidoPaternoAfiliado || ''} ${m?.apellidoMaternoAfiliado || ''}`.trim() || 'Sin afiliado';
@@ -265,6 +279,15 @@ export class RecargaComponent implements OnInit {
       }
     }, 50);
   }
+
+  /** Fichas de monto rápido del POS VIP. */
+  fichasVip = [
+    { v: 100, t: '100', c: '#2f4fb5' },
+    { v: 500, t: '500', c: '#b3123f' },
+    { v: 1000, t: '1K', c: '#0e8a63' },
+    { v: 2000, t: '2K', c: '#6d3fd1' },
+    { v: 5000, t: '5K', c: '#b7791f' },
+  ];
 
   setMontoRapido(monto: number) {
     this.recargaForm.patchValue({ monto: monto });

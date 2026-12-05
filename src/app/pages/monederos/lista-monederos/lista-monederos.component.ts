@@ -113,6 +113,8 @@ export class ListaMonederosComponent {
   // Formulario para cambiar estatus de monedero
   cambiarEstatusForm: FormGroup;
   public listaEstatusMonederoOpciones: { id: number; text: string }[] = [];
+  /** Opciones del modal Cambiar Estatus sin el estatus actual del monedero */
+  public opcionesEstatusCambio: { id: number; text: string }[] = [];
   monederoSeleccionadoCambio: { numeroMonedero?: string; alias?: string } | null = null;
 
   // Formulario para traspaso
@@ -256,7 +258,7 @@ export class ListaMonederosComponent {
     this.pinVinculacion = '';
     this.cargarDispositivos();
     this.modalRef = this.modalService.open(this.modalDigital, {
-      size: 'lg', windowClass: 'modal-holder modal-monedero-digital', centered: true, backdrop: 'static', keyboard: true,
+      size: 'lg', windowClass: 'modal-holder modal-monedero-digital am-win', centered: true, backdrop: 'static', keyboard: true,
     });
     this.modalRef.result.finally(() => clearInterval(this.timerVinculacion));
   }
@@ -284,6 +286,16 @@ export class ListaMonederosComponent {
       .subscribe({
         next: async (r: any) => {
         await CargandoGlobal.terminar();
+          // El PIN fue correcto: aviso breve (3 s) y después se muestra el código
+          await Swal.fire({
+            title: '¡Código Generado!',
+            html: 'El PIN es correcto. Ahora el afiliado debe escribir este código en su app <b>AuraNet Wallet</b>.',
+            icon: 'success',
+            timer: 3000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            background: '#0d121d',
+          });
           this.vinculacion = r?.data ?? r;
           clearInterval(this.timerVinculacion);
           const tick = () => {
@@ -292,6 +304,7 @@ export class ListaMonederosComponent {
             if (this.segundosVinculacion <= 0) clearInterval(this.timerVinculacion);
           };
           tick();
+          this.segundosVinculacionTotal = this.segundosVinculacion || 1;
           this.timerVinculacion = setInterval(tick, 1000);
         },
         error: async (error) => {
@@ -306,6 +319,15 @@ export class ListaMonederosComponent {
         });
         },
       });
+  }
+
+  /** Solo presentación: total al generar el código y % restante para el anillo */
+  segundosVinculacionTotal = 1;
+  get pctVinculacion(): number {
+    return Math.max(0, Math.min(100, Math.round((this.segundosVinculacion / this.segundosVinculacionTotal) * 100)));
+  }
+  get telefonosActivos(): number {
+    return (this.dispositivosDigitales || []).filter((d: any) => !(d?.revocado || d?.estatus === 0)).length;
   }
 
   get cuentaRegresivaVinculacion(): string {
@@ -461,6 +483,9 @@ export class ListaMonederosComponent {
       numeroMonedero: rowData.numeroMonedero,
       alias: rowData.alias
     };
+    // No se ofrece el estatus que el monedero ya tiene
+    const actual = Number(rowData?.idEstatusMonedero);
+    this.opcionesEstatusCambio = this.listaEstatusMonederoOpciones.filter((o) => o.id !== actual);
     this.cambiarEstatusForm.patchValue({
       idMonedero: rowData.id,
       idEstatusMonedero: null,
@@ -468,7 +493,7 @@ export class ListaMonederosComponent {
     });
     this.modalRef = this.modalService.open(this.modalCambiarEstatus, {
       size: 'lg',
-      windowClass: 'modal-holder modal-cambiar-estatus',
+      windowClass: 'modal-holder modal-cambiar-estatus am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -549,7 +574,7 @@ export class ListaMonederosComponent {
         });
         this.modalRef = this.modalService.open(this.modalAjusteMonedero, {
           size: 'lg',
-          windowClass: 'modal-holder modal-ajuste-monedero',
+          windowClass: 'modal-holder modal-ajuste-monedero am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -635,12 +660,12 @@ export class ListaMonederosComponent {
         // Arriba del tope: pedir la segunda autorización y reenviar (§4).
         if (error?.codigo === 'AJUSTE_REQUIERE_AUTORIZACION') {
           this.requiereAutorizacionAjuste = true;
-          alertaTrasCargando({ title: 'Se Requiere Autorización', text: 'El ajuste supera el tope. Otro Gerente o Administrador debe capturar su usuario y contraseña.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
+          alertaTrasCargando({ title: '¡Se Requiere Autorización!', text: 'El ajuste supera el tope. Otro Gerente o Administrador debe capturar su usuario y contraseña.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
           return;
         }
         if (error?.codigo === 'CODIGO_2FA_REQUERIDO') {
           this.requiereCodigoAutorizacion = true;
-          alertaTrasCargando({ title: 'Falta el Código', text: 'Quien autoriza tiene segundo factor: captura el código de 6 dígitos de su app.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
+          alertaTrasCargando({ title: '¡Falta El Código!', text: 'Quien autoriza tiene segundo factor: captura el código de 6 dígitos de su app.', icon: 'info', background: '#0d121d', confirmButtonColor: '#3085d6' });
           return;
         }
         alertaTrasCargando({
@@ -667,7 +692,7 @@ export class ListaMonederosComponent {
         this.historialData = Array.isArray(raw) ? raw : Array.isArray(raw?.movimientos) ? raw.movimientos : [];
         this.modalRef = this.modalService.open(this.modalHistorialMonedero, {
           size: 'lg',
-          windowClass: 'modal-holder modal-historial-movimientos',
+          windowClass: 'modal-holder modal-historial-movimientos am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -758,7 +783,7 @@ export class ListaMonederosComponent {
     });
     this.modalRef = this.modalService.open(this.modalReemplazarMonedero, {
       size: 'lg',
-      windowClass: 'modal-holder modal-reemplazar-monedero',
+      windowClass: 'modal-holder modal-reemplazar-monedero am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -1313,7 +1338,7 @@ export class ListaMonederosComponent {
 
         this.modalRef = this.modalService.open(this.modalCargarMonedero, {
           size: 'lg',
-          windowClass: 'modal-holder modal-cargar-monedero',
+          windowClass: 'modal-holder modal-cargar-monedero am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -1454,7 +1479,7 @@ export class ListaMonederosComponent {
 
         this.modalRef = this.modalService.open(this.modalDescargarMonedero, {
           size: 'lg',
-          windowClass: 'modal-holder modal-descargar-monedero',
+          windowClass: 'modal-holder modal-descargar-monedero am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -1480,7 +1505,7 @@ export class ListaMonederosComponent {
     this.cargarListaMonederosConsultaSaldo();
     this.modalRef = this.modalService.open(this.modalConsultarSaldo, {
       size: 'lg',
-      windowClass: 'modal-holder modal-consultar-saldo',
+      windowClass: 'modal-holder modal-consultar-saldo am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -1504,6 +1529,21 @@ export class ListaMonederosComponent {
       });
       return;
     }
+    // La API solo consulta monederos activos; a los demás (reemplazado, cancelado, etc.) responde 404/400
+    const idEstatus = Number(rowData?.idEstatusMonedero);
+    if (Number(rowData?.estatus) === 0 || (idEstatus && idEstatus !== 1)) {
+      const nombreEstatus = this.listaEstatusMonedero.find((e: any) => Number(e.id) === idEstatus)?.nombre || 'inactivo';
+      Swal.fire({
+        title: '¡Monedero No Activo!',
+        html: `El monedero <b>${numero}</b> está <b>${nombreEstatus}</b>. Solo se puede consultar el saldo de monederos activos.` +
+          (idEstatus === 5 ? '<br><br>Sus saldos pasaron al monedero que lo reemplazó.' : ''),
+        icon: 'info',
+        background: '#0d121d',
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'Entendido',
+      });
+      return;
+    }
     this.consultaSaldoFilaSub?.unsubscribe();
     this.consultaSaldoFilaSub = undefined;
     this.consultaSaldoDesdeAccionFila = true;
@@ -1512,7 +1552,7 @@ export class ListaMonederosComponent {
     this.cargandoConsultaSaldoFila = true;
     this.modalRef = this.modalService.open(this.modalConsultarSaldo, {
       size: 'lg',
-      windowClass: 'modal-holder modal-consultar-saldo',
+      windowClass: 'modal-holder modal-consultar-saldo am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true
@@ -1654,6 +1694,26 @@ export class ListaMonederosComponent {
     el.value = textoMontoDesdeValorControl(ctrl?.value);
   }
 
+  /* ===== Apoyo visual del modal Consultar Saldo (solo presentación) ===== */
+  inicialesSaldo(nombre: unknown): string {
+    const ini = String(nombre || '').trim().split(/\s+/).slice(0, 2).map((p) => p[0] || '').join('');
+    return ini.toUpperCase() || '$';
+  }
+
+  pctEfectivoSaldo(): number {
+    const efe = Number(this.saldoData?.saldos?.efectivo) || 0;
+    const pro = Number(this.saldoData?.saldos?.promocional) || 0;
+    return efe + pro > 0 ? Math.round((efe / (efe + pro)) * 100) : 0;
+  }
+
+  donaSaldo(): string {
+    const efe = Number(this.saldoData?.saldos?.efectivo) || 0;
+    const pro = Number(this.saldoData?.saldos?.promocional) || 0;
+    if (efe + pro <= 0) return 'conic-gradient(rgba(255,255,255,.08) 0 100%)';
+    const x = this.pctEfectivoSaldo();
+    return `conic-gradient(#10b981 0 ${x}%, #f472b6 ${x}% 100%)`;
+  }
+
   formatearMoneda(valor: number | null | undefined): string {
     if (valor === null || valor === undefined) return '$0.00';
     return `$${Number(valor).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -1770,7 +1830,7 @@ export class ListaMonederosComponent {
         });
         this.modalRef = this.modalService.open(this.modalTraspaso, {
           size: 'lg',
-          windowClass: 'modal-holder modal-traspaso',
+          windowClass: 'modal-holder modal-traspaso am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -1896,7 +1956,7 @@ export class ListaMonederosComponent {
         this.monederosPorAfiliadoForm.reset();
         this.modalRef = this.modalService.open(this.modalMonederosPorAfiliado, {
           size: 'lg',
-          windowClass: 'modal-holder modal-monederos-afiliado',
+          windowClass: 'modal-holder modal-monederos-afiliado am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true
@@ -1935,6 +1995,11 @@ export class ListaMonederosComponent {
       return t === 'activo';
     }
     return Number(raw) === 1;
+  }
+
+  /** Solo presentación: cuántos monederos del afiliado están activos */
+  monederosAfiliadoActivos(): number {
+    return (this.listaMonederosAfiliado || []).filter((m: any) => this.monederoAfiliadoEstatusActivo(m)).length;
   }
 
   monederoAfiliadoTitulo(m: any): string {

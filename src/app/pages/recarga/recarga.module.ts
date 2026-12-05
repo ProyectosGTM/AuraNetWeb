@@ -1,3 +1,4 @@
+import { MontoInputDirective } from 'src/app/shared/ui/monto-input.directive';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -16,6 +17,7 @@ import { NgbModalModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 @NgModule({
   declarations: [RecargaComponent],
   imports: [
+    MontoInputDirective,
     CommonModule,
     RecargaRoutingModule,
     FormsModule,

@@ -6,6 +6,7 @@ import { ListaPromocionesComponent } from './lista-promociones/lista-promociones
 const routes: Routes = [
   { path: '', component: ListaPromocionesComponent },
   { path: 'agregar-promocion', component: AgregarPromocionComponent },
+  { path: 'editar-promocion/:id', component: AgregarPromocionComponent },
 ];
 
 @NgModule({

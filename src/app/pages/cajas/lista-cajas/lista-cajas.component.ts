@@ -1,3 +1,4 @@
+import { textoMonedaMx } from 'src/app/shared/utils/formato-grid';
 import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
 import { mensajeError } from 'src/app/shared/utils/api-error';
@@ -18,6 +19,8 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaCajasComponent {
+  txtMoneda = textoMonedaMx;
+
   /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
   celdaVacia = celdaVacia;
   lookupEstatus = LOOKUP_ESTATUS;

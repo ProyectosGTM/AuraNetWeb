@@ -1,338 +1,109 @@
-<div class="vt-shell" [@fadeInRight]>
+<div class="vip ap-page" [@fadeInRight]>
+  <!-- Aurora animada de fondo -->
+  <div class="vip-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="vip-chispas" aria-hidden="true"><i *ngFor="let n of [1,2,3,4,5,6,7,8,9,10,11,12]"></i></div>
 
-  <!-- ═══════════════════ FONDO ANIMADO ═══════════════════ -->
-  <div class="vt-bg" aria-hidden="true">
-    <div class="vt-bg-radial vt-bg-radial--1"></div>
-    <div class="vt-bg-radial vt-bg-radial--2"></div>
-    <div class="vt-scanline"></div>
-  </div>
-
-  <!-- ═══════════════════ HEADER ═══════════════════ -->
-  <header class="vt-header">
-    <div class="vt-header-left">
-      <div class="vt-logo-mark">
-        <span class="vt-logo-bolt">&#9889;</span>
+  <!-- ===== Encabezado (el mismo de las demás pantallas) ===== -->
+  <section class="ap-hero mb-4">
+    <span class="ap-corner tl">A<br>♦</span><span class="ap-corner br">A<br>♦</span>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas fa-wallet"></i></div>
+      <div class="min-w-0 flex-grow-1">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-cash-register"></i>Operación</span><i class="fas fa-chevron-right sep"></i><span class="now">POS</span>
+        </nav>
+        <h1 class="ap-title mb-1">Carga De Monedero</h1>
+        <p class="ap-sub mb-0">Pasa efectivo de tu caja al monedero de un jugador</p>
       </div>
-      <div class="vt-header-text">
-        <span class="vt-header-eyebrow">SISTEMA POS · TERMINAL 01</span>
-        <h1 class="vt-header-title">CARGA DE MONEDERO</h1>
+      <div class="vip-top-r">
+        <span class="vip-pill vip-pill--ok"><i></i>En Línea</span>
+        <span class="vip-pill"><i class="far fa-clock"></i><span id="vtClock">00:00:00</span></span>
       </div>
     </div>
-    <div class="vt-header-right">
-      <div class="vt-status-pill">
-        <span class="vt-status-led"></span>
-        <span class="vt-status-txt">EN LÍNEA</span>
-      </div>
-      <div class="vt-header-clock" id="vtClock">00:00:00</div>
-    </div>
-  </header>
+  </section>
 
-  <!-- ═══════════════════ CUERPO PRINCIPAL ═══════════════════ -->
-  <div class="vt-body">
+  <!-- ===== Marco con borde animado ===== -->
+  <form [formGroup]="recargaForm" class="vip-marco">
+    <div class="vip-interior">
 
-    <!-- COLUMNA IZQUIERDA: FORMULARIO -->
-    <div class="vt-main">
+      <!-- ===== Lado jugador ===== -->
+      <section class="vip-lado">
+        <h2 class="vip-h"><span>01</span>Jugador</h2>
 
-      <!-- TICKER / CARRUSEL -->
-      <div class="vt-ticker" aria-hidden="true">
-        <div class="vt-ticker-inner">
-          <span>CARGA INMEDIATA</span><span class="vt-ticker-sep">◆</span>
-          <span>MONEDERO ELECTRÓNICO</span><span class="vt-ticker-sep">◆</span>
-          <span>OPERACIÓN SEGURA</span><span class="vt-ticker-sep">◆</span>
-          <span>TURNO ACTIVO</span><span class="vt-ticker-sep">◆</span>
-          <span>POS CERTIFICADO</span><span class="vt-ticker-sep">◆</span>
-          <span>CARGA INMEDIATA</span><span class="vt-ticker-sep">◆</span>
-          <span>MONEDERO ELECTRÓNICO</span><span class="vt-ticker-sep">◆</span>
-          <span>OPERACIÓN SEGURA</span><span class="vt-ticker-sep">◆</span>
-        </div>
-      </div>
-
-      <form [formGroup]="recargaForm" class="vt-form">
-
-        <!-- PASO 1: CAJA -->
-        <div class="vt-step" [class.vt-step--active]="!cajaSeleccionada" [class.vt-step--done]="cajaSeleccionada">
-          <div class="vt-step-number">
-            <span class="vt-step-num-inner">
-              <span class="vt-num-default">01</span>
-              <i class="fas fa-check vt-num-check"></i>
-            </span>
+        <!-- Tarjeta holográfica -->
+        <div class="vip-card" [class.is-on]="monederoSeleccionado">
+          <div class="vip-card-holo" aria-hidden="true"></div>
+          <div class="vip-card-top">
+            <span class="vip-card-chip" aria-hidden="true"></span>
+            <span class="vip-card-marca">AuraNet <b>VIP</b></span>
           </div>
-          <div class="vt-step-content">
-            <div class="vt-step-head">
-              <span class="vt-step-label">SELECCIONAR CAJA</span>
-              <div class="vt-step-tag" *ngIf="cajaSeleccionada">
-                <i class="fas fa-warehouse"></i>
-                <span>{{ cajaSeleccionada.codigo }}</span>
-              </div>
-            </div>
-            <div class="vt-field-wrap">
-              <i class="fas fa-cash-register vt-field-ico"></i>
-              <dx-select-box [dataSource]="listaCajas" displayExpr="text" valueExpr="id" formControlName="idCaja"
-                placeholder="Selecciona una caja..." searchEnabled="true" searchMode="contains" [showClearButton]="true"
-                (onValueChanged)="onCajaChanged($event)" class="dx-vt dx-vt--caja">
-              </dx-select-box>
-            </div>
-            <p *ngIf="listaCajas.length === 0" class="vt-hint">
-              <i class="fas fa-exclamation-triangle"></i> Sin cajas disponibles. Abre un turno primero.
-            </p>
-            <div class="vt-detail-row" *ngIf="cajaSeleccionada" [@slideDownFade]>
-              <span class="vt-dr-item">
-                <span class="vt-dr-k"><i class="fas fa-building"></i> Sala</span>
-                <span class="vt-dr-v">{{ cajaSeleccionada.nombreSala || '—' }}</span>
-              </span>
-              <span class="vt-dr-item">
-                <span class="vt-dr-k"><i class="fas fa-map-marker-alt"></i> Zona</span>
-                <span class="vt-dr-v">{{ cajaSeleccionada.nombreZona || '—' }}</span>
-              </span>
-              <span class="vt-dr-item">
-                <span class="vt-dr-k"><i class="fas fa-barcode"></i> Código</span>
-                <span class="vt-dr-v">{{ cajaSeleccionada.codigo || '—' }}</span>
-              </span>
-            </div>
+          <span class="vip-card-num">{{ monederoSeleccionado?.numeroMonedero || '•••• •••• ••••' }}</span>
+          <div class="vip-card-pie">
+            <div><small>Jugador</small><span>{{ monederoSeleccionado?.nombreCompletoAfiliado || 'Elige un monedero' }}</span></div>
+            <div class="text-end"><small>Alias</small><span>{{ monederoSeleccionado?.alias || '—' }}</span></div>
           </div>
         </div>
 
-        <!-- DIVISOR -->
-        <div class="vt-connector" [class.vt-connector--lit]="cajaSeleccionada" aria-hidden="true">
-          <div class="vt-connector-line"></div>
-          <div class="vt-connector-dot"></div>
-        </div>
-
-        <!-- PASO 2: MONEDERO -->
-        <div class="vt-step" [class.vt-step--active]="cajaSeleccionada && !monederoSeleccionado"
-          [class.vt-step--done]="monederoSeleccionado">
-          <div class="vt-step-number">
-            <span class="vt-step-num-inner">
-              <span class="vt-num-default">02</span>
-              <i class="fas fa-check vt-num-check"></i>
-            </span>
-          </div>
-          <div class="vt-step-content">
-            <div class="vt-step-head">
-              <span class="vt-step-label">MONEDERO DESTINO</span>
-              <div class="vt-step-tag" *ngIf="monederoSeleccionado">
-                <i class="fas fa-wallet"></i>
-                <span>{{ monederoSeleccionado.numeroMonedero }}</span>
-              </div>
-            </div>
-            <div class="vt-field-wrap">
-              <i class="fas fa-wallet vt-field-ico"></i>
-              <dx-select-box [dataSource]="listaMonederos" displayExpr="text" valueExpr="id"
-                formControlName="idMonedero" placeholder="Selecciona un monedero..." searchEnabled="true"
-                searchMode="contains" [showClearButton]="true" (onValueChanged)="onMonederoChanged($event)"
-                class="dx-vt dx-vt--monedero">
-              </dx-select-box>
-            <button type="button" class="vt-btn vt-btn--ghost mt-2" (click)="leerQrTelefono()" title="Leer el QR de la app del afiliado">
-              <i class="fas fa-qrcode"></i><span>Leer QR del Teléfono</span>
-            </button>
-            </div>
-            <div class="vt-detail-row" *ngIf="monederoSeleccionado" [@slideDownFade]>
-              <span class="vt-dr-item">
-                <span class="vt-dr-k"><i class="fas fa-user"></i> Afiliado</span>
-                <span class="vt-dr-v">{{ monederoSeleccionado.nombreCompletoAfiliado || '—' }}</span>
-              </span>
-              <span class="vt-dr-item">
-                <span class="vt-dr-k"><i class="fas fa-tag"></i> Alias</span>
-                <span class="vt-dr-v">{{ monederoSeleccionado.alias || '—' }}</span>
-              </span>
-            </div>
+        <div class="vip-campo">
+          <label>Monedero</label>
+          <div class="vip-fila">
+            <dx-select-box [dataSource]="listaMonederos" displayExpr="text" valueExpr="id" formControlName="idMonedero"
+              placeholder="Busca número o alias..." searchEnabled="true" searchMode="contains" [showClearButton]="true"
+              (onValueChanged)="onMonederoChanged($event)" class="vip-dx">
+            </dx-select-box>
+            <button type="button" class="vip-qr" (click)="leerQrTelefono()" title="Leer el QR del teléfono"><i class="fas fa-qrcode"></i><span>QR</span></button>
           </div>
         </div>
 
-        <!-- DIVISOR -->
-        <div class="vt-connector" [class.vt-connector--lit]="monederoSeleccionado" aria-hidden="true">
-          <div class="vt-connector-line"></div>
-          <div class="vt-connector-dot"></div>
-        </div>
-
-        <!-- PASO 3: MONTO -->
-        <div class="vt-step"
-          [class.vt-step--active]="cajaSeleccionada && monederoSeleccionado && !recargaForm.get('monto')?.value"
-          [class.vt-step--done]="recargaForm.get('monto')?.value">
-          <div class="vt-step-number">
-            <span class="vt-step-num-inner">
-              <span class="vt-num-default">03</span>
-              <i class="fas fa-check vt-num-check"></i>
-            </span>
-          </div>
-          <div class="vt-step-content">
-            <div class="vt-step-head">
-              <span class="vt-step-label">MONTO A CARGAR</span>
-            </div>
-
-            <!-- Display grande del monto -->
-            <div class="vt-amount-display">
-              <input [value]="montoDisplay" class="vt-amount-input" type="text" inputmode="decimal" placeholder="$0.00"
-                (focus)="montoFocused = true" (input)="onMontoInput($event)" (blur)="onMontoBlur($event)" />
-              <span class="vt-amount-cursor" aria-hidden="true"></span>
-            </div>
-
-            <!-- Botones rápidos en grid -->
-            <div class="vt-quick-grid">
-              <button type="button" class="vt-qbtn" (click)="setMontoRapido(100)">$100</button>
-              <button type="button" class="vt-qbtn" (click)="setMontoRapido(500)">$500</button>
-              <button type="button" class="vt-qbtn" (click)="setMontoRapido(1000)">$1,000</button>
-              <button type="button" class="vt-qbtn" (click)="setMontoRapido(2000)">$2,000</button>
-              <button type="button" class="vt-qbtn vt-qbtn--xl" (click)="setMontoRapido(5000)">$5,000</button>
-            </div>
+        <div class="vip-campo">
+          <label>Caja De Origen</label>
+          <dx-select-box [dataSource]="listaCajas" displayExpr="text" valueExpr="id" formControlName="idCaja"
+            placeholder="Selecciona una caja..." searchEnabled="true" searchMode="contains" [showClearButton]="true"
+            (onValueChanged)="onCajaChanged($event)" class="vip-dx">
+          </dx-select-box>
+          <p class="vip-aviso" *ngIf="listaCajas.length === 0"><i class="fas fa-exclamation-triangle"></i>Sin cajas disponibles. Abre un turno primero.</p>
+          <div class="vip-tags" *ngIf="cajaSeleccionada" [@slideDownFade]>
+            <span><i class="fas fa-building"></i>{{ cajaSeleccionada.nombreSala || '—' }}</span>
+            <span><i class="fas fa-map-marker-alt"></i>{{ cajaSeleccionada.nombreZona || '—' }}</span>
+            <span><i class="fas fa-barcode"></i>{{ cajaSeleccionada.codigo || '—' }}</span>
           </div>
         </div>
+      </section>
 
-        <!-- ═══ RESUMEN PREVIO A CONFIRMAR ═══ -->
-        <div class="vt-receipt-wrap" #resumenElement
-          *ngIf="cajaSeleccionada && monederoSeleccionado && recargaForm.get('monto')?.value && !montoFocused">
-          <div class="vt-receipt" *ngIf="mostrarResumen" [@slideDownFade]>
+      <!-- ===== Lado monto ===== -->
+      <section class="vip-lado vip-lado--monto" #resumenElement>
+        <h2 class="vip-h"><span>02</span>Monto</h2>
 
-            <!-- Línea decorativa superior -->
-            <div class="vt-receipt-dashes" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-              - - - - -</div>
+        <label class="vip-monto" [class.is-on]="montoFocused" [class.is-lleno]="recargaForm.get('monto')?.value">
+          <span class="vip-monto-brillo" aria-hidden="true"></span>
+          <small>Total A Cargar · MXN</small>
+          <input [value]="montoDisplay" type="text" inputmode="decimal" placeholder="$0.00"
+            (focus)="montoFocused = true" (input)="onMontoInput($event)" (blur)="onMontoBlur($event)" aria-label="Monto a cargar" />
+        </label>
 
-            <div class="vt-receipt-head">
-              <i class="fas fa-receipt"></i>
-              <span>COMPROBANTE DE OPERACIÓN</span>
-              <span class="vt-receipt-validated">
-                <i class="fas fa-shield-alt"></i> VALIDADO
-              </span>
-            </div>
-
-            <div class="vt-receipt-grid">
-              <div class="vt-rg-item">
-                <span class="vt-rg-k">CAJA</span>
-                <span class="vt-rg-v">{{ cajaSeleccionada.codigo || '—' }}</span>
-                <span class="vt-rg-sub">{{ cajaSeleccionada.nombre || '—' }}</span>
-              </div>
-              <div class="vt-rg-sep" aria-hidden="true"></div>
-              <div class="vt-rg-item">
-                <span class="vt-rg-k">MONEDERO</span>
-                <span class="vt-rg-v">{{ monederoSeleccionado.numeroMonedero || '—' }}</span>
-                <span class="vt-rg-sub">{{ monederoSeleccionado.alias || '—' }}</span>
-              </div>
-              <div class="vt-rg-sep" aria-hidden="true"></div>
-              <div class="vt-rg-item vt-rg-item--total">
-                <span class="vt-rg-k">TOTAL</span>
-                <span class="vt-rg-v vt-rg-v--big">{{ formatearMoneda(recargaForm.get('monto')?.value) }}</span>
-                <span class="vt-rg-sub">CARGA INMEDIATA</span>
-              </div>
-            </div>
-
-            <div class="vt-receipt-dashes" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-              - - - - -</div>
-          </div>
-
-          <!-- ACCIONES -->
-          <div class="vt-actions">
-            <button type="button" class="vt-btn vt-btn--ghost" *ngIf="hayDatosEnSelectsRecarga"
-              (click)="limpiarFormulario()">
-              <i class="fas fa-times-circle"></i>
-              <span>LIMPIAR</span>
-            </button>
-            <button type="button" class="vt-btn vt-btn--fire" (click)="procesarRecarga()"
-              [disabled]="recargaForm.invalid || procesando">
-              <span class="vt-btn-fire-bg" aria-hidden="true"></span>
-              <i class="fas fa-bolt" *ngIf="!procesando"></i>
-              <i class="fas fa-spinner fa-spin" *ngIf="procesando"></i>
-              <span>{{ procesando ? 'PROCESANDO...' : 'CONFIRMAR RECARGA' }}</span>
-            </button>
-          </div>
+        <div class="vip-fichas" role="group" aria-label="Montos rápidos">
+          <button type="button" *ngFor="let f of fichasVip" class="vip-ficha" [style.--f]="f.c" (click)="setMontoRapido(f.v)"
+            [class.is-on]="+recargaForm.get('monto')?.value === f.v"><span>{{ f.t }}</span></button>
         </div>
 
-        <!-- BOTÓN LIMPIAR suelto -->
-        <div class="vt-actions vt-actions--solo"
-          *ngIf="hayDatosEnSelectsRecarga && (!cajaSeleccionada || !monederoSeleccionado || !recargaForm.get('monto')?.value || montoFocused)">
-          <button type="button" class="vt-btn vt-btn--ghost" (click)="limpiarFormulario()">
-            <i class="fas fa-redo-alt"></i>
-            <span>LIMPIAR FORMULARIO</span>
+        <dl class="vip-res">
+          <div><dt><i class="fas fa-cash-register"></i>Caja</dt><dd>{{ cajaSeleccionada ? (cajaSeleccionada.codigo + ' · ' + (cajaSeleccionada.nombre || '')) : '—' }}</dd></div>
+          <div><dt><i class="fas fa-wallet"></i>Monedero</dt><dd>{{ monederoSeleccionado?.numeroMonedero || '—' }}</dd></div>
+          <div><dt><i class="fas fa-user"></i>Afiliado</dt><dd>{{ monederoSeleccionado?.nombreCompletoAfiliado || '—' }}</dd></div>
+        </dl>
+
+        <div class="vip-acciones">
+          <button type="button" class="vip-limpiar" (click)="limpiarFormulario()" [disabled]="procesando" title="Limpiar"><i class="fas fa-redo-alt"></i></button>
+          <button type="button" class="vip-go" (click)="procesarRecarga()" [disabled]="recargaForm.invalid || procesando">
+            <span class="vip-go-brillo" aria-hidden="true"></span>
+            <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-bolt'"></i>
+            <span>{{ procesando ? 'Procesando…' : 'Confirmar Carga' }}</span>
           </button>
         </div>
-
-      </form>
+        <p class="vip-nota"><i class="fas fa-shield-alt"></i>Elige el monedero o lee su QR, la caja, el monto y confirma.</p>
+      </section>
     </div>
-
-    <!-- COLUMNA DERECHA: PANEL LATERAL -->
-    <aside class="vt-panel">
-
-      <!-- Instrucciones compactas -->
-      <div class="vt-panel-block vt-panel-block--help">
-        <h2 class="vt-panel-title">INSTRUCCIONES</h2>
-        <ol class="vt-help-list">
-          <li>Selecciona la caja de la que proviene el efectivo.</li>
-          <li>Elige el monedero electrónico destino.</li>
-          <li>Ingresa el monto o usa los accesos rápidos.</li>
-          <li>Revisa el comprobante y confirma.</li>
-        </ol>
-      </div>
-
-      <!-- Indicadores de estado -->
-      <!-- <div class="vt-panel-block">
-        <h2 class="vt-panel-title">ESTADO DEL SISTEMA</h2>
-        <ul class="vt-sys-list">
-          <li class="vt-sys-item vt-sys-item--ok">
-            <span class="vt-sys-led"></span>
-            <span class="vt-sys-name">Servidor POS</span>
-            <span class="vt-sys-val">OK</span>
-          </li>
-          <li class="vt-sys-item vt-sys-item--ok">
-            <span class="vt-sys-led"></span>
-            <span class="vt-sys-name">Monederos</span>
-            <span class="vt-sys-val">ACTIVO</span>
-          </li>
-          <li class="vt-sys-item" [class.vt-sys-item--ok]="listaCajas.length > 0" [class.vt-sys-item--warn]="listaCajas.length === 0">
-            <span class="vt-sys-led"></span>
-            <span class="vt-sys-name">Cajas abiertas</span>
-            <span class="vt-sys-val">{{ listaCajas.length }}</span>
-          </li>
-          <li class="vt-sys-item" [class.vt-sys-item--ok]="cajaSeleccionada" [class.vt-sys-item--idle]="!cajaSeleccionada">
-            <span class="vt-sys-led"></span>
-            <span class="vt-sys-name">Caja activa</span>
-            <span class="vt-sys-val">{{ cajaSeleccionada ? cajaSeleccionada.codigo : '—' }}</span>
-          </li>
-        </ul>
-      </div> -->
-
-      <!-- Mini progreso visual -->
-      <div class="vt-panel-block">
-        <h2 class="vt-panel-title">PROGRESO DE OPERACIÓN</h2>
-        <div class="vt-progress-steps">
-          <div class="vt-ps" [class.vt-ps--done]="cajaSeleccionada">
-            <div class="vt-ps-dot"></div>
-            <div class="vt-ps-info">
-              <span class="vt-ps-name">Caja</span>
-              <span class="vt-ps-state">{{ cajaSeleccionada ? cajaSeleccionada.codigo : 'Pendiente' }}</span>
-            </div>
-          </div>
-          <div class="vt-ps-line" [class.vt-ps-line--done]="cajaSeleccionada"></div>
-          <div class="vt-ps" [class.vt-ps--done]="monederoSeleccionado">
-            <div class="vt-ps-dot"></div>
-            <div class="vt-ps-info">
-              <span class="vt-ps-name">Monedero</span>
-              <span class="vt-ps-state">{{ monederoSeleccionado ? monederoSeleccionado.numeroMonedero : 'Pendiente'
-                }}</span>
-            </div>
-          </div>
-          <div class="vt-ps-line" [class.vt-ps-line--done]="monederoSeleccionado"></div>
-          <div class="vt-ps" [class.vt-ps--done]="recargaForm.get('monto')?.value">
-            <div class="vt-ps-dot"></div>
-            <div class="vt-ps-info">
-              <span class="vt-ps-name">Monto</span>
-              <span class="vt-ps-state">{{ recargaForm.get('monto')?.value ?
-                formatearMoneda(recargaForm.get('monto')?.value) : 'Pendiente' }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ornamento decorativo de casino -->
-      <!-- <div class="vt-panel-ornament" aria-hidden="true">
-        <div class="vt-orn-ring vt-orn-ring--1"></div>
-        <div class="vt-orn-ring vt-orn-ring--2"></div>
-        <div class="vt-orn-ring vt-orn-ring--3"></div>
-        <div class="vt-orn-center">&#9670;</div>
-      </div> -->
-
-
-
-    </aside>
-  </div>
+  </form>
 </div>
 
 
@@ -362,16 +133,16 @@
               <i class="fas fa-cash-register vt-mfield-ico"></i>
               <dx-select-box [dataSource]="listaCajasAbrir" displayExpr="text" valueExpr="id" formControlName="idCaja"
                 placeholder="Selecciona una caja..." searchEnabled="true" [showClearButton]="true"
-                class="dx-vt-modal dx-vt--caja"></dx-select-box>
+                class="dx-vt-modal dx-vt--caja dx-ico dx-ico--caja"></dx-select-box>
             </div>
           </label>
           <label class="vt-mfield">
-            <span class="vt-mfield-label">TESORERÍA *</span>
+            <span class="vt-mfield-label">BÓVEDA *</span>
             <div class="vt-mfield-wrap">
               <i class="fas fa-landmark vt-mfield-ico"></i>
               <dx-select-box [dataSource]="listaTesoreria" displayExpr="text" valueExpr="id"
-                formControlName="idTesoreria" placeholder="Selecciona tesorería..." searchEnabled="true"
-                [showClearButton]="true" class="dx-vt-modal dx-vt--boveda"></dx-select-box>
+                formControlName="idTesoreria" placeholder="Selecciona bóveda..." searchEnabled="true"
+                [showClearButton]="true" class="dx-vt-modal dx-vt--boveda dx-ico dx-ico--boveda"></dx-select-box>
             </div>
           </label>
           <label class="vt-mfield">
@@ -380,14 +151,14 @@
               <i class="fas fa-toggle-on vt-mfield-ico"></i>
               <dx-select-box [dataSource]="listaEstatusTurno" displayExpr="text" valueExpr="id"
                 formControlName="idEstatusTurno" placeholder="Selecciona estatus..." searchEnabled="true"
-                [showClearButton]="true" class="dx-vt-modal"></dx-select-box>
+                [showClearButton]="true" class="dx-vt-modal dx-ico dx-ico--estatus"></dx-select-box>
             </div>
           </label>
           <label class="vt-mfield">
             <span class="vt-mfield-label">FONDO INICIAL *</span>
             <div class="vt-mfield-amount">
               <i class="fas fa-dollar-sign"></i>
-              <input formControlName="fondoInicial" type="number" min="0" step="0.01" placeholder="0.00" />
+              <input formControlName="fondoInicial" type="text" appMonto placeholder="$0.00" />
             </div>
           </label>
         </div>
@@ -432,7 +203,7 @@
               <i class="fas fa-list-alt vt-mfield-ico"></i>
               <dx-select-box [dataSource]="listaTurnosActivos" displayExpr="text" valueExpr="id"
                 formControlName="idTurno" placeholder="Selecciona un turno..." searchEnabled="true"
-                [showClearButton]="true" class="dx-vt-modal dx-vt--caja"></dx-select-box>
+                [showClearButton]="true" class="dx-vt-modal dx-vt--caja dx-ico dx-ico--turno"></dx-select-box>
             </div>
           </label>
           <!-- Cajero: solo su turno -->
@@ -447,7 +218,7 @@
             <span class="vt-mfield-label">Fondo Contado *</span>
             <div class="vt-mfield-amount">
               <i class="fas fa-dollar-sign"></i>
-              <input formControlName="fondoContado" type="number" min="0" step="0.01" placeholder="0.00" />
+              <input formControlName="fondoContado" type="text" appMonto placeholder="$0.00" />
             </div>
           </label>
           <div class="vt-mfield" *ngIf="saldoEsperadoCierre !== null">
@@ -511,14 +282,14 @@
               <i class="fas fa-wallet vt-mfield-ico"></i>
               <dx-select-box [dataSource]="listaMonederosDescargar" displayExpr="text" valueExpr="id"
                 formControlName="idMonedero" placeholder="Selecciona un monedero..." searchEnabled="true"
-                [showClearButton]="true" class="dx-vt-modal dx-vt--monedero"></dx-select-box>
+                [showClearButton]="true" class="dx-vt-modal dx-vt--monedero dx-ico dx-ico--monedero"></dx-select-box>
             </div>
           </label>
           <label class="vt-mfield">
             <span class="vt-mfield-label">MONTO *</span>
             <div class="vt-mfield-amount">
               <i class="fas fa-dollar-sign"></i>
-              <input formControlName="monto" type="number" min="0.01" step="0.01" placeholder="0.00" />
+              <input formControlName="monto" type="text" appMonto placeholder="$0.00" />
             </div>
           </label>
           <label class="vt-mfield" *ngIf="exigePin">

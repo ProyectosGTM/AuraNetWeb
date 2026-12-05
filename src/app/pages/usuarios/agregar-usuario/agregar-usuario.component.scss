@@ -32,11 +32,11 @@
       }
     }
 
-    .dx-textbox-container {
+    .dx-texteditor-container {
       position: relative;
     }
 
-    &.dx-select-box-rol .dx-textbox-container::before {
+    &.dx-select-box-rol .dx-texteditor-container::before {
       content: '\f505';
       font-family: 'Font Awesome 5 Free';
       font-weight: 900;
@@ -51,7 +51,7 @@
       pointer-events: none;
     }
 
-    &.dx-select-box-cliente .dx-textbox-container::before {
+    &.dx-select-box-cliente .dx-texteditor-container::before {
       content: '\f1ad';
       font-family: 'Font Awesome 5 Free';
       font-weight: 900;
@@ -66,7 +66,7 @@
       pointer-events: none;
     }
 
-    &.dx-select-box-sala .dx-textbox-container::before {
+    &.dx-select-box-sala .dx-texteditor-container::before {
       content: '\f52b';
       font-family: 'Font Awesome 5 Free';
       font-weight: 900;

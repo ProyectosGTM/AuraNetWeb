@@ -16,7 +16,7 @@ export class TesoreriaService {
 
   /**
    * Lista “completa” vía paginado: el OpenAPI publicado no expone `GET /tesorerias/list`
-   * (solo `GET /tesorerias/{page}/{limit}` entre los listados de tesorerías).
+   * (solo `GET /tesorerias/{page}/{limit}` entre los listados de bóvedas).
    */
   obtenerTesoreria(): Observable<any> {
     return this.obtenerTesoreriaData(1, 10000);
@@ -89,7 +89,7 @@ export class TesoreriaService {
     return this.http.post(`${environment.API_SECURITY}/tesorerias/retirar-ganancia`, data);
   }
 
-  /** GET ledger/saldo/tesoreria/{id} - Obtener saldo de tesorería (bóveda) */
+  /** GET ledger/saldo/tesoreria/{id} - Obtener saldo de bóveda */
   obtenerSaldoTesoreria(id: number): Observable<any> {
     return this.http.get<any>(`${environment.API_SECURITY}/ledger/saldo/tesoreria/${id}`);
   }

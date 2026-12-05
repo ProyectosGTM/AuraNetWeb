@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { MonitoreoRoutingModule } from './monitoreo-routing.module';
 import { MonitoreoComponent } from './monitoreo.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 
 @NgModule({
@@ -12,7 +13,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     CommonModule,
     MonitoreoRoutingModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    SharedModule
   ]
 })
 export class MonitoreoModule { }

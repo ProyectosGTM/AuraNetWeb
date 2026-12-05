@@ -1,3 +1,4 @@
+import { PinCajasComponent } from 'src/app/shared/ui/pin-cajas.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -13,6 +14,7 @@ import { AgregarMonederoComponent } from './agregar-monedero/agregar-monedero.co
 @NgModule({
   declarations: [ListaMonederosComponent, AgregarMonederoComponent],
   imports: [
+    PinCajasComponent,
     CommonModule,
     MonederosRoutingModule,
     FormsModule,

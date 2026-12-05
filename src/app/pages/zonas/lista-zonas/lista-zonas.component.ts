@@ -1,3 +1,4 @@
+import { textoConUnidad, textoUnidadFija } from 'src/app/shared/utils/formato-grid';
 import { mensajeError } from 'src/app/shared/utils/api-error';
 import { alertaTrasCargando, CargandoGlobal } from 'src/app/shared/utils/cargando-global';
 import { aplicarFiltroLocal, celdaVacia, LOOKUP_ESTATUS } from 'src/app/shared/utils/grid-admin';
@@ -19,6 +20,10 @@ import Swal from 'sweetalert2';
   animations: [fadeInRightAnimation],
 })
 export class ListaZonasComponent implements OnInit {
+  txtArea = textoUnidadFija('m²');
+  txtPersonas = textoConUnidad('persona', 'personas');
+  txtMaquinas = textoConUnidad('máquina', 'máquinas');
+
   /** Homologado con Administración: "--" en celdas vacías, filtros por columna y lista de Estatus. */
   celdaVacia = celdaVacia;
   lookupEstatus = LOOKUP_ESTATUS;

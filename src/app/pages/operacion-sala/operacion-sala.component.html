@@ -1,109 +1,210 @@
-<div class="ap-page os">
-  <div class="os-head">
-    <div>
-      <h1 class="ap-title">Tablero de Sala</h1>
-      <p class="ap-sub">Efectivo en operación, cuadre contra el ledger y sesiones de juego en vivo.</p>
-    </div>
-    <div class="os-head-r">
-      <span class="os-upd" *ngIf="actualizado"><i class="fas fa-sync-alt"></i>{{ actualizado | date: 'HH:mm:ss' }}</span>
-      <button type="button" class="os-btn" (click)="cargar()" [disabled]="cargando">
-        <i class="fas fa-redo" [class.fa-spin]="cargando"></i>Actualizar
-      </button>
-    </div>
-  </div>
+<div class="ts casino">
+  <div class="ts-fondo" aria-hidden="true"><span></span><span></span></div>
 
-  <div class="os-alert os-alert--err" *ngIf="error"><i class="fas fa-exclamation-triangle"></i>{{ error }}</div>
+  <div class="ts-alert ts-alert--err" *ngIf="error"><i class="fas fa-exclamation-triangle"></i>{{ error }}</div>
 
-  <ng-container *ngIf="data">
-    <!-- Alerta principal de cuadre -->
-    <div class="os-banner" [class.os-banner--ok]="data.cuadra" [class.os-banner--bad]="!data.cuadra">
-      <span class="os-banner-ico"><i class="fas" [class.fa-check-circle]="data.cuadra" [class.fa-exclamation-triangle]="!data.cuadra"></i></span>
-      <div>
-        <strong>{{ data.cuadra ? 'La Sala Cuadra' : 'Descuadre Detectado' }}</strong>
-        <span>{{ data.cuadra ? 'Todos los saldos coinciden con el ledger.' : descuadres + ' saldo(s) no coinciden con el ledger. Revisa las cajas y bóvedas marcadas.' }}</span>
-      </div>
-    </div>
+  <!-- ================= 1. Marquesina: efectivo en operación ================= -->
+  <section class="jackpot ts-jp mb-4" [class.ts-jp--bad]="data && !data.cuadra">
+    <div class="bulbs" aria-hidden="true"></div>
+    <div class="jackpot-inner">
+      <div class="row g-4 align-items-center">
 
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-xl-3"><app-stat-card label="Efectivo en Cajas" icon="fas fa-cash-register" tone="red" [value]="pesos(data.efectivoEnCajasCentavos)"></app-stat-card></div>
-      <div class="col-6 col-xl-3"><app-stat-card label="Efectivo en Bóveda" icon="fas fa-piggy-bank" tone="gold" [value]="pesos(data.efectivoEnTesoreriaCentavos)"></app-stat-card></div>
-      <div class="col-6 col-xl-3"><app-stat-card label="Retenido en Máquinas" icon="fas fa-dice" tone="blue" [value]="pesos(data.retenidoEnMaquinasCentavos)"></app-stat-card></div>
-      <div class="col-6 col-xl-3"><app-stat-card label="Máquinas en Juego" icon="fas fa-gamepad" tone="green" [value]="data.maquinasEnJuego"></app-stat-card></div>
-    </div>
-
-    <div class="os-alert os-alert--warn" *ngIf="data.sesionesEnRevision > 0">
-      <i class="fas fa-user-clock"></i>
-      Hay <strong>{{ data.sesionesEnRevision }}</strong> sesión(es) en revisión que necesitan un cierre manual del Gerente.
-    </div>
-
-    <div class="row g-3">
-      <!-- Turnos -->
-      <div class="col-12 col-xl-6">
-        <section class="os-panel">
-          <h5><i class="fas fa-cash-register"></i>Turnos Abiertos <span class="os-count">{{ data.turnosAbiertos.length }}</span></h5>
-          <div class="os-empty" *ngIf="!data.turnosAbiertos.length">Sin turnos abiertos.</div>
-          <div class="os-row" *ngFor="let t of data.turnosAbiertos" [class.os-row--bad]="!t.cuadra">
-            <div class="os-row-main">
-              <strong>{{ t.caja }}</strong>
-              <small>{{ t.cajero }}{{ t.suspendido ? ' · Suspendido' : '' }}</small>
-            </div>
-            <div class="os-row-amt">
-              <strong>{{ pesos(t.saldoCentavos) }}</strong>
-              <small *ngIf="!t.cuadra">Ledger {{ pesos(t.ledgerCentavos) }}</small>
-            </div>
-            <span class="os-pill" [class.os-pill--ok]="t.cuadra" [class.os-pill--bad]="!t.cuadra">{{ t.cuadra ? 'Cuadra' : 'Descuadre' }}</span>
-          </div>
-        </section>
-      </div>
-
-      <!-- Bóvedas -->
-      <div class="col-12 col-xl-6">
-        <section class="os-panel">
-          <h5><i class="fas fa-piggy-bank"></i>Bóvedas <span class="os-count">{{ data.tesorerias.length }}</span></h5>
-          <div class="os-empty" *ngIf="!data.tesorerias.length">Sin bóvedas abiertas.</div>
-          <div class="os-row" *ngFor="let b of data.tesorerias" [class.os-row--bad]="!b.cuadra">
-            <div class="os-row-main"><strong>Bóveda #{{ b.idTesoreria }}</strong></div>
-            <div class="os-row-amt">
-              <strong>{{ pesos(b.saldoCentavos) }}</strong>
-              <small *ngIf="!b.cuadra">Ledger {{ pesos(b.ledgerCentavos) }}</small>
-            </div>
-            <span class="os-pill" [class.os-pill--ok]="b.cuadra" [class.os-pill--bad]="!b.cuadra">{{ b.cuadra ? 'Cuadra' : 'Descuadre' }}</span>
-          </div>
-        </section>
-      </div>
-
-      <!-- Sesiones -->
-      <div class="col-12 col-xl-8">
-        <section class="os-panel">
-          <h5><i class="fas fa-dice"></i>Sesiones de Juego Abiertas <span class="os-count">{{ data.sesionesAbiertas.length }}</span></h5>
-          <div class="os-empty" *ngIf="!data.sesionesAbiertas.length">Sin sesiones abiertas.</div>
-          <div class="os-row" *ngFor="let s of data.sesionesAbiertas" [class.os-row--warn]="s.estado === 'EN_REVISION'">
-            <div class="os-row-main">
-              <strong>{{ s.maquina }}</strong>
-              <small>Sesión #{{ s.idSesion }} · {{ s.fechaInicio | date: 'dd/MM/yyyy HH:mm' }}</small>
-            </div>
-            <div class="os-row-amt"><strong>{{ pesos(s.montoInicialCentavos) }}</strong><small>Inicial</small></div>
-            <span class="os-pill" [class.os-pill--warn]="s.estado === 'EN_REVISION'" [class.os-pill--ok]="s.estado === 'ACTIVA'">{{ s.estado === 'EN_REVISION' ? 'En Revisión' : (s.estado === 'ACTIVA' ? 'Activa' : s.estado) }}</span>
-            <button type="button" class="os-btn os-btn--sm" *ngIf="puedeCerrar" (click)="cierreManual(s)">
-              <i class="fas fa-hand-paper"></i>Cierre Manual
+        <div class="col-12 col-lg-7 col-xxl-8">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="tag-live"><i class="fas fa-circle"></i>En vivo</span>
+            <span class="tag" *ngIf="actualizado"><i class="fas fa-sync-alt"></i>{{ actualizado | date: 'HH:mm:ss' }}</span>
+            <button type="button" class="tag ts-tag-btn" (click)="cargar()" [disabled]="cargando">
+              <i class="fas fa-redo" [class.fa-spin]="cargando"></i>{{ cargando ? 'Actualizando…' : 'Actualizar' }}
             </button>
           </div>
-        </section>
-      </div>
 
-      <!-- Sin comunicación -->
-      <div class="col-12 col-xl-4">
-        <section class="os-panel">
-          <h5><i class="fas fa-wifi"></i>Sin Comunicación <span class="os-count" [class.os-count--bad]="data.maquinasSinComunicacion.length">{{ data.maquinasSinComunicacion.length }}</span></h5>
-          <div class="os-empty" *ngIf="!data.maquinasSinComunicacion.length">Todas las máquinas reportan.</div>
-          <div class="os-row os-row--bad" *ngFor="let m of data.maquinasSinComunicacion">
-            <div class="os-row-main">
-              <strong>Máquina #{{ m.idMaquina }}</strong>
-              <small>Último latido {{ m.ultimoLatido | date: 'dd/MM/yyyy HH:mm' }}</small>
+          <p class="greet mb-1">Tablero De Sala</p>
+          <h1 class="jp-label mb-2"><i class="fas fa-crown"></i>Efectivo En Operación</h1>
+          <div class="jp-display mb-3"><span class="jp-value">{{ pesos(totalOperando) }}</span></div>
+          <div class="ts-veredicto" *ngIf="data" [class.ts-veredicto--bad]="!data.cuadra">
+            <span class="ts-veredicto-ico"><i class="fas" [class.fa-shield-alt]="data.cuadra" [class.fa-exclamation-triangle]="!data.cuadra"></i></span>
+            <div class="ts-veredicto-txt">
+              <small>Cuadre Contra El Ledger</small>
+              <span>{{ data.cuadra ? 'La Sala Cuadra' : 'Descuadre Detectado' }}</span>
+            </div>
+            <em>{{ data.cuadra ? 'Todos los saldos coinciden' : descuadres + ' saldo(s) no coinciden' }}</em>
+          </div>
+        </div>
+
+        <!-- Reparto en fichas de casino -->
+        <div class="col-12 col-lg-5 col-xxl-4" *ngIf="data">
+          <div class="ts-fichas">
+            <div class="ts-ficha ts-ficha--caja">
+              <span class="ts-ficha-chip"><i class="fas fa-cash-register"></i></span>
+              <div class="ts-ficha-txt"><small>En Cajas</small><span>{{ pesos(data.efectivoEnCajasCentavos) }}</span>
+                <i class="ts-ficha-bar"><b [style.width.%]="pct(data.efectivoEnCajasCentavos)"></b></i></div>
+              <em>{{ pct(data.efectivoEnCajasCentavos) | number: '1.0-0' }}%</em>
+            </div>
+            <div class="ts-ficha ts-ficha--bov">
+              <span class="ts-ficha-chip"><i class="fas fa-university"></i></span>
+              <div class="ts-ficha-txt"><small>En Bóveda</small><span>{{ pesos(data.efectivoEnTesoreriaCentavos) }}</span>
+                <i class="ts-ficha-bar"><b [style.width.%]="pct(data.efectivoEnTesoreriaCentavos)"></b></i></div>
+              <em>{{ pct(data.efectivoEnTesoreriaCentavos) | number: '1.0-0' }}%</em>
+            </div>
+            <div class="ts-ficha ts-ficha--maq">
+              <span class="ts-ficha-chip"><i class="fas fa-dice"></i></span>
+              <div class="ts-ficha-txt"><small>En Máquinas</small><span>{{ pesos(data.retenidoEnMaquinasCentavos) }}</span>
+                <i class="ts-ficha-bar"><b [style.width.%]="pct(data.retenidoEnMaquinasCentavos)"></b></i></div>
+              <em>{{ pct(data.retenidoEnMaquinasCentavos) | number: '1.0-0' }}%</em>
             </div>
           </div>
-        </section>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <ng-container *ngIf="data">
+    <div class="ts-alert ts-alert--warn" *ngIf="data.sesionesEnRevision > 0">
+      <i class="fas fa-user-clock"></i><span>Hay {{ data.sesionesEnRevision }} sesión(es) en revisión que necesitan un cierre manual del Gerente.</span>
+    </div>
+
+    <!-- Indicadores: naipes del Tablero principal -->
+    <section class="row g-3 g-xl-4 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card-play cp-red">
+          <span class="corner tl">A<br>♥</span><span class="corner br">A<br>♥</span>
+          <div class="cp-icon"><i class="fas fa-cash-register"></i></div>
+          <span class="cp-lab">Efectivo En Cajas</span>
+          <span class="cp-val">{{ pesos(data.efectivoEnCajasCentavos) }}</span>
+          <div class="flow"><span [style.width.%]="pct(data.efectivoEnCajasCentavos)"></span></div>
+          <div class="cp-foot"><span>Del total en operación</span><strong>{{ pct(data.efectivoEnCajasCentavos) | number: '1.0-1' }}%</strong></div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card-play cp-gold">
+          <span class="corner tl">K<br>♦</span><span class="corner br">K<br>♦</span>
+          <div class="cp-icon"><i class="fas fa-university"></i></div>
+          <span class="cp-lab">Efectivo En Bóveda</span>
+          <span class="cp-val">{{ pesos(data.efectivoEnTesoreriaCentavos) }}</span>
+          <div class="flow flow-gold"><span [style.width.%]="pct(data.efectivoEnTesoreriaCentavos)"></span></div>
+          <div class="cp-foot"><span>Del total en operación</span><strong>{{ pct(data.efectivoEnTesoreriaCentavos) | number: '1.0-1' }}%</strong></div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card-play cp-blue">
+          <span class="corner tl">Q<br>♠</span><span class="corner br">Q<br>♠</span>
+          <div class="cp-icon"><i class="fas fa-dice"></i></div>
+          <span class="cp-lab">Retenido En Máquinas</span>
+          <span class="cp-val">{{ pesos(data.retenidoEnMaquinasCentavos) }}</span>
+          <div class="flow flow-gold"><span [style.width.%]="pct(data.retenidoEnMaquinasCentavos)"></span></div>
+          <div class="cp-foot"><span>Del total en operación</span><strong>{{ pct(data.retenidoEnMaquinasCentavos) | number: '1.0-1' }}%</strong></div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card-play cp-pink">
+          <span class="corner tl">J<br>♣</span><span class="corner br">J<br>♣</span>
+          <div class="cp-icon"><i class="fas fa-gamepad"></i></div>
+          <span class="cp-lab">Máquinas En Juego</span>
+          <span class="cp-val">{{ data.maquinasEnJuego }}</span>
+          <div class="cp-foot"><span>Sesiones abiertas</span><strong>{{ data.sesionesAbiertas.length }}</strong></div>
+          <div class="cp-foot pt-0 border-0 mt-1"><span>Sin comunicación</span><strong>{{ data.maquinasSinComunicacion.length }}</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 2. Flujo del dinero ================= -->
+    <section class="ts-flujo">
+      <div class="ts-nodo ts-nodo--bov card-play cp-gold"><span class="corner tl">K<br>♦</span><span class="corner br">K<br>♦</span>
+        <span class="ts-nodo-ico"><i class="fas fa-university"></i></span>
+        <small>Bóveda</small><span>{{ pesos(data.efectivoEnTesoreriaCentavos) }}</span>
+        <em>{{ data.tesorerias.length }} abierta(s)</em>
+      </div>
+      <div class="ts-tubo" aria-hidden="true"><span></span><i class="fas fa-chevron-right"></i></div>
+      <div class="ts-nodo ts-nodo--caja card-play cp-red"><span class="corner tl">A<br>♥</span><span class="corner br">A<br>♥</span>
+        <span class="ts-nodo-ico"><i class="fas fa-cash-register"></i></span>
+        <small>Cajas</small><span>{{ pesos(data.efectivoEnCajasCentavos) }}</span>
+        <em>{{ data.turnosAbiertos.length }} turno(s) abierto(s)</em>
+      </div>
+      <div class="ts-tubo" aria-hidden="true"><span></span><i class="fas fa-chevron-right"></i></div>
+      <div class="ts-nodo ts-nodo--maq card-play cp-blue"><span class="corner tl">Q<br>♠</span><span class="corner br">Q<br>♠</span>
+        <span class="ts-nodo-ico"><i class="fas fa-dice"></i></span>
+        <small>Máquinas</small><span>{{ pesos(data.retenidoEnMaquinasCentavos) }}</span>
+        <em>{{ data.maquinasEnJuego }} en juego</em>
+      </div>
+    </section>
+
+    <!-- ================= 3. Bóvedas y cajas: dos grupos iguales ================= -->
+    <section class="row g-3 g-xl-4 mb-4">
+      <div class="col-12 col-lg-6">
+        <article class="felt pl-gold h-100 ts-grupo">
+          <span class="corner tl">K<br>♦</span><span class="corner br">K<br>♦</span>
+          <header class="sc-head mb-3">
+            <div><h2 class="sc-title"><i class="fas fa-university"></i>Bóvedas Abiertas</h2><p class="sc-sub">El efectivo resguardado de la sala</p></div>
+            <div class="ts-grupo-tot"><small>Total</small><span>{{ pesos(data.efectivoEnTesoreriaCentavos) }}</span></div>
+          </header>
+          <div class="ts-vacio" *ngIf="!data.tesorerias.length"><i class="fas fa-moon"></i>Sin bóvedas abiertas.</div>
+          <div class="ts-item" *ngFor="let b of data.tesorerias" [class.ts-item--bad]="!b.cuadra">
+            <span class="ts-item-ico"><i class="fas fa-university"></i></span>
+            <div class="ts-item-main">
+              <span>Bóveda #{{ b.idTesoreria }}</span>
+              <small><i class="fas fa-lock-open"></i>Abierta · Resguardando</small>
+            </div>
+            <div class="ts-item-amt">
+              <span>{{ pesos(b.saldoCentavos) }}</span>
+              <small *ngIf="!b.cuadra">Ledger {{ pesos(b.ledgerCentavos) }}</small>
+            </div>
+            <span class="ts-chip" [class.ts-chip--ok]="b.cuadra" [class.ts-chip--bad]="!b.cuadra"><i class="fas" [class.fa-check]="b.cuadra" [class.fa-times]="!b.cuadra"></i>{{ b.cuadra ? 'Cuadra' : 'Descuadre' }}</span>
+          </div>
+          <footer class="ts-grupo-pie"><i class="fas fa-layer-group"></i>{{ data.tesorerias.length }} bóveda(s) abierta(s)</footer>
+        </article>
+      </div>
+      <div class="col-12 col-lg-6">
+        <article class="felt h-100 ts-grupo">
+          <span class="corner tl">A<br>♥</span><span class="corner br">A<br>♥</span>
+          <header class="sc-head mb-3">
+            <div><h2 class="sc-title"><i class="fas fa-cash-register"></i>Cajas Con Turno Abierto</h2><p class="sc-sub">El efectivo que está operando en cada caja</p></div>
+            <div class="ts-grupo-tot"><small>Total</small><span>{{ pesos(data.efectivoEnCajasCentavos) }}</span></div>
+          </header>
+          <div class="ts-vacio" *ngIf="!data.turnosAbiertos.length"><i class="fas fa-moon"></i>Sin turnos abiertos.</div>
+          <div class="ts-item" *ngFor="let t of data.turnosAbiertos" [class.ts-item--bad]="!t.cuadra" [class.ts-item--susp]="t.suspendido">
+            <span class="ts-item-ico"><i class="fas fa-cash-register"></i></span>
+            <div class="ts-item-main">
+              <span>{{ t.caja }}</span>
+              <small><i class="fas fa-user"></i>{{ t.cajero }} · {{ t.suspendido ? 'Suspendido' : 'Operando' }}</small>
+            </div>
+            <div class="ts-item-amt">
+              <span>{{ pesos(t.saldoCentavos) }}</span>
+              <small *ngIf="!t.cuadra">Ledger {{ pesos(t.ledgerCentavos) }}</small>
+            </div>
+            <span class="ts-chip" [class.ts-chip--ok]="t.cuadra" [class.ts-chip--bad]="!t.cuadra"><i class="fas" [class.fa-check]="t.cuadra" [class.fa-times]="!t.cuadra"></i>{{ t.cuadra ? 'Cuadra' : 'Descuadre' }}</span>
+          </div>
+          <footer class="ts-grupo-pie"><i class="fas fa-layer-group"></i>{{ data.turnosAbiertos.length }} turno(s) abierto(s)</footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 4. Máquinas ================= -->
+    <div class="ts-maq">
+      <section class="ts-panel felt pl-blue">
+        <span class="corner tl">Q<br>♣</span><span class="corner br">Q<br>♣</span>
+        <div class="ts-sec-tit"><i class="fas fa-gamepad"></i><span>Sesiones De Juego Abiertas</span><b>{{ data.sesionesAbiertas.length }}</b></div>
+        <div class="ts-vacio" *ngIf="!data.sesionesAbiertas.length"><i class="fas fa-dice-d6"></i>Sin sesiones abiertas.</div>
+        <div class="ts-ses" *ngFor="let s of data.sesionesAbiertas" [class.ts-ses--warn]="s.estado === 'EN_REVISION'">
+          <span class="ts-ses-ico"><i class="fas fa-gamepad"></i></span>
+          <div class="ts-ses-main"><span>{{ s.maquina }}</span><small>Sesión #{{ s.idSesion }} · {{ s.fechaInicio | date: 'dd/MM/yyyy HH:mm' }}</small></div>
+          <div class="ts-ses-amt"><span>{{ pesos(s.montoInicialCentavos) }}</span><small>Inicial</small></div>
+          <span class="ts-chip" [class.ts-chip--warn]="s.estado === 'EN_REVISION'" [class.ts-chip--ok]="s.estado === 'ACTIVA'">{{ s.estado === 'EN_REVISION' ? 'En Revisión' : (s.estado === 'ACTIVA' ? 'Activa' : s.estado) }}</span>
+          <button type="button" class="ts-btn ts-btn--sm" *ngIf="puedeCerrar" (click)="cierreManual(s)"><i class="fas fa-hand-paper"></i>Cierre Manual</button>
+        </div>
+      </section>
+
+      <section class="ts-panel ts-com felt" [class.pl-pink]="!data.maquinasSinComunicacion.length" [class.ts-com--bad]="data.maquinasSinComunicacion.length">
+        <span class="corner tl">J<br>♥</span><span class="corner br">J<br>♥</span>
+        <div class="ts-sec-tit"><i class="fas fa-wifi"></i><span>Comunicación</span><b>{{ data.maquinasSinComunicacion.length }}</b></div>
+        <div class="ts-com-ok" *ngIf="!data.maquinasSinComunicacion.length">
+          <span class="ts-onda" aria-hidden="true"><i class="fas fa-wifi"></i></span>
+          <span>Todas las máquinas reportan</span>
+        </div>
+        <div class="ts-ses ts-ses--bad" *ngFor="let m of data.maquinasSinComunicacion">
+          <span class="ts-ses-ico"><i class="fas fa-plug"></i></span>
+          <div class="ts-ses-main"><span>Máquina #{{ m.idMaquina }}</span><small>Último latido {{ m.ultimoLatido | date: 'dd/MM/yyyy HH:mm' }}</small></div>
+        </div>
+      </section>
     </div>
   </ng-container>
 </div>

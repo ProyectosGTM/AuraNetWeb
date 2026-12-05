@@ -83,11 +83,32 @@ export class AccionesSeguridadService {
       next: (r: any) => {
         const d = r?.data ?? r;
         const temp = typeof d === 'string' ? d : (d?.passwordTemporal ?? d?.contrasenaTemporal ?? d?.password ?? '');
+        const esc = (x: string) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+        const ini = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase() || 'U';
         Swal.fire({
-          ...BASE, icon: 'success', title: 'Contraseña Temporal',
-          html: `Entrégala a <strong>${nombre}</strong>. Solo se muestra esta vez:<br><br>
-            <code style="font-size:22px;letter-spacing:.08em;color:#ffc94d">${temp}</code>`,
+          ...BASE, icon: 'success', title: '¡Contraseña Temporal!',
+          customClass: { popup: 'ct-pop' },
+          html: `<div class="ct">
+              <div class="ct-usr"><span class="ct-av">${esc(ini)}</span><div><small>Entrégala a</small><span>${esc(nombre)}</span></div></div>
+              <div class="ct-key">
+                <small><i class="fas fa-key"></i> Contraseña Temporal</small>
+                <div class="ct-key-fila"><code id="ctClave">${esc(temp)}</code>
+                  <button type="button" id="ctCopiar" class="ct-copiar" title="Copiar"><i class="fas fa-copy"></i><span>Copiar</span></button></div>
+              </div>
+              <ul class="ct-pasos">
+                <li><i class="fas fa-eye-slash"></i>Solo se muestra esta vez</li>
+                <li><i class="fas fa-sync-alt"></i>Al entrar deberá cambiarla</li>
+              </ul>
+            </div>`,
           confirmButtonText: 'Copiar y Cerrar',
+          didOpen: () => {
+            const b = document.getElementById('ctCopiar');
+            b?.addEventListener('click', () => {
+              navigator.clipboard?.writeText(temp);
+              b.classList.add('ct-copiar--ok');
+              b.innerHTML = '<i class="fas fa-check"></i><span>¡Copiada!</span>';
+            });
+          },
         }).then(() => navigator.clipboard?.writeText(temp));
       },
       error: (e) => this.error(e, 'No se pudo reiniciar la contraseña.'),
@@ -123,7 +144,7 @@ export class AccionesSeguridadService {
         next: () => {
           sala.exigePin = nuevo ? 1 : 0;
           this.pinSala.limpiar();
-          Swal.fire({ ...BASE, icon: 'success', title: nuevo ? 'La Sala Exige PIN' : 'La Sala ya no Exige PIN' });
+          Swal.fire({ ...BASE, icon: 'success', title: nuevo ? 'La Sala Exige PIN' : 'La Sala ya no Exige PIN', text: nuevo ? 'Descarga, traspaso, canje y reemplazo pedirán el PIN del monedero.' : 'Descarga, traspaso, canje y reemplazo ya no pedirán el PIN del monedero.' });
           resolve(nuevo);
         },
         error: (e) => { this.error(e, 'No se pudo cambiar la configuración.'); resolve(null); },
@@ -139,12 +160,45 @@ export class AccionesSeguridadService {
       next: (r: any) => {
         const d = r?.data ?? r;
         const vence = d?.venceEn ? new Date(d.venceEn) : null;
+        const codigo = String(d?.codigo ?? '');
+        const fichas = codigo.split('').map((c, i) => c === '-'
+          ? '<span class="rbe-sep" aria-hidden="true">♦</span>'
+          : `<span class="rbe-c" style="--i:${i}">${c}</span>`).join('');
+        let reloj: any = null;
         Swal.fire({
-          ...BASE, icon: 'info', title: 'Código de Enrolamiento',
-          html: `<p style="color:#ccc">Captúralo en el RB de <strong>${nombre}</strong>. Sirve una sola vez.</p>
-            <div style="font-size:40px;font-weight:800;letter-spacing:.12em;color:#ffc94d;margin:12px 0">${d?.codigo ?? ''}</div>
-            ${vence ? `<small style="color:#9ca3af">Vence: ${vence.toLocaleString('es-MX')}</small>` : ''}`,
+          ...BASE, icon: 'info', iconHtml: '<i class="fas fa-microchip"></i>', title: 'Código de Enrolamiento',
+          customClass: { popup: 'rbe-popup' },
+          html: `<div class="rbe">
+              <p class="rbe-txt">Captúralo en el RB de</p>
+              <span class="rbe-maq"><i class="fas fa-server"></i>${nombre}</span>
+              <div class="rbe-codigo" role="text" aria-label="${codigo}">${fichas}</div>
+              ${vence ? `<div class="rbe-vence" id="rbeVence">
+                <div class="rbe-vence-top"><span><i class="far fa-clock"></i>Vence en</span><b id="rbeRestante">--:--</b></div>
+                <div class="rbe-barra"><span id="rbeBarra"></span></div>
+                <small>${vence.toLocaleString('es-MX')}</small>
+              </div>` : ''}
+              <span class="rbe-uso"><i class="fas fa-shield-alt"></i>Sirve una sola vez</span>
+            </div>`,
           confirmButtonText: 'Listo',
+          didOpen: () => {
+            if (!vence) return;
+            const total = Math.max(1, vence.getTime() - Date.now());
+            const pintar = () => {
+              const resta = Math.max(0, vence.getTime() - Date.now());
+              const s = Math.ceil(resta / 1000);
+              const txt = document.getElementById('rbeRestante');
+              const barra = document.getElementById('rbeBarra');
+              const caja = document.getElementById('rbeVence');
+              if (txt) txt.textContent = resta > 0 ? `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : 'Vencido';
+              if (barra) barra.style.width = `${(resta / total) * 100}%`;
+              caja?.classList.toggle('rbe-vence--poco', resta > 0 && resta < 60000);
+              caja?.classList.toggle('rbe-vence--fin', resta <= 0);
+              if (resta <= 0) clearInterval(reloj);
+            };
+            pintar();
+            reloj = setInterval(pintar, 1000);
+          },
+          willClose: () => clearInterval(reloj),
         });
       },
       error: (e) => this.error(e, 'No se pudo generar el código.'),

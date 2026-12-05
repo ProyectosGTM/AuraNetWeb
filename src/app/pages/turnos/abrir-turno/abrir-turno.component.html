@@ -36,7 +36,7 @@
                             <h4 class="action-title">Abrir Nuevo Turno</h4>
                             <div class="form-indication">
                                 <i class="fas fa-info-circle"></i>
-                                <span>Llena los campos para abrir el turno. Selecciona la caja, tesorería y registra el fondo inicial</span>
+                                <span>Llena los campos para abrir el turno. Selecciona la caja, bóveda y registra el fondo inicial</span>
                             </div>
                         </div>
                         <div class="card-form-body">
@@ -87,20 +87,20 @@
                                         <label class="field">
                                             <span class="field-label text-white">
                                                 <i class="fas fa-wallet"></i>
-                                                Tesorería *
+                                                Bóveda *
                                             </span>
                                             <dx-select-box
                                                 [dataSource]="listaTesoreria"
                                                 displayExpr="text"
                                                 valueExpr="id"
                                                 formControlName="idTesoreria"
-                                                placeholder="Selecciona una tesorería..."
+                                                placeholder="Selecciona una bóveda..."
                                                 searchEnabled="true"
                                                 searchMode="contains"
                                                 [showClearButton]="true"
                                                 class="dx-select-box-custom dx-select-box-boveda">
                                             </dx-select-box>
-                                            <small class="form-text-hint">Tesorería asociada a esta caja</small>
+                                            <small class="form-text-hint">Bóveda asociada a esta caja</small>
                                         </label>
                                     </div>
                                     <div class="col-12 col-md-6">

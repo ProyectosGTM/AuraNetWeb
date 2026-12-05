@@ -1,477 +1,753 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
-    <div class="col-12">
-      <div class="title-banner-card shadow-sm" *ngIf="vista !== 'detalle'">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-gift"></i>
-            </div>
-            <div>
-              <h4 class="title-title">Promociones</h4>
-              <p class="title-subtitle">
-                Control y consulta de promociones en una sola pantalla
-              </p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-            <div class="title-buttons">
-              <button type="button" (click)="agregar()" class="btn-title btn-title--primary">
-                <i class="fas fa-plus"></i>
-                <span>Nuevo</span>
-              </button>
-              <button (click)="toggleExpandGroups()" type="button" class="btn-title btn-title--ghost">
-                <i class="fas fa-expand"></i>
-                <span>Contraer Grid</span>
-              </button>
-              <button (click)="limpiarFiltrosGrid()" type="button" class="btn-title btn-title--danger">
-                <i class="fas fa-sync-alt"></i>
-                <span>Restablecer</span>
-              </button>
-            </div>
-          </div>
-        </div>
+<div class="container-fluid ap-page pr" [@fadeInRight]>
 
-        <!-- <div class="row mt-3">
-          <div class="col-12">
-            <div class="turnos-activos-card">
-              <div class="turnos-activos-header">
-                <h5 class="turnos-activos-title">
-                  <i class="fas fa-clock"></i>
-                  <span>Vista de consulta</span>
-                  <span class="turnos-activos-badge">{{ etiquetaVistaActual() }}</span>
-                </h5>
-              </div>
-              <div class="turnos-activos-body">
-                <div class="turnos-activos-empty">
-                  <i class="fas fa-info-circle"></i>
-                  <span>{{ mensajeTarjetaContexto() }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> -->
-
-        <div class="row mt-3">
-          <div class="col-12">
-            <div class="action-buttons-card promo-acciones-card">
-              <div class="action-buttons-header">
-                <h5 class="action-buttons-title">
-                  <i class="fas fa-th-large"></i>
-                  <span>Centro de Operaciones</span>
-                </h5>
-              </div>
-
-              <nav class="promo-tabs-nav w-100" role="tablist" aria-label="Consultas agrupadas por tipo">
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-2 mx-0 w-100 promo-tabs-row">
-                  <div class="col d-flex">
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="esTabAcciones('catalogo')"
-                      class="promo-tab w-100"
-                      [class.promo-tab--active]="esTabAcciones('catalogo')"
-                      (click)="setTabAcciones('catalogo')"
-                      title="Listado general del catálogo"
-                    >
-                      <span class="promo-tab-inner">
-                        <i class="fas fa-list" aria-hidden="true"></i>
-                        <span class="promo-tab-caption">Listado general</span>
-                      </span>
-                    </button>
-                  </div>
-                  <div class="col d-flex">
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="esTabAcciones('estado')"
-                      class="promo-tab w-100"
-                      [class.promo-tab--active]="esTabAcciones('estado')"
-                      (click)="setTabAcciones('estado')"
-                      title="Vigentes, por vencer, rollover y cron de expiración"
-                    >
-                      <span class="promo-tab-inner">
-                        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
-                        <span class="promo-tab-caption">Vigencia y programación</span>
-                      </span>
-                    </button>
-                  </div>
-                  <div class="col d-flex">
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="esTabAcciones('conversion')"
-                      class="promo-tab w-100"
-                      [class.promo-tab--active]="esTabAcciones('conversion')"
-                      (click)="setTabAcciones('conversion')"
-                      title="Pendientes de conversión e historial de rollover"
-                    >
-                      <span class="promo-tab-inner">
-                        <i class="fas fa-random" aria-hidden="true"></i>
-                        <span class="promo-tab-caption">Conversiones e historial</span>
-                      </span>
-                    </button>
-                  </div>
-                  <div class="col d-flex">
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="esTabAcciones('reportes')"
-                      class="promo-tab w-100"
-                      [class.promo-tab--active]="esTabAcciones('reportes')"
-                      (click)="setTabAcciones('reportes')"
-                      title="Reporte con rango de fechas"
-                    >
-                      <span class="promo-tab-inner">
-                        <i class="fas fa-chart-bar" aria-hidden="true"></i>
-                        <span class="promo-tab-caption">Reporte por fechas</span>
-                      </span>
-                    </button>
-                  </div>
-                  <div class="col d-flex">
-                    <button
-                      type="button"
-                      role="tab"
-                      [attr.aria-selected]="esTabAcciones('relacion')"
-                      class="promo-tab w-100"
-                      [class.promo-tab--active]="esTabAcciones('relacion')"
-                      (click)="setTabAcciones('relacion')"
-                      title="Consultas filtradas por afiliado o por monedero"
-                    >
-                      <span class="promo-tab-inner">
-                        <i class="fas fa-user-tag" aria-hidden="true"></i>
-                        <span class="promo-tab-caption">Afiliado y monedero</span>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </nav>
-
-              <div class="promo-tab-panel-outer">
-                <div class="promo-tab-panel" [@promoTabPanel]="tabAcciones">
-                  <ng-container [ngSwitch]="tabAcciones">
-                    <div *ngSwitchCase="'catalogo'" class="row g-3 promo-tab-cards">
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('todas')" type="button" class="btn-action-large btn-promo-teal w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('todas')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-list"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Catálogo completo</span>
-                            <span class="btn-action-desc">Ver todo el catálogo de promociones</span>
-                          </div>
-                        </button>
-                      </div>
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">K<br>♦</span><span class="ap-corner br">K<br>♦</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-gift"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-store"></i>Gestión Comercial</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Promociones</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Apartado De Promociones</h1>
+                        <p class="ap-sub mb-0">Bonos para los jugadores: catálogo, otorgamiento, rollover y conversión
+                        </p>
                     </div>
-
-                    <div *ngSwitchCase="'estado'" class="row g-3 promo-tab-cards">
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('vigentes')" type="button" class="btn-action-large btn-promo-orange w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('vigentes')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-check-circle"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Vigentes</span>
-                            <span class="btn-action-desc">Solo promociones vigentes a la fecha</span>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('por_vencer')" type="button" class="btn-action-large btn-promo-green w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('por_vencer')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-hourglass-half"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Por vencer</span>
-                            <span class="btn-action-desc">Promociones próximas a vencer</span>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('rollover_estado')" type="button" class="btn-action-large btn-promo-sky w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('rollover_estado')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-chart-line"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Rollover (estado)</span>
-                            <span class="btn-action-desc">Estado de rollover de la promoción</span>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('cron_expirar')" type="button" class="btn-action-large btn-promo-purple w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('cron_expirar')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-clock"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Cron expirar</span>
-                            <span class="btn-action-desc">Estado de la expiración automática programada</span>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div *ngSwitchCase="'conversion'" class="row g-3 promo-tab-cards">
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('pendientes')" type="button" class="btn-action-large btn-promo-gold w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('pendientes')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-exchange-alt"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Pendientes de conversión</span>
-                            <span class="btn-action-desc">Casos pendientes de conversión</span>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('rollover_historial')" type="button" class="btn-action-large btn-promo-amber w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('rollover_historial')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-history"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Historial rollover</span>
-                            <span class="btn-action-desc">Historial de movimientos de rollover</span>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div *ngSwitchCase="'reportes'" class="row g-3 promo-tab-cards">
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('reporte')" type="button" class="btn-action-large btn-promo-blue w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('reporte')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-chart-bar"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Reporte</span>
-                            <span class="btn-action-desc">Reporte con rango de fechas opcional</span>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div *ngSwitchCase="'relacion'" class="row g-3 promo-tab-cards">
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('por_afiliado')" type="button" class="btn-action-large btn-promo-red w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('por_afiliado')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-user"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Por afiliado</span>
-                            <span class="btn-action-desc">Promociones asociadas a un afiliado</span>
-                          </div>
-                        </button>
-                      </div>
-                      <div class="col-12 col-md-6 col-xl-4 d-flex">
-                        <button (click)="setVista('por_monedero')" type="button" class="btn-action-large btn-promo-teal-dark w-100 align-self-stretch" [class.btn-promo-vista--activa]="claseActivaCard('por_monedero')">
-                          <div class="btn-action-icon">
-                            <i class="fas fa-wallet"></i>
-                          </div>
-                          <div class="btn-action-text">
-                            <span class="btn-action-label">Por monedero</span>
-                            <span class="btn-action-desc">Promociones ligadas a un monedero</span>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-                  </ng-container>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row mt-3" *ngIf="vista === 'reporte'">
-          <div class="col-12">
-            <div class="filtros-turnos-card">
-              <div class="filtros-turnos-header">
-                <h6 class="filtros-turnos-title"><i class="fas fa-filter"></i> Filtros</h6>
-              </div>
-              <form [formGroup]="formReporte" class="filtros-turnos-form">
-                <div class="row g-2 align-items-end">
-                  <div class="col-12 col-md-4">
-                    <label class="field">
-                      <span class="field-label text-white">Fecha desde (opcional)</span>
-                      <div class="input-sleek">
-                        <i class="fas fa-calendar"></i>
-                        <input class="sleek-control" type="date" formControlName="fechaDesde" />
-                        <span class="sleek-line"></span>
-                      </div>
-                    </label>
-                  </div>
-                  <div class="col-12 col-md-4">
-                    <label class="field">
-                      <span class="field-label text-white">Fecha hasta (opcional)</span>
-                      <div class="input-sleek">
-                        <i class="fas fa-calendar"></i>
-                        <input class="sleek-control" type="date" formControlName="fechaHasta" />
-                        <span class="sleek-line"></span>
-                      </div>
-                    </label>
-                  </div>
-                  <div class="col-12 col-md-4 d-flex align-items-end">
-                    <button (click)="consultarReporte()" type="button" class="btn-title btn-title--primary">
-                      <i class="fas fa-search"></i>
-                      <span>Consultar reporte</span>
+                    <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
+                        <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
+                        <span class="ap-btn-text"><span class="ap-btn-label">Nueva Promoción</span><span
+                                class="ap-btn-desc">Registrar una promoción</span></span>
                     </button>
-                  </div>
                 </div>
-              </form>
             </div>
-          </div>
-        </div>
-
-        <div class="row mt-3" *ngIf="necesitaParametro()">
-          <div class="col-12">
-            <div class="filtros-turnos-card">
-              <div class="filtros-turnos-header">
-                <h6 class="filtros-turnos-title"><i class="fas fa-filter"></i> Filtros</h6>
-              </div>
-              <form [formGroup]="formParam" class="filtros-turnos-form">
-                <div class="row g-2 align-items-end">
-                  <div class="col-12 col-md-4">
-                    <label class="field">
-                      <span class="field-label text-white">{{ etiquetaParametro() }}</span>
-                      <div class="input-sleek">
-                        <i class="fas fa-hashtag"></i>
-                        <input class="sleek-control" type="number" min="1" formControlName="id" placeholder="Ej. 12" />
-                        <span class="sleek-line"></span>
-                      </div>
-                    </label>
-                  </div>
-                  <div class="col-12 col-md-4 d-flex align-items-end">
-                    <button (click)="consultarConParametro()" type="button" class="btn-title btn-title--primary">
-                      <i class="fas fa-search"></i>
-                      <span>Consultar</span>
-                    </button>
-                  </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registradas" icon="fas fa-database" tone="red"
+                            [value]="totalCatalogo"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Activas En Página" icon="fas fa-play-circle" tone="green"
+                            [value]="activasPagina"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
                 </div>
-              </form>
             </div>
-          </div>
         </div>
+    </section>
 
-        <div class="row mt-3" *ngIf="vista === 'cron_expirar'">
-          <div class="col-12">
-            <div class="filtros-turnos-card">
-              <div class="filtros-turnos-header">
-                <h6 class="filtros-turnos-title"><i class="fas fa-filter"></i> Filtros</h6>
-              </div>
-              <div class="filtros-turnos-form">
-                <div class="form-indication form-indication--info">
-                  <i class="fas fa-info-circle"></i>
-                  <span>Consulta de solo lectura del resultado de la expiración automática.</span>
-                </div>
-                <div *ngIf="loading" class="historial-loading">
-                  <i class="fas fa-spinner fa-spin"></i>
-                  <div>Cargando…</div>
-                </div>
-                <pre *ngIf="payloadJson" class="readonly-json text-white mb-0">{{ payloadJson }}</pre>
-              </div>
+    <!-- ================= Centro De Operaciones + grid ================= -->
+    <div class="co">
+        <div class="co-head">
+            <span class="co-head-ico"><i class="fas fa-th-large"></i></span>
+            <div class="co-head-txt">
+                <h5 class="co-title">Centro De Operaciones</h5>
+                <span class="co-sub">Elige un grupo y luego la operación</span>
             </div>
-          </div>
-        </div>
-
-        <div class="row mt-3 gy-4" *ngIf="vista !== 'cron_expirar'">
-          <div class="promociones-grid-wrapper">
-            <dx-data-grid
-              #dataGrid
-              [dataSource]="listaPromociones"
-              [columnHidingEnabled]="true"
-              [showBorders]="true"
-              [showColumnLines]="true"
-              [showRowLines]="true"
-              [rowAlternationEnabled]="true"
-              [keyExpr]="'id'"
-              [width]="'100%'"
-              [remoteOperations]="{ paging: true }"
-              [paging]="{ pageSize: pageSize }"
-              [pager]="dxPagerOptions"
-            >
-              <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-              <dxo-pager [showPageSizeSelector]="false" [showInfo]="true"></dxo-pager>
-              <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-              <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-              <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-              <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
-
-              <ng-container *ngIf="modoColumnas === 'promo'">
-                <dxi-column caption="Acciones" [width]="130" cellTemplate="accionesTpl" alignment="center"></dxi-column>
-                <dxi-column dataField="nombre" caption="Nombre" dataType="string" [allowSearch]="true"></dxi-column>
-                <dxi-column dataField="fechaInicioFormateada" caption="Inicio" dataType="string"></dxi-column>
-                <dxi-column dataField="fechaFinFormateada" caption="Fin" dataType="string"></dxi-column>
-                <dxi-column dataField="codigo" caption="Código" dataType="string" [allowSearch]="true"></dxi-column>
-                <dxi-column dataField="estatus" caption="Estatus" dataType="string" [allowSearch]="true"></dxi-column>
-              </ng-container>
-
-              <ng-container *ngIf="modoColumnas === 'kv'">
-                <dxi-column dataField="campo" caption="Campo" dataType="string" [allowSearch]="true"></dxi-column>
-                <dxi-column dataField="valor" caption="Valor" dataType="string" [allowSearch]="true"></dxi-column>
-              </ng-container>
-
-              <div *dxTemplate="let cell of 'accionesTpl'">
-                <button
-                  *ngIf="modoColumnas === 'promo' && cell.data?.id != null"
-                  type="button"
-                  class="btn btn-sm btn-outline-primary"
-                  (click)="verDetallePromocion(cell.data.id)"
-                >
-                  <i class="fas fa-eye"></i> Ver
+            <nav class="co-tabs" role="tablist" aria-label="Operaciones de promociones agrupadas">
+                <span class="co-tabs-ind" [class.co-tabs-ind--2]="grupo === 'bonos'"></span>
+                <span class="co-tabs-swap" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="grupo === 'catalogo'"
+                    [class.co-tab--on]="grupo === 'catalogo'" (click)="setGrupo('catalogo')"
+                    title="Catálogo de promociones">
+                    <i class="fas fa-gift" aria-hidden="true"></i><span>Catálogo</span><b class="co-tab-num">3</b>
                 </button>
-              </div>
-            </dx-data-grid>
-          </div>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="grupo === 'bonos'"
+                    [class.co-tab--on]="grupo === 'bonos'" (click)="setGrupo('bonos')"
+                    title="Bonos otorgados a los jugadores">
+                    <i class="fas fa-hand-holding-usd" aria-hidden="true"></i><span>Bonos Otorgados</span><b
+                        class="co-tab-num">4</b>
+                </button>
+            </nav>
         </div>
-      </div>
 
-      <div class="title-banner-card shadow-sm" *ngIf="vista === 'detalle'">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-gift"></i>
-            </div>
-            <div>
-              <h4 class="title-title">Detalle de promoción</h4>
-              <p class="title-subtitle" *ngIf="promocionDetalle">{{ promocionDetalle.nombre ? promocionDetalle.nombre : 'Sin nombre' }}</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Solo lectura</span>
-            </div>
-            <div class="title-buttons">
-              <button (click)="volverListado()" type="button" class="btn-title btn-title--ghost">
-                <i class="fas fa-arrow-left"></i>
-                <span>Volver al listado</span>
-              </button>
-              <button (click)="irRolloverDesdeDetalle()" *ngIf="promocionDetalle" type="button" class="btn-title btn-title--primary">
-                <i class="fas fa-chart-line"></i>
-                <span>Ver rollover</span>
-              </button>
-            </div>
-          </div>
+        <div class="co-grid" *ngIf="grupo === 'catalogo'">
+            <button (click)="setFiltroActiva('todas')" type="button" class="co-op co-op--blue"
+                [class.co-op--on]="tab === 'catalogo' && filtroActiva === 'todas'">
+                <i class="fas fa-layer-group co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-layer-group"></i></span>
+                <span class="co-op-txt"><b>Todas</b><small>Catálogo completo de promociones</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
+            <button (click)="setFiltroActiva('activas')" type="button" class="co-op co-op--green"
+                [class.co-op--on]="tab === 'catalogo' && filtroActiva === 'activas'">
+                <i class="fas fa-play co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-play"></i></span>
+                <span class="co-op-txt"><b>Activas</b><small>Las que se pueden otorgar</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
+            <button (click)="setFiltroActiva('pausadas')" type="button" class="co-op co-op--orange"
+                [class.co-op--on]="tab === 'catalogo' && filtroActiva === 'pausadas'">
+                <i class="fas fa-pause co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-pause"></i></span>
+                <span class="co-op-txt"><b>Pausadas</b><small>Detenidas, no se pueden otorgar</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
         </div>
-        <div class="row mt-3">
-          <div class="col-12">
-            <div *ngIf="loadingDetalle" class="historial-loading">
-              <i class="fas fa-spinner fa-spin"></i>
-              <div>Cargando…</div>
-            </div>
-            <div *ngIf="errorDetalle" class="alert alert-danger mb-0">{{ errorDetalle }}</div>
-            <div *ngIf="!loadingDetalle && !errorDetalle && promocionDetalle" class="readonly-json-wrap">
-              <pre class="readonly-json text-white mb-0">{{ promocionDetalle | json }}</pre>
-              <p class="mt-3 mb-0 small text-muted">
-                Inicio: {{ formatearFecha(promocionDetalle.fechaInicio) }} — Fin: {{ formatearFecha(promocionDetalle.fechaFin) }}
-              </p>
-            </div>
-          </div>
+
+        <div class="co-grid" *ngIf="grupo === 'bonos'">
+            <button (click)="setTab('otorgados')" type="button" class="co-op co-op--emerald"
+                [class.co-op--on]="tab === 'otorgados'">
+                <i class="fas fa-search-dollar co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-search-dollar"></i></span>
+                <span class="co-op-txt"><b>Por Jugador</b><small>Bonos de un monedero o afiliado</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
+            <button (click)="setTab('vencer')" type="button" class="co-op co-op--orange"
+                [class.co-op--on]="tab === 'vencer'">
+                <i class="fas fa-hourglass-half co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-hourglass-half"></i></span>
+                <span class="co-op-txt"><b>Por Vencer</b><small>Bonos activos que vencen pronto</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
+            <button (click)="setTab('convertir')" type="button" class="co-op co-op--blue"
+                [class.co-op--on]="tab === 'convertir'">
+                <i class="fas fa-exchange-alt co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-exchange-alt"></i></span>
+                <span class="co-op-txt"><b>Por Convertir</b><small>Rollover completo, listos a efectivo</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
+            <button (click)="setTab('reporte')" type="button" class="co-op co-op--violet"
+                [class.co-op--on]="tab === 'reporte'">
+                <i class="fas fa-chart-pie co-op-mark"></i>
+                <span class="co-op-ico"><i class="fas fa-chart-pie"></i></span>
+                <span class="co-op-txt"><b>Reporte</b><small>Totales por estatus y periodo</small></span>
+                <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+            </button>
         </div>
-      </div>
+
+        <!-- ================= Catálogo ================= -->
+        <ng-container *ngIf="tab === 'catalogo'">
+
+            <div class="ap-grid-wrap co-grid-wrap">
+                <dx-data-grid #gridCatalogo [dataSource]="listaCatalogo" [columnHidingEnabled]="true"
+                    [showBorders]="true" [showColumnLines]="true" [showRowLines]="true" [rowAlternationEnabled]="true"
+                    [keyExpr]="'id'" [width]="'100%'" [remoteOperations]="{ paging: true }"
+                    [paging]="{ pageSize: pageSize }"
+                    [pager]="{ showPageSizeSelector: false, allowedPageSizes: [20], showInfo: true, infoText: 'Página {0} de {1}', visible: true }">
+                    <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                    <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                    <dxo-toolbar>
+                        <dxi-item name="groupPanel" location="before"></dxi-item>
+                        <dxi-item location="after" template="tbContraer"></dxi-item>
+                        <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                        <dxi-item name="searchPanel" location="after"></dxi-item>
+                    </dxo-toolbar>
+                    <div *dxTemplate="let t of 'tbContraer'">
+                        <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                            ngbTooltip="Abrir o cerrar grupos" placement="top">
+                            <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span
+                                class="ap-tool-label">Contraer Grid</span>
+                        </button>
+                    </div>
+                    <div *dxTemplate="let t of 'tbRestablecer'">
+                        <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                            ngbTooltip="Quitar agrupación y recargar" placement="top">
+                            <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+                                class="ap-tool-label">Restablecer</span>
+                        </button>
+                    </div>
+
+                    <dxi-column caption="Acciones" cellTemplate="acciones" alignment="center" [width]="250"
+                       ></dxi-column>
+                    <dxi-column dataField="nombre" caption="Promoción" cellTemplate="promo" alignment="center"
+                        [width]="230"></dxi-column>
+                    <dxi-column dataField="tipoTexto" caption="Tipo" alignment="center" [width]="150"></dxi-column>
+                    <dxi-column dataField="bonoTexto" caption="Bono" cellTemplate="bono" alignment="center" [width]="150"></dxi-column>
+                    <dxi-column dataField="topeTexto" caption="Tope Del Bono" cellTemplate="tope" alignment="center" [width]="160"></dxi-column>
+                    <dxi-column dataField="rolloverTexto" caption="Rollover" cellTemplate="rollover" alignment="center" [width]="160"></dxi-column>
+                    <dxi-column dataField="vigenciaTexto" caption="Vigencia" cellTemplate="vigencia" alignment="center" [width]="250"></dxi-column>
+                    <dxi-column dataField="totalTexto" caption="Total Otorgado" cellTemplate="total" alignment="center" [width]="160"></dxi-column>
+                    <dxi-column dataField="estadoTexto" caption="Estatus" cellTemplate="estado" alignment="center" [width]="110"></dxi-column>
+                    <dxi-column dataField="descripcion" caption="Descripción" alignment="center" [visible]="false"></dxi-column>
+                    <div *dxTemplate="let r of 'acciones'" class="pr-acts">
+                        <button type="button" class="btnAcciones pr-act pr-act--editar" (click)="editar(r.data)"
+                            ngbTooltip="Editar" placement="top"><i class="fas fa-pen"></i></button>
+                        <button type="button" class="btnAcciones pr-act pr-act--ver" (click)="verDetalle(r.data)"
+                            ngbTooltip="Ver detalle" placement="top"><i class="fas fa-eye"></i></button>
+                        <button type="button" class="btnAcciones pr-act pr-act--otorgar" (click)="abrirOtorgar(r.data)"
+                            ngbTooltip="Otorgar bono" placement="top"><i class="fas fa-hand-holding-usd"></i></button>
+                        <button type="button" class="btnAcciones pr-act"
+                            [ngClass]="r.data.estado === 'PAUSADA' ? 'pr-act--activar' : 'pr-act--pausar'"
+                            (click)="alternarEstado(r.data)"
+                            [ngbTooltip]="r.data.estado === 'PAUSADA' ? 'Activar' : 'Pausar'" placement="top">
+                            <i class="fas"
+                                [ngClass]="r.data.estado === 'PAUSADA' ? 'fa-play' : 'fa-pause'"></i></button>
+                        <button type="button" class="btnAcciones pr-act pr-act--eliminar" (click)="eliminar(r.data)"
+                            ngbTooltip="Eliminar" placement="top"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                    <div *dxTemplate="let r of 'promo'">
+                        <div class="tm tm--oro" [title]="r.data.codigo + ' - ' + r.data.nombre">
+                            <span class="tm-ico"><i class="fas fa-gift"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.codigo }}</small><b>{{ r.data.nombre }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'bono'">
+                        <div class="tm tm--verde">
+                            <span class="tm-ico"><i class="fas"
+                                    [ngClass]="r.data.esPct ? 'fa-percent' : 'fa-dollar-sign'"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.bonoSub }}</small><b>{{ r.data.bonoTexto }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'tope'">
+                        <div class="tm tm--caja" [class.tm--vacio]="r.data.montoMaxBono == null">
+                            <span class="tm-ico"><i class="fas fa-arrow-up"></i></span>
+                            <span class="tm-txt"><small>Mínimo {{ r.data.minimoTexto }}</small><b>{{ r.data.topeTexto
+                                    }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'rollover'">
+                        <div class="tm tm--azul">
+                            <span class="tm-ico"><i class="fas fa-redo"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.rolloverSub }}</small><b>{{ r.data.rolloverTexto
+                                    }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'vigencia'">
+                        <div class="tm tm--boveda" [class.tm--rojo]="r.data.estado === 'VENCIDA'">
+                            <span class="tm-ico"><i class="fas fa-calendar-alt"></i></span>
+                            <span class="tm-txt"><small>Vigencia</small><b>{{ r.data.vigenciaTexto }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'total'">
+                        <div class="tm tm--verde" [class.tm--vacio]="!r.data.montoTotalOtorgado">
+                            <span class="tm-ico"><i class="fas fa-coins"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.vecesOtorgada || 0 }} Bonos</small><b>{{
+                                    r.data.totalTexto }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'estado'">
+                        <span class="estatus" [style.--e]="r.data.estadoColor" [style.color]="r.data.estadoTxt">{{
+                            r.data.estadoTexto }}</span>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </ng-container>
+
+        <!-- ================= Bonos (otorgados / por vencer / por convertir) ================= -->
+        <ng-container *ngIf="tab === 'otorgados' || tab === 'vencer' || tab === 'convertir'">
+
+            <div class="pr-filtro" *ngIf="tab === 'otorgados'">
+                <div class="pr-seg">
+                    <button type="button" [class.is-on]="buscarPor === 'monedero'" (click)="setBuscarPor('monedero')"><i
+                            class="fas fa-wallet"></i>Por Monedero</button>
+                    <button type="button" [class.is-on]="buscarPor === 'afiliado'" (click)="setBuscarPor('afiliado')"><i
+                            class="fas fa-user"></i>Por Afiliado</button>
+                </div>
+                <div class="pr-filtro__campo">
+                    <dx-select-box [dataSource]="buscarPor === 'monedero' ? monederos : afiliados" displayExpr="text"
+                        valueExpr="id" [(value)]="idBusqueda" [searchEnabled]="true" searchMode="contains"
+                        [showClearButton]="true"
+                        [placeholder]="buscarPor === 'monedero' ? 'Selecciona un monedero…' : 'Selecciona un afiliado…'"
+                        noDataText="Sin registros" class="dx-select-box-custom" (onValueChanged)="consultarBonos()">
+                    </dx-select-box>
+                </div>
+                <button type="button" class="pr-btn" (click)="consultarBonos()" [disabled]="!idBusqueda"><i
+                        class="fas fa-search"></i>Consultar</button>
+            </div>
+
+            <div class="pr-filtro" *ngIf="tab === 'vencer'">
+                <span class="pr-filtro__lbl"><i class="fas fa-hourglass-half"></i>Vencen en los próximos</span>
+                <div class="pr-seg">
+                    <button type="button" *ngFor="let d of [3, 7, 15, 30]" [class.is-on]="diasVencer === d"
+                        (click)="diasVencer = d; cargarPorVencer()">{{ d }} Días</button>
+                </div>
+            </div>
+
+            <div class="pr-filtro" *ngIf="tab === 'convertir'">
+                <div class="form-indication form-indication--info mb-0 flex-grow-1">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Bonos con el rollover completo. Al convertir, el saldo promocional pasa a efectivo del
+                        monedero.</span>
+                </div>
+                <button type="button" class="pr-btn" (click)="cargarPendientes()"><i
+                        class="fas fa-sync-alt"></i>Actualizar</button>
+            </div>
+
+            <div class="pr-kpis" *ngIf="bonos.length">
+                <div class="pr-kpi"><i class="fas fa-ticket-alt"></i><span><small>Bonos</small><b>{{ bonos.length
+                            }}</b></span></div>
+                <div class="pr-kpi pr-kpi--verde"><i class="fas fa-coins"></i><span><small>Monto Otorgado</small><b>{{
+                            totalBonosTexto }}</b></span></div>
+                <div class="pr-kpi pr-kpi--oro"><i class="fas fa-wallet"></i><span><small>Saldo Promocional</small><b>{{
+                            saldoBonosTexto }}</b></span></div>
+            </div>
+
+            <div class="ap-grid-wrap co-grid-wrap">
+                <div class="pr-cargando" *ngIf="cargandoBonos"><i class="fas fa-spinner fa-spin"></i>Cargando bonos…
+                </div>
+                <div class="pr-vacio" *ngIf="!cargandoBonos && !bonos.length">
+                    <i class="fas"
+                        [ngClass]="tab === 'otorgados' ? 'fa-search-dollar' : tab === 'vencer' ? 'fa-hourglass' : 'fa-exchange-alt'"></i>
+                    <b>{{ tab === 'otorgados' ? (idBusqueda ? 'Sin Bonos' : 'Elige A Quién Consultar') : 'Sin Bonos'
+                        }}</b>
+                    <span>{{ tab === 'otorgados' ? (idBusqueda ? 'Este ' + buscarPor + ' no tiene bonos otorgados.' :
+                        'Selecciona un monedero o un afiliado para ver sus bonos.') : tab === 'vencer' ? 'No hay bonos
+                        activos que venzan en ese periodo.' : 'No hay bonos con el rollover completo.' }}</span>
+                </div>
+                <dx-data-grid #gridBonos *ngIf="!cargandoBonos && bonos.length" [dataSource]="bonos"
+                    [columnHidingEnabled]="true" [showBorders]="true" [showColumnLines]="true" [showRowLines]="true"
+                    [rowAlternationEnabled]="true" [keyExpr]="'id'" [width]="'100%'" [paging]="{ pageSize: pageSize }"
+                    [pager]="{ showPageSizeSelector: false, showInfo: true, infoText: 'Página {0} de {1}', visible: true }">
+                    <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                    <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                    <dxo-filter-row [visible]="true"></dxo-filter-row>
+                    <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                    <dxo-toolbar>
+                        <dxi-item name="groupPanel" location="before"></dxi-item>
+                        <dxi-item location="after" template="tbContraer"></dxi-item>
+                        <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                        <dxi-item name="searchPanel" location="after"></dxi-item>
+                    </dxo-toolbar>
+                    <div *dxTemplate="let t of 'tbContraer'">
+                        <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                            ngbTooltip="Abrir o cerrar grupos" placement="top">
+                            <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span
+                                class="ap-tool-label">Contraer Grid</span>
+                        </button>
+                    </div>
+                    <div *dxTemplate="let t of 'tbRestablecer'">
+                        <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                            ngbTooltip="Quitar agrupación y recargar" placement="top">
+                            <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+                                class="ap-tool-label">Restablecer</span>
+                        </button>
+                    </div>
+
+                    <dxi-column caption="Acciones" cellTemplate="accionesBono" alignment="center" [width]="160"
+                       ></dxi-column>
+                    <dxi-column dataField="promoNombre" caption="Promoción" cellTemplate="promoBono" alignment="center"
+                        [width]="220"></dxi-column>
+                    <dxi-column dataField="afiliado" caption="Afiliado" alignment="center" [width]="200"
+                       ></dxi-column>
+                    <dxi-column dataField="monederoTexto" caption="Monedero" alignment="center"
+                        [width]="150"></dxi-column>
+                    <dxi-column dataField="bonoTexto" caption="Bono" cellTemplate="montoBono" alignment="center"
+                        [width]="180"></dxi-column>
+                    <dxi-column dataField="pct" caption="Rollover" cellTemplate="avance" alignment="center"
+                        [width]="230"></dxi-column>
+                    <dxi-column dataField="saldoTexto" caption="Saldo Promocional" cellTemplate="saldo"
+                        alignment="center" [width]="180"></dxi-column>
+                    <dxi-column dataField="venceTexto" caption="Vence" cellTemplate="vence" alignment="center"
+                        [width]="190"></dxi-column>
+                    <dxi-column dataField="otorgadoTexto" caption="Otorgado" alignment="center"
+                        [width]="120"></dxi-column>
+                    <dxi-column dataField="estatusTexto" caption="Estatus" cellTemplate="estBono" alignment="center"
+                        [width]="130"></dxi-column>
+
+                    <div *dxTemplate="let r of 'accionesBono'" class="pr-acts">
+                        <button type="button" class="btnAcciones pr-act pr-act--ver" (click)="verRollover(r.data)"
+                            ngbTooltip="Rollover e historial" placement="top"><i class="fas fa-chart-line"></i></button>
+                        <button *ngIf="r.data.puedeConvertir" type="button" class="btnAcciones pr-act pr-act--convertir"
+                            (click)="convertir(r.data)" ngbTooltip="Convertir a efectivo" placement="top"><i
+                                class="fas fa-exchange-alt"></i></button>
+                        <button *ngIf="r.data.esActivo" type="button" class="btnAcciones pr-act pr-act--eliminar"
+                            (click)="abrirCancelar(r.data)" ngbTooltip="Cancelar bono" placement="top"><i
+                                class="fas fa-ban"></i></button>
+                    </div>
+                    <div *dxTemplate="let r of 'promoBono'">
+                        <div class="tm tm--oro" [title]="r.data.promoCodigo + ' - ' + r.data.promoNombre">
+                            <span class="tm-ico"><i class="fas fa-gift"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.promoCodigo || 'Promoción' }}</small><b>{{
+                                    r.data.promoNombre }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'montoBono'">
+                        <div class="tm tm--verde">
+                            <span class="tm-ico"><i class="fas fa-plus"></i></span>
+                            <span class="tm-txt"><small>Carga {{ r.data.depositoTexto }}</small><b>{{ r.data.bonoTexto
+                                    }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'avance'">
+                        <div class="pr-avance" [class.is-ok]="r.data.pct >= 100">
+                            <div class="pr-avance__top"><span>{{ r.data.acumuladoTexto }}</span><b>{{ r.data.pct }}%</b>
+                            </div>
+                            <div class="pr-avance__bar"><span [style.width.%]="r.data.pct"></span></div>
+                            <small>De {{ r.data.requeridoTexto }}</small>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'saldo'">
+                        <div class="tm tm--caja" [class.tm--vacio]="!r.data.saldoPromocionalActual">
+                            <span class="tm-ico"><i class="fas fa-wallet"></i></span>
+                            <span class="tm-txt"><small>Saldo Bono</small><b>{{ r.data.saldoTexto }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'vence'">
+                        <div class="tm"
+                            [ngClass]="r.data.dias !== null && r.data.dias <= 3 ? 'tm--rojo' : 'tm--boveda'">
+                            <span class="tm-ico"><i class="fas fa-hourglass-half"></i></span>
+                            <span class="tm-txt"><small>{{ r.data.esActivo ? r.data.diasTexto : 'Vencimiento'
+                                    }}</small><b>{{ r.data.venceTexto }}</b></span>
+                        </div>
+                    </div>
+                    <div *dxTemplate="let r of 'estBono'">
+                        <span class="estatus" [style.--e]="r.data.estatusColor" [style.color]="r.data.estatusTxt">{{
+                            r.data.estatusTexto }}</span>
+                    </div>
+                </dx-data-grid>
+            </div>
+        </ng-container>
+
+        <!-- ================= Reporte ================= -->
+        <ng-container *ngIf="tab === 'reporte'">
+            <section class="rp">
+                <span class="rp-palo" aria-hidden="true">♠</span>
+                <header class="rp-head">
+                    <div class="rp-tit"><b>Reporte De Bonos</b><small>Cuánto se ha dado y en qué terminó</small></div>
+                    <form class="rp-filtro" [formGroup]="formReporte">
+                        <div class="rp-filtro__campo">
+                            <span class="field-label text-white">Desde</span>
+                            <dx-date-box formControlName="fechaDesde" type="date" displayFormat="dd/MM/yyyy"
+                                [showClearButton]="true" [openOnFieldClick]="true" placeholder="Sin límite"
+                                class="dx-select-box-custom dx-ico dx-ico--fecha"></dx-date-box>
+                        </div>
+                        <div class="rp-filtro__campo">
+                            <span class="field-label text-white">Hasta</span>
+                            <dx-date-box formControlName="fechaHasta" type="date" displayFormat="dd/MM/yyyy"
+                                [showClearButton]="true" [openOnFieldClick]="true" placeholder="Sin límite"
+                                class="dx-select-box-custom dx-ico dx-ico--fecha"></dx-date-box>
+                        </div>
+                        <button type="button" class="pr-btn" (click)="consultarReporte()" [disabled]="cargandoReporte"><i
+                                class="fas fa-chart-pie"></i>Generar</button>
+                        <button type="button" class="pr-btn pr-btn--ghost" (click)="limpiarReporte()"><i
+                                class="fas fa-eraser"></i>Limpiar</button>
+                    </form>
+                </header>
+
+                <div class="pr-cargando" *ngIf="cargandoReporte"><i class="fas fa-spinner fa-spin"></i>Generando reporte…
+                </div>
+
+                <ng-container *ngIf="!cargandoReporte && reporte as rp">
+                    <div class="pr-vacio" *ngIf="!rp.porEstatus.length"><i class="fas fa-chart-pie"></i><b>Sin
+                            Datos</b><span>No hay bonos en ese periodo.</span></div>
+                    <ng-container *ngIf="rp.porEstatus.length">
+                        <div class="rp-cuerpo">
+                            <div class="rp-rueda" [style.background]="ruedaEstatus">
+                                <div class="rp-rueda__c"><b>{{ rp.totales.totalOtorgadas || 0 }}</b><small>Bonos
+                                        Otorgados</small></div>
+                            </div>
+                            <div>
+                                <div class="rp-total"><small>Monto En Bonos</small><b>{{
+                                        moneda(rp.totales.totalBonosOtorgados || 0) }}</b></div>
+                                <div class="rp-montos">
+                                    <div class="rp-monto" style="--k: #16a34a"><i class="fas fa-exchange-alt"></i>
+                                        <span><small>Convertido A Efectivo</small><b>{{
+                                                moneda(rp.totales.totalConvertido || 0) }}</b></span></div>
+                                    <div class="rp-monto" style="--k: #e40041"><i class="fas fa-ban"></i>
+                                        <span><small>Cancelado O Expirado</small><b>{{
+                                                moneda(rp.totales.totalCanceladoExpirado || 0) }}</b></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rp-fila" *ngFor="let e of rp.porEstatus; let i = index" [style.--c]="e.color"
+                            [style.--i]="i">
+                            <span class="estatus" [style.--e]="e.color" [style.color]="e.txt">{{ e.nombre }}</span>
+                            <div class="rp-fila__bar"><span [style.width.%]="pctEstatus(e)"></span></div>
+                            <span class="rp-fila__d"><small>Cantidad</small><b>{{ e.cantidad }} · {{ pctEstatus(e)
+                                    }}%</b></span>
+                            <span class="rp-fila__d"><small>Bonos</small><b>{{ moneda(e.montoTotalBonos) }}</b></span>
+                            <span class="rp-fila__d"><small>Convertido</small><b>{{ moneda(e.montoTotalConvertido)
+                                    }}</b></span>
+                        </div>
+                    </ng-container>
+                </ng-container>
+            </section>
+        </ng-container>
     </div>
-  </div>
 </div>
+
+<!-- ================= Modal: detalle de promoción ================= -->
+<ng-template #modalDetalle let-modal>
+    <div class="am am--form am--info">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-gift"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Detalle De La Promoción</h5>
+                <span class="am-desc">{{ detalle ? detalle.codigo + ' · ' + detalle.nombre : 'Cargando…' }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i></button>
+        </header>
+        <div class="am-fbody">
+            <div class="pr-cargando" *ngIf="cargandoDetalle"><i class="fas fa-spinner fa-spin"></i>Cargando…</div>
+            <ng-container *ngIf="!cargandoDetalle && detalle as d">
+                <section class="pv" [style.--c]="d.estadoColor">
+                    <span class="pv-palo pv-palo--1" aria-hidden="true">♠</span>
+                    <span class="pv-palo pv-palo--2" aria-hidden="true">♦</span>
+
+                    <!-- Encabezado: ficha + datos + rollover -->
+                    <header class="pv-hero">
+                        <div class="pv-ficha" [class.pv-ficha--fijo]="!d.esPct">
+                            <span class="pv-ficha__aro"></span>
+                            <span class="pv-ficha__centro">
+                                <b>{{ d.bonoTexto }}</b>
+                                <small>{{ d.esPct ? 'Sobre La Carga' : 'Bono Fijo' }}</small>
+                            </span>
+                        </div>
+                        <div class="pv-head">
+                            <div class="pv-head__chips">
+                                <span class="pv-cod"><i class="fas fa-ticket-alt"></i>{{ d.codigo }}</span>
+                                <span class="estatus" [style.--e]="d.estadoColor" [style.color]="d.estadoTxt">{{ d.estadoTexto }}</span>
+                                <span class="pv-tipo"><i class="fas fa-tag"></i>{{ d.tipoTexto }}</span>
+                            </div>
+                            <h4 class="pv-nombre">{{ d.nombre }}</h4>
+                            <p class="pv-desc">{{ d.descripcion || 'Sin descripción.' }}</p>
+                        </div>
+                        <div class="pv-roll">
+                            <span class="pv-roll__ring"><b>{{ d.rolloverTexto }}</b></span>
+                            <small>Rollover</small>
+                            <span class="pv-roll__dias"><i class="fas fa-hourglass-half"></i>{{ d.rolloverSub }}</span>
+                        </div>
+                    </header>
+
+                    <!-- Montos clave -->
+                    <div class="pv-montos">
+                        <div class="pv-monto pv-monto--azul"><i class="fas fa-arrow-down"></i><span><small>Carga Mínima</small><b>{{ d.minimoTexto }}</b></span></div>
+                        <span class="pv-flecha" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>
+                        <div class="pv-monto pv-monto--oro"><i class="fas fa-gift"></i><span><small>Bono</small><b>{{ d.bonoTexto }}</b></span></div>
+                        <span class="pv-flecha" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>
+                        <div class="pv-monto pv-monto--rojo"><i class="fas fa-arrow-up"></i><span><small>Tope Del Bono</small><b>{{ d.topeTexto }}</b></span></div>
+                    </div>
+
+                    <!-- Condiciones -->
+                    <div class="pv-cond">
+                        <div class="pv-fila" style="--k:#a855f7"><span class="pv-ico"><i class="fas fa-calendar-alt"></i></span><span class="pv-lbl">Vigencia</span><span class="pv-val">{{ d.vigenciaTexto }}</span></div>
+                        <div class="pv-fila" style="--k:#e40041"><span class="pv-ico"><i class="fas fa-store"></i></span><span class="pv-lbl">Salas</span><span class="pv-val">{{ salasDetalle() }}</span></div>
+                        <div class="pv-fila" style="--k:#06b6d4"><span class="pv-ico"><i class="fas fa-user-clock"></i></span><span class="pv-lbl">Usos Por Afiliado</span><span class="pv-val">{{ d.limiteUsosPorAfiliado ?? 'Sin Límite' }}</span></div>
+                        <div class="pv-fila" style="--k:#eab308"><span class="pv-ico"><i class="fas fa-crown"></i></span><span class="pv-lbl">Nivel VIP Mínimo</span><span class="pv-val">{{ d.nivelVIPMinimo?.nombre || 'Cualquiera' }}</span></div>
+                        <div class="pv-fila" style="--k:#f97316"><span class="pv-ico"><i class="fas fa-key"></i></span><span class="pv-lbl">Código Promo</span><span class="pv-val">{{ d.requiereCodigoPromo ? (d.codigoPromo || 'Requerido') : 'No Requiere' }}</span></div>
+                        <div class="pv-fila" style="--k:#22c55e"><span class="pv-ico"><i class="fas fa-user-plus"></i></span><span class="pv-lbl">Solo Nuevos</span><span class="pv-val"><span class="pv-sn" [class.pv-sn--si]="d.soloNuevosAfiliados">{{ d.soloNuevosAfiliados ? 'Sí' : 'No' }}</span></span></div>
+                        <div class="pv-fila" style="--k:#3b82f6"><span class="pv-ico"><i class="fas fa-eye"></i></span><span class="pv-lbl">Visible Al Jugador</span><span class="pv-val"><span class="pv-sn" [class.pv-sn--si]="d.visible">{{ d.visible ? 'Sí' : 'No' }}</span></span></div>
+                    </div>
+
+                    <!-- Desempeño -->
+                    <div class="pv-stats">
+                        <div class="pv-stat" style="--k:#22c55e"><span class="pv-stat__ring"><i class="fas fa-coins"></i></span><span><b>{{ d.totalTexto }}</b><small>Total Otorgado</small></span></div>
+                        <div class="pv-stat" style="--k:#e40041"><span class="pv-stat__ring"><i class="fas fa-hand-holding-usd"></i></span><span><b>{{ d.usoTexto }}</b><small>Bonos Otorgados</small></span></div>
+                        <div class="pv-stat" style="--k:#3b82f6"><span class="pv-stat__ring"><i class="fas fa-flag-checkered"></i></span><span><b>{{ d.vecesCompletada || 0 }}</b><small>Completados</small></span></div>
+                    </div>
+
+                    <p class="pv-terminos" *ngIf="d.terminosCondiciones"><i class="fas fa-file-contract"></i><span><small>Términos Y Condiciones</small>{{ d.terminosCondiciones }}</span></p>
+                </section>
+            </ng-container>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i><span>Cerrar</span></button>
+            <button type="button" class="am-btn am-btn--main" *ngIf="detalle"
+                (click)="cerrarModal(); abrirOtorgar(detalle)"><i class="fas fa-hand-holding-usd"></i><span>Otorgar
+                    Bono</span></button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- ================= Modal: otorgar ================= -->
+<ng-template #modalOtorgar let-modal>
+    <div class="am am--form am--green">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-hand-holding-usd"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Otorgar Bono</h5>
+                <span class="am-desc">{{ promoOtorgar?.codigo }} · {{ promoOtorgar?.nombre }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i></button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="formOtorgar">
+                <nav class="co-tabs mb-3" role="tablist" aria-label="Modo de otorgamiento">
+                    <span class="co-tabs-ind" [class.co-tabs-ind--2]="formOtorgar.value.modo === 'varios'"></span>
+                    <span class="co-tabs-swap" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+                    <button type="button" role="tab" class="co-tab" [attr.aria-selected]="formOtorgar.value.modo === 'uno'"
+                        [class.co-tab--on]="formOtorgar.value.modo === 'uno'" (click)="formOtorgar.patchValue({ modo: 'uno' })">
+                        <i class="fas fa-user" aria-hidden="true"></i><span>Un Jugador</span>
+                    </button>
+                    <button type="button" role="tab" class="co-tab" [attr.aria-selected]="formOtorgar.value.modo === 'varios'"
+                        [class.co-tab--on]="formOtorgar.value.modo === 'varios'" (click)="formOtorgar.patchValue({ modo: 'varios' })">
+                        <i class="fas fa-users" aria-hidden="true"></i><span>Varios Jugadores</span>
+                    </button>
+                </nav>
+                <div class="row g-3">
+                    <div class="col-12" *ngIf="formOtorgar.value.modo === 'uno'">
+                        <div class="field mb-2">
+                            <span class="field-label text-white">Monedero <span class="field-req">*</span></span>
+                            <dx-select-box [dataSource]="monederos" displayExpr="text" valueExpr="id"
+                                formControlName="idMonedero" [searchEnabled]="true" searchMode="contains"
+                                [showClearButton]="true" placeholder="Selecciona un monedero…"
+                                noDataText="Sin monederos" class="dx-select-box-custom dx-ico dx-ico--monedero"></dx-select-box>
+                        </div>
+                    </div>
+                    <div class="col-12" *ngIf="formOtorgar.value.modo === 'varios'">
+                        <div class="field mb-2">
+                            <span class="field-label text-white">Monederos <span class="field-req">*</span></span>
+                            <dx-tag-box [dataSource]="monederos" displayExpr="text" valueExpr="id"
+                                formControlName="idMonederos" [searchEnabled]="true" [showSelectionControls]="true"
+                                [showClearButton]="true" applyValueMode="instantly" [multiline]="false"
+                                selectAllText="Todos Los Monederos" [dropDownOptions]="opcionesMonederos"
+                                placeholder="Selecciona los monederos…" noDataText="Sin monederos"
+                                class="dx-select-box-custom dx-ico dx-ico--monedero pf-tags pf-tags--monedero"></dx-tag-box>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Carga Del Jugador <span class="field-req"
+                                    *ngIf="promoOtorgar?.esPct && !formOtorgar.value.montoBono">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <input formControlName="montoDeposito" class="sleek-control" type="text" appMonto
+                                    placeholder="$0.00" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Bono Manual <span class="pr-lim">Vacío = Cálculo Automático</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-gift"></i>
+                                <input formControlName="montoBono" class="sleek-control" type="text" appMonto
+                                    [placeholder]="bonoAutoTexto" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="pr-calc">
+                    <div class="pr-calc__main">
+                        <span class="pr-calc__chip"><i class="fas fa-gift"></i></span>
+                        <span><small>Bono Estimado</small><b>{{ bonoEstimado }}</b></span>
+                    </div>
+                    <div class="pr-calc__side">
+                        <span class="pr-calc__pill pr-calc__pill--roll"><i class="fas fa-sync-alt"></i><small>Rollover</small><b>{{ promoOtorgar?.rolloverTexto }} · {{ promoOtorgar?.rolloverSub }}</b></span>
+                        <span class="pr-calc__pill pr-calc__pill--tope"><i class="fas fa-shield-alt"></i><small>Tope</small><b>{{ promoOtorgar?.topeTexto }}</b></span>
+                    </div>
+                </div>
+                <div class="pr-info">
+                    <span class="pr-info__ico"><i class="fas fa-coins"></i></span>
+                    <span>El bono entra como <em>saldo promocional</em>. Se vuelve efectivo cuando el jugador completa el
+                        rollover. Si se carga en caja, usa el POS.</span>
+                </div>
+            </form>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i><span>Cancelar</span></button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarOtorgar()" [disabled]="!otorgarValido">
+                <i class="fas"
+                    [ngClass]="guardando ? 'fa-spinner fa-spin' : 'fa-check'"></i><span>Otorgar</span></button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- ================= Modal: cancelar bono ================= -->
+<ng-template #modalCancelar let-modal>
+    <div class="am am--form am--pink">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-ban"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cancelar Bono</h5>
+                <span class="am-desc">{{ bonoCancelar?.promoNombre }} · {{ bonoCancelar?.afiliado }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i></button>
+        </header>
+        <div class="am-fbody">
+            <div class="form-indication form-indication--warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Se retira el saldo promocional de <strong>{{ bonoCancelar?.saldoTexto }}</strong> del monedero.
+                    Esta acción no se puede deshacer.</span>
+            </div>
+            <form [formGroup]="formCancelar">
+                <label class="field">
+                    <span class="field-label text-white">Motivo <span class="field-req">*</span></span>
+                    <div class="input-sleek">
+                        <i class="fas fa-comment-alt"></i>
+                        <input formControlName="motivo" class="sleek-control" type="text" maxlength="255"
+                            placeholder="Ej. Retiro anticipado del jugador" />
+                        <span class="sleek-line"></span>
+                    </div>
+                </label>
+            </form>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i><span>Regresar</span></button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarCancelar()"
+                [disabled]="formCancelar.invalid || guardando">
+                <i class="fas" [ngClass]="guardando ? 'fa-spinner fa-spin' : 'fa-ban'"></i><span>Cancelar
+                    Bono</span></button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- ================= Modal: rollover ================= -->
+<ng-template #modalRollover let-modal>
+    <div class="am am--form am--blue">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-chart-line"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Rollover Del Bono</h5>
+                <span class="am-desc">{{ bonoRollover?.promoNombre }} · {{ bonoRollover?.afiliado }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i></button>
+        </header>
+        <div class="am-fbody">
+            <div class="pr-cargando" *ngIf="cargandoRollover"><i class="fas fa-spinner fa-spin"></i>Cargando…</div>
+            <ng-container *ngIf="!cargandoRollover && rollover as ro">
+                <div class="ro" [class.ro--ok]="ro.puedeConvertir" [style.--p]="ro.rollover?.porcentajeCompletado || 0">
+                    <span class="ro-palo" aria-hidden="true">♦</span>
+                    <div class="ro-top">
+                        <div class="ro-ficha">
+                            <div class="ro-ficha__av">
+                                <div class="ro-ficha__c"><b>{{ ro.rollover?.porcentajeCompletado || 0
+                                        }}%</b><small>Completado</small></div>
+                            </div>
+                        </div>
+                        <div class="ro-meta">
+                            <small>{{ ro.puedeConvertir ? '¡Meta Cumplida!' : 'Falta Por Apostar' }}</small>
+                            <b>{{ moneda(ro.puedeConvertir ? ro.rollover?.requerido : ro.rollover?.faltante) }}</b>
+                            <p>{{ !bonoRollover?.esActivo ? 'Este bono ya no está activo.' : ro.puedeConvertir ? 'El bono ya
+                                puede pasar a efectivo.' : 'Al completarlo, el bono pasa a efectivo.' }}</p>
+                        </div>
+                    </div>
+                    <div class="ro-pista"><span class="ro-pista__av"></span><span class="ro-pista__ficha"><i
+                                class="fas fa-dice"></i></span></div>
+                    <div class="ro-ext"><span>Apostado<b>{{ moneda(ro.rollover?.acumulado) }}</b></span><span>Meta<b>{{
+                                moneda(ro.rollover?.requerido) }}</b></span></div>
+                    <ul class="ro-datos">
+                        <li><i class="fas fa-wallet"></i><span><small>Saldo Bono</small><b>{{
+                                    moneda(ro.saldoPromocionalActual) }}</b></span></li>
+                        <li style="--k: #a855f7"><i class="fas fa-times"></i><span><small>Multiplicador</small><b>{{
+                                    ro.rollover?.multiplicador || 0 }}x Sobre {{ moneda(ro.promocion?.montoBono)
+                                    }}</b></span></li>
+                        <li style="--k: #e40041"><i class="fas fa-hourglass-half"></i><span><small>Vence</small><b>{{
+                                    fecha(ro.fechaVencimiento) }} · {{ ro.diasRestantes }} {{ ro.diasRestantes === 1 ?
+                                    'Día' : 'Días' }}</b></span></li>
+                    </ul>
+                </div>
+
+                <div class="ro-hist__tit"><i class="fas fa-history"></i>Apuestas Que Cuentan <span>{{ historial.length
+                        }}</span></div>
+                <div class="ro-hist">
+                    <div class="ro-hist__vacio" *ngIf="!historial.length"><i class="fas fa-dice"></i>Aún no hay apuestas
+                        desde que se otorgó el bono.</div>
+                    <div class="ro-hist__row" *ngFor="let a of historial"><i class="fas fa-dice"></i><span>{{
+                            fechaHora(a.fecha) }}</span><b>+{{ moneda(a.contribucionRollover) }}</b></div>
+                </div>
+            </ng-container>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()"><i
+                    class="fas fa-times"></i><span>Cerrar</span></button>
+            <button type="button" class="am-btn am-btn--main" *ngIf="rollover?.puedeConvertir && bonoRollover?.esActivo"
+                (click)="convertir(bonoRollover)">
+                <i class="fas fa-exchange-alt"></i><span>Convertir A Efectivo</span></button>
+        </footer>
+    </div>
+</ng-template>

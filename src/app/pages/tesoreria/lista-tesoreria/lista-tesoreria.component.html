@@ -1,751 +1,791 @@
-<div class="container-fluid" [@fadeInRight]>
-    <div class="row">
-        <div class="col-12">
-            <div class="title-banner-card shadow-sm">
-                <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="title-icon">
-                            <i class="fas fa-wallet"></i>
-                        </div>
-                        <div>
-                            <h4 class="title-title">Administración de Boveda</h4>
-                            <p class="title-subtitle">
-                                Control y configuración de los registros de boveda
-                            </p>
-                        </div>
-                    </div>
-                    <div class="title-actions">
-                        <div class="title-tagline">
-                            <span class="line"></span>
-                            <span class="text">Control y configuración centralizada</span>
-                        </div>
-                        <div class="title-buttons">
-                            <!-- <button type="button" (click)="agregar()" class="btn-title btn-title--primary">
-                                <i class="fas fa-plus"></i>
-                                <span>Nuevo</span>
-                            </button> -->
-                            <button (click)="toggleExpandGroups()" type="button" class="btn-title btn-title--ghost">
-                                <i class="fas fa-expand"></i>
-                                <span>Contraer Grid</span>
-                            </button>
-                            <button (click)="limpiarCampos()" type="button" class="btn-title btn-title--danger">
-                                <i class="fas fa-sync-alt"></i>
-                                <span>Restablecer</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <div class="action-buttons-card promo-acciones-card">
-                            <div class="action-buttons-header">
-                                <h5 class="action-buttons-title">
-                                    <i class="fas fa-th-large"></i>
-                                    <span>Centro de Operaciones</span>
-                                </h5>
-                            </div>
+<div class="container-fluid ap-page" [@fadeInRight]>
 
-                            <nav class="promo-tabs-nav w-100" role="tablist" aria-label="Acciones de bóveda agrupadas">
-                                <div class="row row-cols-1 row-cols-sm-2 g-2 mx-0 w-100 promo-tabs-row">
-                                    <div class="col d-flex">
-                                        <button type="button" role="tab"
-                                            [attr.aria-selected]="esTabAcciones('apertura')" class="promo-tab w-100"
-                                            [class.promo-tab--active]="esTabAcciones('apertura')"
-                                            (click)="setTabAcciones('apertura')"
-                                            title="Abrir o cerrar bóveda de sala">
-                                            <span class="promo-tab-inner">
-                                                <i class="fas fa-door-open" aria-hidden="true"></i>
-                                                <span class="promo-tab-caption">Apertura y cierre</span>
-                                            </span>
-                                        </button>
-                                    </div>
-                                    <div class="col d-flex">
-                                        <button type="button" role="tab"
-                                            [attr.aria-selected]="esTabAcciones('efectivo')" class="promo-tab w-100"
-                                            [class.promo-tab--active]="esTabAcciones('efectivo')"
-                                            (click)="setTabAcciones('efectivo')" title="Reponer o retirar efectivo">
-                                            <span class="promo-tab-inner">
-                                                <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
-                                                <span class="promo-tab-caption">Efectivo en bóveda</span>
-                                            </span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </nav>
-
-                            <div class="promo-tab-panel-outer">
-                                <div class="promo-tab-panel" [@promoTabPanel]="tabAcciones">
-                                    <ng-container [ngSwitch]="tabAcciones">
-                                        <div *ngSwitchCase="'apertura'" class="row g-3 promo-tab-cards">
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="abrirTesoreria()" type="button"
-                                                    class="btn-action-large btn-boveda-abrir w-100 align-self-stretch">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-door-open"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">Abrir Bóveda</span>
-                                                        <span class="btn-action-desc">Iniciar nueva bóveda de
-                                                            sala</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="cerrarTesoreria()" type="button"
-                                                    class="btn-action-large btn-boveda-cerrar w-100 align-self-stretch"
-                                                    [disabled]="loadingAcciones">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-door-closed"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">Cerrar Bóveda</span>
-                                                        <span class="btn-action-desc">Finalizar bóveda activa</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div *ngSwitchCase="'efectivo'" class="row g-3 promo-tab-cards">
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="reponerTesoreria()" type="button"
-                                                    class="btn-action-large btn-boveda-reponer w-100 align-self-stretch"
-                                                    [disabled]="loadingAcciones">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-arrow-up"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">Reponer Efectivo</span>
-                                                        <span class="btn-action-desc">Ingresar efectivo a bóveda</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="retirarTesoreria()" type="button"
-                                                    class="btn-action-large btn-boveda-retirar w-100 align-self-stretch"
-                                                    [disabled]="loadingAcciones">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-arrow-down"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">Retirar Efectivo</span>
-                                                        <span class="btn-action-desc">Extraer efectivo de bóveda</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </ng-container>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row mt-3 gy-4">
-                    <div class="boveda-grid-wrapper">
-                        <dx-data-grid #gridContainer id="gridContainer" [columnHidingEnabled]="true"
-                            [showBorders]="'true'" [showColumnLines]="true" [dataSource]="listaTesoreria"
-                            [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
-                            [remoteOperations]="{ paging: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
-                            showPageSizeSelector: true, 
-                            allowedPageSizes: [20], 
-                            showInfo: true,
-                            infoText: 'Página {0} de {1}', 
-                            visible: true 
-                        }" (onPageIndexChanged)=" onPageIndexChanged($event)"
-                            (onOptionChanged)="onGridOptionChanged($event)">
-                            <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-                            <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]"
-                                [showInfo]="true"></dxo-pager>
-                            <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-                            <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-                            <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                            <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
-                            <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string"
-                                [width]="340" [fixed]="true" [fixedPosition]="'left'"></dxi-column>
-                                <dxi-column caption="Estatus Boveda" cellTemplate="EstatusTesoreria" alignment="center"
-                                    dataType="string"></dxi-column>
-                            <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"
-                                [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="fechaFormateada" caption="Fecha" alignment="center" dataType="string"
-                                [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="fondoInicialFormateado" caption="Fondo Inicial" alignment="center"
-                                dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="fondoContadoFormateado" caption="Fondo Contado" alignment="center"
-                                dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="fechaAperturaFormateada" caption="Fecha Apertura" alignment="center"
-                                dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="nombreCompletoUsuarioApertura" caption="Usuario Apertura"
-                                alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="fechaCierreFormateada" caption="Fecha Cierre" alignment="center"
-                                dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="nombreCompletoUsuarioCierre" caption="Usuario Cierre"
-                                alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
-                            <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est"
-                                dataType="string"></dxi-column>
-                            <dxi-column dataField="nombreCompletoCliente" caption="Cliente" alignment="center"
-                                dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
-                            <dxi-column dataField="rfcCliente" caption="RFC Cliente" alignment="center"
-                                dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
-                            <dxi-column dataField="nombreComercialSala" caption="Nombre Comercial Sala"
-                                alignment="center" dataType="string" [allowSearch]="true"
-                                [visible]="false"></dxi-column>
-                            <dxi-column dataField="observaciones" caption="Observaciones" alignment="center"
-                                dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
-                            <dxi-column dataField="codigoEstatusTesoreria" caption="Código Estatus Boveda"
-                                alignment="center" dataType="string" [allowSearch]="true"
-                                [visible]="false"></dxi-column>
-                            <dxi-column dataField="fechaCreacion" caption="Fecha Creación" alignment="center"
-                                dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'"
-                                [visible]="false"></dxi-column>
-                            <dxi-column dataField="fechaActualizacion" caption="Fecha Actualización" alignment="center"
-                                dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'"
-                                [visible]="false"></dxi-column>
-                            <dxo-export [enabled]="false" [allowExportSelectedData]="true"
-                                [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
-                            </dxo-export>
-                            <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
-                                <div>
-                                    <button type="button" id="bovedaAbiertaSalaButton" class="btnAcciones"
-                                        (click)="verBovedaAbiertaSala(row.data)"
-                                        ngbTooltip="Ver bóveda abierta de la sala" placement="top">
-                                        <i class="fa fa-door-open"></i>
-                                    </button>
-                                </div>
-                                <div>
-                                    <button type="button" id="resumenButton" class="btnAcciones"
-                                        (click)="verResumen(row.data.id)" ngbTooltip="Ver resumen de bóveda"
-                                        placement="top">
-                                        <i class="fa fa-chart-line"></i>
-                                    </button>
-                                </div>
-                                <div>
-                                    <button type="button" id="historialButton" class="btnAcciones"
-                                        (click)="verHistorial(row.data.id)" ngbTooltip="Ver historial de movimientos"
-                                        placement="top">
-                                        <i class="fa fa-history"></i>
-                                    </button>
-                                </div>
-                                <!-- <div>
-                                <button type="button" id="saldoButton" class="btnAcciones" (click)="verSaldo(row.data.id)"
-                                    ngbTooltip="Obtener saldo de bóveda" placement="top">
-                                    <i class="fa fa-wallet"></i>
-                                </button>
-                            </div> -->
-                                <div>
-                                    <button type="button" id="eliminarTesoreriaButton" class="btnAcciones"
-                                        (click)="eliminarTesoreria(row.data.id ?? row.data.Id)"
-                                        ngbTooltip="Eliminar bóveda" placement="top">
-                                        <i class="fa fa-trash-alt"></i>
-                                    </button>
-                                </div>
-                                <!-- <div>
-                                <button valueExpr="id" id="actualizarButton" class="btnAcciones"
-                                    (click)="actualizarTesoreria(row.data.id)"
-                                    ngbTooltip="Editar bóveda" placement="top">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button *ngIf="row.data.estatus === 0" id="pinButton" class="btnAcciones"
-                                    (click)="activar(row.data)"
-                                    ngbTooltip="Activar bóveda" placement="top">
-                                    <i class="fa fa-arrow-up"></i>
-                                </button>
-                                <button *ngIf="row.data.estatus === 1" id="deleteButton" class="btnAcciones"
-                                    (click)="desactivar(row.data)"
-                                    ngbTooltip="Desactivar bóveda" placement="top">
-                                    <i class="fa fa-arrow-down"></i>
-                                </button>
-                            </div> -->
-                            </div>
-                            <div *dxTemplate="let row of 'EstatusTesoreria'">
-                                <span class="estatus" [style.background-color]="row.data.estatusTesoreriaColor"
-                                    [style.color]="'#fff'" [style.border-color]="row.data.estatusTesoreriaColor">
-                                    {{ row.data.estatusTesoreriaTexto }}
-                                </span>
-                            </div>
-                            <div *dxTemplate="let f of 'est'">
-                                <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
-                                    Activo
-                                </span>
-                                <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
-                                    Inactivo
-                                </span>
-                            </div>
-                        </dx-data-grid>
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-university"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-cash-register"></i>Operación</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Bóveda</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Apartado De Bóveda</h1>
+                        <p class="ap-sub mb-0">Control del efectivo de la sala: apertura, cierre y movimientos</p>
                     </div>
                 </div>
             </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registradas" icon="fas fa-database" tone="red"
+                            [value]="totalRegistros"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Abiertas En Página" icon="fas fa-door-open" tone="green"
+                            [value]="abiertasPagina"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= Centro De Operaciones + grid ================= -->
+    <div class="co">
+        <div class="co-head">
+            <span class="co-head-ico"><i class="fas fa-th-large"></i></span>
+            <div class="co-head-txt">
+                <h5 class="co-title">Centro De Operaciones</h5>
+                <span class="co-sub">Elige un grupo y luego la operación</span>
+            </div>
+            <nav class="co-tabs" role="tablist" aria-label="Acciones de bóveda agrupadas">
+                <span class="co-tabs-ind" [class.co-tabs-ind--2]="esTabAcciones('efectivo')"></span>
+                <span class="co-tabs-swap" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabAcciones('apertura')"
+                    [class.co-tab--on]="esTabAcciones('apertura')" (click)="setTabAcciones('apertura')"
+                    title="Abrir o cerrar bóveda de sala">
+                    <i class="fas fa-door-open" aria-hidden="true"></i><span>Apertura Y Cierre</span><b class="co-tab-num">2</b>
+                </button>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabAcciones('efectivo')"
+                    [class.co-tab--on]="esTabAcciones('efectivo')" (click)="setTabAcciones('efectivo')"
+                    title="Reponer o retirar efectivo">
+                    <i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>Efectivo En Bóveda</span><b class="co-tab-num">2</b>
+                </button>
+            </nav>
+        </div>
+
+        <div class="promo-tab-panel-outer">
+            <div class="promo-tab-panel" [@promoTabPanel]="tabAcciones">
+                <ng-container [ngSwitch]="tabAcciones">
+                    <div *ngSwitchCase="'apertura'" class="co-grid">
+                                <button (click)="abrirTesoreria()" type="button" class="co-op co-op--emerald co-op--clave">
+                                    <i class="fas fa-door-open co-op-mark"></i>
+                                    <span class="co-op-ico"><i class="fas fa-door-open"></i></span>
+                                    <span class="co-op-clave-tag"><i class="fas fa-key"></i>Operación Clave</span><span class="co-op-txt"><b>Abrir Bóveda</b><small>Iniciar la bóveda del día de la sala</small></span>
+                                    <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                </button>
+                                <button (click)="cerrarTesoreria()" type="button" class="co-op co-op--orange co-op--clave" [disabled]="loadingAcciones">
+                                    <i class="fas fa-door-closed co-op-mark"></i>
+                                    <span class="co-op-ico"><i class="fas fa-door-closed"></i></span>
+                                    <span class="co-op-clave-tag"><i class="fas fa-key"></i>Operación Clave</span><span class="co-op-txt"><b>Cerrar Bóveda</b><small>Finalizar la bóveda activa con su arqueo</small></span>
+                                    <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                </button>
+                    </div>
+                    <div *ngSwitchCase="'efectivo'" class="co-grid">
+                                <button (click)="reponerTesoreria()" type="button" class="co-op co-op--blue" [disabled]="loadingAcciones">
+                                    <i class="fas fa-arrow-up co-op-mark"></i>
+                                    <span class="co-op-ico"><i class="fas fa-arrow-up"></i></span>
+                                    <span class="co-op-txt"><b>Reponer Efectivo</b><small>Ingresar efectivo a la bóveda</small></span>
+                                    <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                </button>
+                                <button (click)="retirarTesoreria()" type="button" class="co-op co-op--gold" [disabled]="loadingAcciones">
+                                    <i class="fas fa-arrow-down co-op-mark"></i>
+                                    <span class="co-op-ico"><i class="fas fa-arrow-down"></i></span>
+                                    <span class="co-op-txt"><b>Retirar Efectivo</b><small>Extraer efectivo de la bóveda</small></span>
+                                    <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                </button>
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+
+        <div class="ap-grid-wrap co-grid-wrap">
+            <dx-data-grid #gridContainer id="gridContainer" [columnHidingEnabled]="true"
+                        [showBorders]="'true'" [showColumnLines]="true" [dataSource]="listaTesoreria"
+                        [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
+                        [remoteOperations]="{ paging: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
+                        showPageSizeSelector: true, 
+                        allowedPageSizes: [20], 
+                        showInfo: true,
+                        infoText: 'Página {0} de {1}', 
+                        visible: true 
+                    }" (onPageIndexChanged)=" onPageIndexChanged($event)"
+                        (onOptionChanged)="onGridOptionChanged($event)">
+                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]"
+                            [showInfo]="true"></dxo-pager>
+                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+                        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                        <dxo-toolbar>
+                            <dxi-item name="groupPanel" location="before"></dxi-item>
+                            <dxi-item location="after" template="tbContraer"></dxi-item>
+                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                            <dxi-item name="searchPanel" location="after"></dxi-item>
+                        </dxo-toolbar>
+                        <div *dxTemplate="let t of 'tbContraer'">
+                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
+                            </button>
+                        </div>
+                        <div *dxTemplate="let t of 'tbRestablecer'">
+                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
+                            </button>
+                        </div>
+                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string"
+                            [width]="340" [fixed]="true" [fixedPosition]="'left'"></dxi-column>
+                            <dxi-column caption="Estatus Bóveda" cellTemplate="EstatusTesoreria" alignment="center"
+                                dataType="string"></dxi-column>
+                        <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"
+                            [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="fechaFormateada" caption="Fecha" alignment="center" dataType="string"
+                            [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="fondoInicialFormateado" caption="Fondo Inicial" alignment="center"
+                            dataType="string" [allowSearch]="true" cellTemplate="DineroInicial" [width]="190"></dxi-column>
+                        <dxi-column caption="Saldo Actual" alignment="center" cellTemplate="DineroSaldo" [width]="340"
+                            [allowSorting]="false"></dxi-column>
+                        <dxi-column dataField="fondoContadoFormateado" caption="Fondo Contado" alignment="center"
+                            dataType="string" [allowSearch]="true" cellTemplate="DineroContado" [width]="190"></dxi-column>
+                        <dxi-column dataField="fechaAperturaFormateada" caption="Fecha Apertura" alignment="center"
+                            dataType="string" [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="nombreCompletoUsuarioApertura" caption="Usuario Apertura"
+                            alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="fechaCierreFormateada" caption="Fecha Cierre" alignment="center"
+                            dataType="string" [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="nombreCompletoUsuarioCierre" caption="Usuario Cierre"
+                            alignment="center" dataType="string" [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est"
+                            dataType="string"></dxi-column>
+                        <dxi-column dataField="nombreCompletoCliente" caption="Cliente" alignment="center"
+                            dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="rfcCliente" caption="RFC Cliente" alignment="center"
+                            dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="nombreComercialSala" caption="Nombre Comercial Sala"
+                            alignment="center" dataType="string" [allowSearch]="true"
+                            [visible]="false"></dxi-column>
+                        <dxi-column dataField="observaciones" caption="Observaciones" alignment="center"
+                            dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="codigoEstatusTesoreria" caption="Código Estatus Bóveda"
+                            alignment="center" dataType="string" [allowSearch]="true"
+                            [visible]="false"></dxi-column>
+                        <dxi-column dataField="fechaCreacion" caption="Fecha Creación" alignment="center"
+                            dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'"
+                            [visible]="false"></dxi-column>
+                        <dxi-column dataField="fechaActualizacion" caption="Fecha Actualización" alignment="center"
+                            dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'"
+                            [visible]="false"></dxi-column>
+                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+                        </dxo-export>
+                        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
+                            <div>
+                                <button type="button" id="bovedaAbiertaSalaButton" class="btnAcciones"
+                                    (click)="verBovedaAbiertaSala(row.data)"
+                                    ngbTooltip="Ver bóveda abierta de la sala" placement="top">
+                                    <i class="fa fa-door-open"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" id="resumenButton" class="btnAcciones"
+                                    (click)="verResumen(row.data.id)" ngbTooltip="Ver resumen de bóveda"
+                                    placement="top">
+                                    <i class="fa fa-chart-line"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" id="historialButton" class="btnAcciones"
+                                    (click)="verHistorial(row.data.id)" ngbTooltip="Ver historial de movimientos"
+                                    placement="top">
+                                    <i class="fa fa-history"></i>
+                                </button>
+                            </div>
+                            <!-- <div>
+                            <button type="button" id="saldoButton" class="btnAcciones" (click)="verSaldo(row.data.id)"
+                                ngbTooltip="Obtener saldo de bóveda" placement="top">
+                                <i class="fa fa-wallet"></i>
+                            </button>
+                        </div> -->
+                            <div>
+                                <button type="button" id="eliminarTesoreriaButton" class="btnAcciones"
+                                    (click)="eliminarTesoreria(row.data.id ?? row.data.Id)"
+                                    ngbTooltip="Eliminar bóveda" placement="top">
+                                    <i class="fa fa-trash-alt"></i>
+                                </button>
+                            </div>
+                            <!-- <div>
+                            <button valueExpr="id" id="actualizarButton" class="btnAcciones"
+                                (click)="actualizarTesoreria(row.data.id)"
+                                ngbTooltip="Editar bóveda" placement="top">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <button *ngIf="row.data.estatus === 0" id="pinButton" class="btnAcciones"
+                                (click)="activar(row.data)"
+                                ngbTooltip="Activar bóveda" placement="top">
+                                <i class="fa fa-arrow-up"></i>
+                            </button>
+                            <button *ngIf="row.data.estatus === 1" id="deleteButton" class="btnAcciones"
+                                (click)="desactivar(row.data)"
+                                ngbTooltip="Desactivar bóveda" placement="top">
+                                <i class="fa fa-arrow-down"></i>
+                            </button>
+                        </div> -->
+                        </div>
+                        <div *dxTemplate="let row of 'DineroInicial'">
+                            <span class="din din--ini" *ngIf="row.data.fondoInicial != null; else dinSin"><i class="fas fa-coins"></i>{{ row.data.fondoInicialFormateado }}</span>
+                        </div>
+                        <div *dxTemplate="let row of 'DineroSaldo'">
+                            <span class="din din--saldo" *ngIf="row.data.saldoActualBoveda != null; else dinSin" title="Efectivo que hay ahora en la bóveda (incluye reposiciones y retiros)">
+                                <i class="fas fa-university"></i><span class="din-par"><small>Hay Ahora</small>{{ formatearMoneda(row.data.saldoActualBoveda) }}</span>
+                                <em *ngIf="row.data.fondoInicial != null && row.data.saldoActualBoveda !== +row.data.fondoInicial"
+                                    [class.din-up]="row.data.saldoActualBoveda > +row.data.fondoInicial">
+                                    <span class="din-par"><small>Movimientos</small>{{ row.data.saldoActualBoveda > +row.data.fondoInicial ? '+' : '−' }}{{ formatearMoneda(Math.abs(row.data.saldoActualBoveda - row.data.fondoInicial)) }}</span>
+                                </em>
+                            </span>
+                        </div>
+                        <div *dxTemplate="let row of 'DineroContado'">
+                            <span class="din din--cont" *ngIf="row.data.fondoContado != null; else dinSin"><i class="fas fa-hand-holding-usd"></i>{{ row.data.fondoContadoFormateado }}</span>
+                        </div>
+                        <ng-template #dinSin><span class="din din--sin">Sin registro</span></ng-template>
+                        <div *dxTemplate="let row of 'EstatusTesoreria'">
+                            <span class="estatus" [style.--e]="row.data.estatusTesoreriaColor" [style.color]="row.data.estatusTesoreriaTxtColor">
+                                {{ row.data.estatusTesoreriaTexto }}
+                            </span>
+                            <span class="cad" *ngIf="bovedaCaducada(row.data)" title="Esta bóveda es de un día anterior y sigue abierta. Cierra sus turnos y la bóveda.">
+                                <i class="fas fa-hourglass-end"></i>Caducada · Ciérrala
+                            </span>
+                        </div>
+                        <div *dxTemplate="let f of 'est'">
+                            <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
+                                Activo
+                            </span>
+                            <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
+                                Inactivo
+                            </span>
+                        </div>
+                    </dx-data-grid>
         </div>
     </div>
 </div>
 
 <!-- Modal Resumen -->
 <ng-template #modalResumen let-modal>
-    <div class="modal-header modal-header-info modal-header-info--morado">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-chart-line"></i>
-                <span>Resumen de Boveda</span>
-            </h5>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-chart-line"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Resumen De Bóveda</h5>
+                    <span class="am-desc">Saldo, fondo, movimientos y turnos de caja del día</span>
+                    <span class="am-sub" *ngIf="resumenData?.nombreSala"><i class="fas fa-building"></i>{{ resumenData?.nombreSala }}</span>
+                </div>
+                
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarResumen()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body" *ngIf="resumenData">
+            <div class="rb">
+                <div class="rb-top">
+                    <span class="rb-top-ico"><i class="fas fa-university"></i></span>
+                    <div class="rb-top-txt"><small>Sala</small><b>{{ resumenData.nombreSala || 'Sin registro' }}</b></div>
+                    <span class="rb-chip"><i class="fas fa-calendar-day"></i>{{ fechaYmd(resumenData.fecha) }}</span>
+                    <ng-container *ngIf="metaEstatusDesdeResumen(resumenData) as st">
+                        <span class="estatus" [style.color]="st.color" [style.border-color]="st.color" [title]="st.descripcion || ''">{{ st.nombre }}</span>
+                    </ng-container>
+                </div>
+
+                <div class="rb-hero">
+                    <div class="rb-hero-main">
+                        <small>Hay Ahora En La Bóveda</small>
+                        <b>{{ formatearMoneda(num(resumenData.saldoActual)) }}</b>
+                        <span class="rb-hero-dif" [class.rb-hero-dif--up]="num(resumenData.saldoActual) >= num(resumenData.fondoInicial)">
+                            <i class="fas" [ngClass]="num(resumenData.saldoActual) >= num(resumenData.fondoInicial) ? 'fa-arrow-up' : 'fa-arrow-down'"></i>
+                            {{ num(resumenData.saldoActual) >= num(resumenData.fondoInicial) ? 'Entró' : 'Salió' }} {{ formatearMoneda(Math.abs(num(resumenData.saldoActual) - num(resumenData.fondoInicial))) }} desde que abrió
+                        </span>
+                    </div>
+                    <div class="rb-hero-side">
+                        <small>Abrió Con</small>
+                        <b>{{ formatearMoneda(num(resumenData.fondoInicial)) }}</b>
+                        <div class="rb-bar"><i [style.width.%]="num(resumenData.fondoInicial) ? Math.min(100, num(resumenData.saldoActual) / num(resumenData.fondoInicial) * 100) : 0"></i></div>
+                        <em>{{ num(resumenData.fondoInicial) ? (num(resumenData.saldoActual) / num(resumenData.fondoInicial) * 100 | number:'1.0-0') : 0 }}% del fondo sigue en la bóveda</em>
+                    </div>
+                </div>
+
+                <p class="rb-tit"><i class="fas fa-stream"></i>Movimientos Del Día</p>
+                <div class="rb-movs">
+                    <div class="rb-mov rb-mov--neg"><span class="rb-mov-ico"><i class="fas fa-cash-register"></i></span>
+                        <div><small>Enviado A Cajas</small><b>−{{ formatearMoneda(num(resumenData.totalDotaciones)) }}</b><em>Fondos que salieron a los turnos</em></div></div>
+                    <div class="rb-mov rb-mov--pos"><span class="rb-mov-ico"><i class="fas fa-undo"></i></span>
+                        <div><small>Regresó De Cajas</small><b>+{{ formatearMoneda(num(resumenData.totalDevoluciones)) }}</b><em>Efectivo devuelto al cerrar turnos</em></div></div>
+                    <div class="rb-mov rb-mov--pos"><span class="rb-mov-ico"><i class="fas fa-arrow-up"></i></span>
+                        <div><small>Reposiciones</small><b>+{{ formatearMoneda(num(resumenData.totalReposiciones)) }}</b><em>Efectivo que entró de fuera</em></div></div>
+                    <div class="rb-mov rb-mov--neg"><span class="rb-mov-ico"><i class="fas fa-arrow-down"></i></span>
+                        <div><small>Retiros</small><b>−{{ formatearMoneda(num(resumenData.totalRetiros)) }}</b><em>Efectivo que se sacó de la bóveda</em></div></div>
+                </div>
+
+                <div class="rb-turnos">
+                    <span class="rb-turnos-ico"><i class="fas fa-user-clock"></i></span>
+                    <div class="rb-turnos-txt"><small>Turnos De Caja</small>
+                        <b *ngIf="num(resumenData.turnosAbiertos) > 0">{{ num(resumenData.turnosAbiertos) === 1 ? 'Queda 1 turno abierto' : 'Quedan ' + num(resumenData.turnosAbiertos) + ' turnos abiertos' }}: ciérralo antes de cerrar la bóveda</b>
+                        <b *ngIf="num(resumenData.turnosAbiertos) === 0">Todos los turnos están cerrados</b>
+                    </div>
+                    <span class="rb-pill rb-pill--abierto"><i></i>{{ num(resumenData.turnosAbiertos) }} Abiertos</span>
+                    <span class="rb-pill"><i></i>{{ num(resumenData.turnosCerrados) }} Cerrados</span>
+                </div>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarResumen()">
-                <i class="fas fa-times"></i>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarResumen()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
             </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-body-resumen" *ngIf="resumenData">
-        <div class="resumen-compact">
-            <div class="resumen-header">
-                <span class="resumen-sala">{{ resumenData.nombreSala || 'Sin registro' }}</span>
-                <span class="resumen-fecha">{{ formatearFecha(resumenData.fecha) }}</span>
-                <ng-container *ngIf="metaEstatusDesdeResumen(resumenData) as stRes">
-                    <span
-                        class="bas-estatus-pill"
-                        [style.background-color]="stRes.color"
-                        [attr.title]="stRes.descripcion?.trim() ? stRes.descripcion : null"
-                        >{{ stRes.nombre }}</span
-                    >
-                </ng-container>
-            </div>
-            <div class="resumen-destacados">
-                <div class="resumen-destacado resumen-saldo">
-                    <span class="resumen-destacado-label">Saldo actual</span>
-                    <span class="resumen-destacado-valor">{{ formatearMoneda(resumenData.saldoActual) }}</span>
-                </div>
-                <div class="resumen-destacado resumen-fondo">
-                    <span class="resumen-destacado-label">Fondo inicial</span>
-                    <span class="resumen-destacado-valor">{{ formatearMoneda(resumenData.fondoInicial) }}</span>
-                </div>
-            </div>
-            <div class="resumen-grid">
-                <div class="resumen-mini">
-                    <i class="fas fa-hand-holding-usd"></i>
-                    <span class="resumen-mini-valor">{{ formatearMoneda(resumenData.totalDotaciones) }}</span>
-                    <span class="resumen-mini-label">Dotaciones</span>
-                </div>
-                <div class="resumen-mini">
-                    <i class="fas fa-undo"></i>
-                    <span class="resumen-mini-valor">{{ formatearMoneda(resumenData.totalDevoluciones) }}</span>
-                    <span class="resumen-mini-label">Devoluciones</span>
-                </div>
-                <div class="resumen-mini">
-                    <i class="fas fa-arrow-up"></i>
-                    <span class="resumen-mini-valor">{{ formatearMoneda(resumenData.totalReposiciones) }}</span>
-                    <span class="resumen-mini-label">Reposiciones</span>
-                </div>
-                <div class="resumen-mini">
-                    <i class="fas fa-arrow-down"></i>
-                    <span class="resumen-mini-valor">{{ formatearMoneda(resumenData.totalRetiros) }}</span>
-                    <span class="resumen-mini-label">Retiros</span>
-                </div>
-            </div>
-            <div class="resumen-turnos">
-                <p class="resumen-turnos-label">Turnos de caja</p>
-                <div class="resumen-turnos-grid">
-                    <div class="resumen-turno-tile resumen-turno-tile--abiertos">
-                        <span class="resumen-turno-tile-ico" aria-hidden="true"><i class="fas fa-door-open"></i></span>
-                        <span class="resumen-turno-tile-num">{{ resumenData.turnosAbiertos ?? 0 }}</span>
-                        <span class="resumen-turno-tile-caption">Abiertos</span>
-                    </div>
-                    <div class="resumen-turno-tile resumen-turno-tile--cerrados">
-                        <span class="resumen-turno-tile-ico" aria-hidden="true"><i class="fas fa-door-closed"></i></span>
-                        <span class="resumen-turno-tile-num">{{ resumenData.turnosCerrados ?? 0 }}</span>
-                        <span class="resumen-turno-tile-caption">Cerrados</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarResumen()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Bóveda abierta de la sala -->
 <ng-template #modalBovedaAbiertaSala let-modal>
-    <div class="modal-header modal-header-info modal-header-info--teal">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-coins" aria-hidden="true"></i>
-                <span>Bóveda abierta de la sala</span>
-            </h5>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalBovedaAbiertaSala()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-body-boveda-abierta-sala">
-        <div *ngIf="bovedaAbiertaSalaVacio" class="bas-empty-state">
-            <div class="bas-empty-icon">
-                <i class="fas fa-door-closed" aria-hidden="true"></i>
+    <div class="am am--info am--teal">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-coins"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Bóveda Abierta De La Sala</h5>
+                    <span class="am-desc">Estado actual del efectivo de la sala</span>
+                </div>
+                
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalBovedaAbiertaSala()">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <h6 class="bas-empty-title">Sin bóveda abierta</h6>
-            <p *ngIf="bovedaAbiertaSalaVacio.nombreSala" class="bas-empty-sala">
-                <i class="fas fa-building" aria-hidden="true"></i>
-                {{ bovedaAbiertaSalaVacio.nombreSala }}
-            </p>
-            <p class="bas-empty-msg">{{ bovedaAbiertaSalaVacio.mensaje }}</p>
-        </div>
-
-        <ng-container *ngIf="bovedaAbiertaSalaData as d">
-            <ng-container *ngIf="metaEstatusTesoreriaParaVista(d) as st">
-                <div class="bas-hero">
-                    <div class="bas-hero-main">
-                        <span class="bas-sala-titulo">{{ nombreSalaDesdeBovedaAbierta(d) }}</span>
-                        <span class="bas-fecha-operativa">
-                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
-                            Fecha operativa: {{ formatearFechaContable(d.fecha) }}
-                        </span>
-                    </div>
-                    <div class="bas-estatus-wrap">
-                        <span
-                            class="bas-estatus-pill"
-                            [style.background-color]="st.color"
-                            [attr.title]="st.descripcion?.trim() ? st.descripcion : null"
-                            >{{ st.nombre }}</span>
-                    </div>
+        </header>
+        <div class="am-body">
+            <div *ngIf="bovedaAbiertaSalaVacio" class="bas-empty-state">
+                <div class="bas-empty-icon">
+                    <i class="fas fa-door-closed" aria-hidden="true"></i>
                 </div>
-                <p *ngIf="st.descripcion" class="bas-estatus-hint">{{ st.descripcion }}</p>
+                <h6 class="bas-empty-title">Sin Bóveda Abierta</h6>
+                <p *ngIf="bovedaAbiertaSalaVacio.nombreSala" class="bas-empty-sala">
+                    <i class="fas fa-building" aria-hidden="true"></i>
+                    {{ bovedaAbiertaSalaVacio.nombreSala }}
+                </p>
+                <p class="bas-empty-msg">{{ bovedaAbiertaSalaVacio.mensaje }}</p>
+            </div>
 
-                <div class="bas-dinero-grid">
-                    <div class="bas-dinero-card bas-dinero-card--saldo">
-                        <span class="bas-dinero-label">Saldo actual</span>
-                        <span class="bas-dinero-valor">{{ formatearMoneda(d.saldoActual) }}</span>
-                        <span class="bas-dinero-sub">Efectivo disponible en bóveda</span>
-                    </div>
-                    <div class="bas-dinero-card bas-dinero-card--fondo">
-                        <span class="bas-dinero-label">Fondo inicial del día</span>
-                        <span class="bas-dinero-valor">{{ formatearMoneda(d.fondoInicial) }}</span>
-                        <span class="bas-dinero-sub">Al momento de la apertura</span>
-                    </div>
-                </div>
-
-                <div class="bas-section bas-section-apertura">
-                    <h6 class="bas-section-title"><i class="fas fa-clock" aria-hidden="true"></i> Apertura y cierre</h6>
-                    <div class="bas-kv-grid">
-                        <div class="bas-kv">
-                            <span class="bas-kv-label">Fecha y hora de apertura</span>
-                            <span class="bas-kv-value">{{ formatearFechaHoraUtc(d.fechaApertura) }}</span>
+            <ng-container *ngIf="bovedaAbiertaSalaData as d">
+                <ng-container *ngIf="metaEstatusTesoreriaParaVista(d) as st">
+                    <div class="bva">
+                        <!-- Sala y estatus -->
+                        <div class="bva-sala">
+                            <span class="bva-sala-ico"><i class="fas fa-building"></i></span>
+                            <div class="bva-sala-txt">
+                                <small>Sala</small>
+                                <b>{{ nombreSalaDesdeBovedaAbierta(d) }}</b>
+                                <span><i class="fas fa-calendar-alt"></i> Fecha Operativa: {{ formatearFechaContable(d.fecha) }}</span>
+                            </div>
+                            <span class="bva-estatus" [style.--c]="st.color" [attr.title]="st.descripcion?.trim() ? st.descripcion : null">
+                                <i></i>{{ st.nombre }}
+                            </span>
                         </div>
-                        <div class="bas-kv">
-                            <span class="bas-kv-label">Fecha de cierre</span>
-                            <span class="bas-kv-value">{{ d.fechaCierre ? formatearFechaHoraUtc(d.fechaCierre) : '— Pendiente' }}</span>
+                        <h6 *ngIf="st.descripcion" class="bva-tit bva-hint"><i class="fas fa-landmark"></i> {{ basTitulo(st.descripcion) }}</h6>
+
+                        <!-- Dinero -->
+                        <div class="bva-dinero">
+                            <div class="bva-saldo">
+                                <small>Saldo Actual</small>
+                                <b>{{ formatearMoneda(d.saldoActual) }}</b>
+                                <span>Efectivo disponible en bóveda</span>
+                            </div>
+                            <div class="bva-medidor">
+                                <div class="bva-medidor-barra"><span [style.width.%]="basPct(d)"></span></div>
+                                <div class="bva-medidor-ley">
+                                    <span><i class="bva-p bva-p--v"></i>En Bóveda {{ basPct(d) }}%</span>
+                                    <span><i class="bva-p bva-p--r"></i>Fuera {{ formatearMoneda(basSalio(d)) }}</span>
+                                </div>
+                            </div>
+                            <div class="bva-fondo">
+                                <small>Fondo Inicial Del Día</small>
+                                <b>{{ formatearMoneda(d.fondoInicial) }}</b>
+                                <span>Al momento de la apertura</span>
+                            </div>
                         </div>
-                        <div class="bas-kv bas-kv--wide">
-                            <span class="bas-kv-label">Fondo contado (cierre)</span>
-                            <span
-                                class="bas-kv-value"
-                                [class.bas-kv-value--dinero]="d.fondoContado != null && d.fondoContado !== ''"
-                                >{{ d.fondoContado != null && d.fondoContado !== '' ? formatearMoneda(d.fondoContado) : '— Sin arqueo de cierre' }}</span>
+
+                        <!-- Línea de tiempo -->
+                        <h6 class="bva-tit"><i class="fas fa-clock"></i> Apertura Y Cierre</h6>
+                        <ol class="bva-tl">
+                            <li class="bva-tl-ok">
+                                <i class="fas fa-lock-open"></i>
+                                <div><small>Fecha Y Hora De Apertura</small><b>{{ formatearFechaHoraUtc(d.fechaApertura) }}</b></div>
+                            </li>
+                            <li [class.bva-tl-ok]="d.fechaCierre">
+                                <i class="fas fa-lock"></i>
+                                <div><small>Fecha De Cierre</small><b>{{ d.fechaCierre ? formatearFechaHoraUtc(d.fechaCierre) : 'Pendiente' }}</b></div>
+                            </li>
+                            <li [class.bva-tl-ok]="d.fondoContado != null && d.fondoContado !== ''">
+                                <i class="fas fa-calculator"></i>
+                                <div><small>Fondo Contado (Cierre)</small><b>{{ d.fondoContado != null && d.fondoContado !== '' ? formatearMoneda(d.fondoContado) : 'Sin arqueo de cierre' }}</b></div>
+                            </li>
+                        </ol>
+
+                        <!-- Usuario y observaciones -->
+                        <div class="bva-pie">
+                            <div class="bva-usr">
+                                <span class="bva-av">{{ basIniciales(textoUsuarioAperturaBoveda(d.usuarioApertura)) }}</span>
+                                <div><small>Usuario Que Abrió</small><b>{{ textoUsuarioAperturaBoveda(d.usuarioApertura) }}</b></div>
+                            </div>
+                            <div class="bva-obs" *ngIf="observacionesBovedaNoVacias(d.observaciones)">
+                                <i class="fas fa-quote-left"></i>
+                                <div><small>Observaciones</small><p>{{ d.observaciones }}</p></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="bas-section">
-                    <h6 class="bas-section-title"><i class="fas fa-user-check" aria-hidden="true"></i> Usuario que abrió</h6>
-                    <div class="bas-usuario-card">
-                        <i class="fas fa-user-circle bas-usuario-ico" aria-hidden="true"></i>
-                        <p class="bas-usuario-texto">{{ textoUsuarioAperturaBoveda(d.usuarioApertura) }}</p>
-                    </div>
-                </div>
-
-                <div class="bas-section" *ngIf="observacionesBovedaNoVacias(d.observaciones)">
-                    <h6 class="bas-section-title"><i class="fas fa-comment-dots" aria-hidden="true"></i> Observaciones</h6>
-                    <div class="bas-obs-box">{{ d.observaciones }}</div>
-                </div>
+                </ng-container>
             </ng-container>
-        </ng-container>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModalBovedaAbiertaSala()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalBovedaAbiertaSala()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Historial -->
 <ng-template #modalHistorial let-modal>
-    <div class="modal-header modal-header-info modal-header-info--morado">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-history"></i>
-                <span>Historial de Movimientos</span>
-            </h5>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="header-badge">{{ historialData.length }} movimiento{{ historialData.length !== 1 ? 's' : '' }}</span>
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarHistorial()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-body-historial">
-        <div *ngIf="historialData.length === 0" class="empty-state">
-            <div class="empty-icon">
-                <i class="fas fa-inbox"></i>
-            </div>
-            <div class="empty-text">No hay movimientos registrados para esta boveda.</div>
-        </div>
-        <div *ngIf="historialData.length > 0" class="movimientos-list">
-            <div class="movimiento-item" *ngFor="let m of historialData">
-                <div class="movimiento-icon" [ngClass]="getIconoMovimiento(m.tipo || m.tipoMovimiento).class">
-                    <i class="fas" [ngClass]="getIconoMovimiento(m.tipo || m.tipoMovimiento).icon"></i>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-history"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Historial De Movimientos</h5>
+                    <span class="am-desc">Dotaciones, devoluciones, reposiciones y retiros de la bóveda</span>
                 </div>
-                <div class="movimiento-content">
-                    <div class="movimiento-tipo">{{ m.tipo || m.tipoMovimiento || 'Sin registro' }}</div>
-                    <div class="movimiento-concepto" *ngIf="m.concepto">{{ m.concepto }}</div>
-                    <div class="movimiento-meta">
-                        <span class="movimiento-fecha">
-                            <i class="fas fa-clock"></i>
-                            {{ formatearFechaHora(m.fecha) }}
-                        </span>
-                        <span class="movimiento-usuario" *ngIf="m.usuario">
-                            <i class="fas fa-user"></i>
-                            {{ m.usuario }}
-                        </span>
-                        <span class="movimiento-referencia" *ngIf="m.referencia">
-                            <i class="fas fa-link"></i>
-                            {{ m.referencia }}
-                        </span>
+                <span class="am-chip"><i class="fas fa-list"></i>{{ historialData.length }} movimiento{{ historialData.length !== 1 ? 's' : '' }}</span>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarHistorial()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+            <div *ngIf="historialData.length === 0" class="hm-vacio">
+                <i class="fas fa-inbox"></i><span>No hay movimientos registrados para esta bóveda.</span>
+            </div>
+            <ng-container *ngIf="historialData.length > 0">
+                <ng-container *ngIf="historialVista as hv">
+                    <div class="hm-tot">
+                        <div class="hm-tot-c hm-tot-c--pos"><i class="fas fa-arrow-up"></i><span><small>Entró</small><b>+{{ formatearMoneda(hv.entro) }}</b></span></div>
+                        <div class="hm-tot-c hm-tot-c--neg"><i class="fas fa-arrow-down"></i><span><small>Salió</small><b>−{{ formatearMoneda(hv.salio) }}</b></span></div>
+                        <div class="hm-tot-c hm-tot-c--saldo"><i class="fas fa-university"></i><span><small>Hay Ahora</small><b>{{ formatearMoneda(hv.saldo) }}</b></span></div>
                     </div>
-                </div>
-                <div class="movimiento-monto">{{ formatearMoneda(m.monto) }}</div>
-            </div>
+                    <ol class="hm-tl">
+                        <li class="hm-it" *ngFor="let m of hv.items; let i = index" [ngClass]="'hm-it--' + m.k" [style.--i]="i">
+                            <span class="hm-dot"><i class="fas" [ngClass]="m.ico"></i></span>
+                            <div class="hm-card">
+                                <div class="hm-card-top">
+                                    <div class="hm-card-tit">
+                                        <b>{{ m.tipoTxt }}</b>
+                                        <span *ngIf="m.conceptoTxt && m.conceptoTxt !== m.tipoTxt">{{ m.conceptoTxt }}</span>
+                                    </div>
+                                    <div class="hm-monto">
+                                        <b>{{ m.k === 'neg' ? '−' : '+' }}{{ formatearMoneda(m.monto) }}</b>
+                                        <small>Queda {{ formatearMoneda(m.saldoDespues) }}</small>
+                                    </div>
+                                </div>
+                                <div class="hm-meta">
+                                    <span><i class="fas fa-clock"></i>{{ formatearFechaHora(m.fecha) }}</span>
+                                    <span *ngIf="m.usuario"><i class="fas fa-user"></i>{{ m.usuario }}</span>
+                                    <span *ngIf="m.referencia"><i class="fas fa-hashtag"></i>{{ m.referencia }}</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </ng-container>
+            </ng-container>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarHistorial()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarHistorial()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Cerrar Boveda -->
 <ng-template #modalCerrarTesoreria let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--close">
-        <h5 class="modal-title">
-            <i class="fas fa-door-closed"></i>
-            <span>Cerrar Boveda</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-door-closed"></i>
-            <span>Cierra la bóveda del día. No se puede completar el cierre si aún hay turnos de caja abiertos. Indica
-                el fondo contado y, si quieres, observaciones.</span>
-        </div>
-        <form [formGroup]="cerrarTesoreriaForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Boveda <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box [dataSource]="listaTesoreriaAbierta" displayExpr="text" valueExpr="id"
-                            formControlName="idTesoreria" placeholder="Selecciona boveda abierta..."
-                            searchEnabled="true" searchMode="contains" [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-boveda">
-                        </dx-select-box>
-                        <div *ngIf="listaTesoreriaAbierta.length === 0" class="text-muted small mt-1">No hay bovedas
-                            abiertas</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Fondo Contado <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input #inpFondoContadoCerrar class="sleek-control" type="text" inputmode="decimal"
-                                autocomplete="off" placeholder="0.00" (input)="onMontoCerrarInput($event)"
-                                (blur)="onMontoCerrarBlur($event)" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Observaciones</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-comment-alt"></i>
-                            <input formControlName="observaciones" class="sleek-control" type="text"
-                                placeholder="Opcional" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
+    <div class="am am--form am--orange">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-door-closed"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cerrar Bóveda</h5>
+                <span class="am-desc">Cierra la bóveda del día con el fondo contado</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--cerrar-boveda" (click)="guardarCerrarTesoreria()"
-            [disabled]="cerrarTesoreriaForm.invalid">
-            <i class="fas fa-door-closed"></i><span>Cerrar Boveda</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="cerrarTesoreriaForm" class="wz wz--modal">
+                <div class="wz-preg wz-preg--modal">
+                    <span class="wz-preg-ico wz-c1"><i class="fas fa-university"></i></span>
+                    <h2>¿Qué Bóveda Cierras?</h2>
+                    <p>Estas son las bóvedas abiertas. Para cerrar una, sus turnos de caja deben estar cerrados.</p>
+                </div>
+                <div class="wz-fichas">
+                    <div class="bcg" *ngFor="let t of listaTesoreriaAbierta; let i = index" [style.--i]="i" [class.bcg--on]="cerrarTesoreriaForm.get('idTesoreria')?.value == t.id">
+                        <button type="button" class="wz-ficha wz-ficha--boveda"
+                            [class.wz-ficha--on]="cerrarTesoreriaForm.get('idTesoreria')?.value == t.id"
+                            (click)="elegirBovedaCerrar(t)">
+                            <span class="wz-ficha-ico"><i class="fas fa-university"></i></span>
+                            <span class="wz-bc">
+                                <span class="wz-bc-sala"><small>Sala</small><b>{{ partesBoveda(t.text)[0] }}</b></span>
+                                <span class="wz-bc-datos">
+                                    <span class="wz-bc-chip" *ngIf="partesBoveda(t.text)[1]">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span><small>Abierta El Día</small><b>{{ partesBoveda(t.text)[1] }}</b></span>
+                                    </span>
+                                    <span class="wz-bc-chip wz-bc-chip--oro" *ngIf="partesBoveda(t.text)[2]">
+                                        <i class="fas fa-coins"></i>
+                                        <span><small>Abrió Con</small><b>{{ partesBoveda(t.text)[2] }}</b></span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="wz-ficha-ok"><i class="fas fa-check"></i></span>
+                        </button>
+                        <section class="bcg-sec" *ngIf="cerrarTesoreriaForm.get('idTesoreria')?.value == t.id && (turnosDe(t.id) || 0) > 0">
+                            <header class="bcg-sec-h"><span>1</span><div><b>Cierra Los Turnos De Esta Bóveda</b><small>La bóveda no se puede cerrar mientras tenga turnos de caja abiertos.</small></div></header>
+                        <div class="tcb">
+                        <p class="tcb-vacio" *ngIf="cargandoTurnosBoveda"><i class="fas fa-spinner fa-spin"></i>Buscando los turnos abiertos…</p>
+                        <p class="tcb-vacio" *ngIf="!cargandoTurnosBoveda && !turnosBoveda.length">
+                            <i class="fas fa-info-circle"></i>No se encontraron los turnos de esta sala.
+                            <button type="button" class="tab-aviso-btn" (click)="irATurnos()"><i class="fas fa-arrow-right"></i>Cerrarlos En Turnos</button>
+                        </p>
+                        <article class="tcb-card" *ngFor="let tu of turnosBoveda; let i = index" [style.--i]="i">
+                            <div class="tcb-top">
+                                <span class="tcb-ico"><i class="fas fa-cash-register"></i></span>
+                                <div class="tcb-caja"><small>Turno #{{ tu.id }}</small><b>{{ tu.caja?.codigo || tu.caja?.nombre || 'Caja' }}</b>
+                                    <span *ngIf="tu.cajero?.nombre"><i class="fas fa-user"></i>{{ tu.cajero.nombre }}</span></div>
+                                <div class="tcb-esp"><small>Saldo Esperado</small><b>{{ formatearMoneda(num(tu.saldoActual)) }}</b></div>
+                            </div>
+                            <div class="tcb-form">
+                                <label class="tcb-in tcb-in--monto">
+                                    <small>¿Cuánto Hay En La Caja?</small>
+                                    <span><i class="fas fa-dollar-sign"></i><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnoBoveda($event, tu)" (blur)="onMontoTurnoBovedaBlur($event, tu)" /></span>
+                                    <em class="tcb-ayuda">Debes poner <b>{{ formatearMoneda(num(tu.saldoActual)) }}</b> para que cuadre</em>
+                                </label>
+                                <label class="tcb-in" *ngIf="cierreTurnoForzado">
+                                    <small>Motivo Del Cierre</small>
+                                    <span><i class="fas fa-comment-alt"></i><input type="text" maxlength="500" placeholder="Ej. Cierre del día desde bóveda" [(ngModel)]="tu.motivo" [ngModelOptions]="{ standalone: true }" /></span>
+                                </label>
+                            </div>
+                            <div class="tcb-pie">
+                                <button type="button" class="tcb-btn" [disabled]="!puedeCerrarTurno(tu)" (click)="cerrarTurnoDesdeBoveda(tu)">
+                                    <i class="fas" [ngClass]="tu.guardando ? 'fa-spinner fa-spin' : 'fa-door-closed'"></i>{{ tu.guardando ? 'Cerrando…' : 'Cerrar Turno' }}
+                                </button>
+                            </div>
+                        </article>
+                        </div>
+                        </section>
+                        <section class="bcg-sec bcg-sec--cuenta" *ngIf="cerrarTesoreriaForm.get('idTesoreria')?.value == t.id && bovedaListaParaCerrar">
+                            <header class="bcg-sec-h"><span>{{ (resumenBoveda?.turnosCerrados || 0) > 0 ? 2 : 1 }}</span><div><b>Cuenta Y Cierra Esta Bóveda</b><small>Sus turnos ya están cerrados. Cuenta el efectivo de la bóveda.</small></div></header>
+                            <div class="bcg-cuenta">
+                                <div class="bcg-calc">
+                                    <small class="bcg-calc-tit"><i class="fas fa-calculator"></i>Así Se Calcula</small>
+                                    <ul class="esp-des" *ngIf="resumenBoveda">
+                                        <li><span>Abrió Con</span><b>{{ formatearMoneda(num(resumenBoveda.fondoInicial)) }}</b></li>
+                                        <li class="neg" *ngIf="num(resumenBoveda.totalDotaciones)"><span>Enviado A Cajas</span><b>−{{ formatearMoneda(num(resumenBoveda.totalDotaciones)) }}</b></li>
+                                        <li class="pos" *ngIf="num(resumenBoveda.totalDevoluciones)"><span>Regresó De Cajas</span><b>+{{ formatearMoneda(num(resumenBoveda.totalDevoluciones)) }}</b></li>
+                                        <li class="pos" *ngIf="num(resumenBoveda.totalReposiciones)"><span>Reposiciones</span><b>+{{ formatearMoneda(num(resumenBoveda.totalReposiciones)) }}</b></li>
+                                        <li class="neg" *ngIf="num(resumenBoveda.totalRetiros)"><span>Retiros</span><b>−{{ formatearMoneda(num(resumenBoveda.totalRetiros)) }}</b></li>
+                                    </ul>
+                                    <div class="bcg-calc-total"><span>Debe Haber</span><b>{{ cargandoSaldoBoveda ? 'Calculando…' : formatearMoneda(saldoEsperadoBoveda) }}</b></div>
+                                </div>
+                                <div class="bcg-in">
+                                    <div class="bcg-lbl"><small>¿Cuánto Dinero Contaste?</small><span class="bcg-res" *ngIf="diferenciaBoveda != null" [class.bcg-res--ok]="diferenciaBoveda === 0" [class.bcg-res--mas]="diferenciaBoveda > 0" [class.bcg-res--menos]="diferenciaBoveda < 0"> <i class="fas" [ngClass]="diferenciaBoveda === 0 ? 'fa-check-circle' : (diferenciaBoveda > 0 ? 'fa-arrow-circle-up' : 'fa-arrow-circle-down')"></i> {{ diferenciaBoveda === 0 ? 'El conteo coincide' : (diferenciaBoveda > 0 ? 'Sobrante de ' + formatearMoneda(diferenciaBoveda) : 'Faltante de ' + formatearMoneda(-diferenciaBoveda)) }} </span></div>
+                                    <label class="wz-dinero">
+                                        <span class="wz-dinero-sig">$</span>
+                                        <input #inpFondoContadoCerrar type="text" inputmode="decimal" autocomplete="off" placeholder="0"
+                                            (input)="onMontoCerrarInput($event)" (blur)="onMontoCerrarBlur($event)" />
+                                    </label>
+                                    <div class="bcg-ayuda">
+                                        <em class="tcb-ayuda" *ngIf="saldoEsperadoBoveda != null">Debes poner <b>{{ formatearMoneda(saldoEsperadoBoveda) }}</b> para que cuadre</em>
+                                    </div>
+                                    <label class="wz-nota">
+                                        <i class="fas fa-pen"></i>
+                                        <input formControlName="observaciones" type="text" placeholder="Agrega una nota (opcional)" />
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <p class="wz-vacio" *ngIf="!listaTesoreriaAbierta.length"><i class="fas fa-info-circle"></i>No hay bóvedas abiertas.</p>
+                </div>
+                <p class="bce-elige" *ngIf="!cerrarTesoreriaForm.get('idTesoreria')?.value && listaTesoreriaAbierta.length">
+                    <i class="fas fa-hand-pointer"></i>Toca una bóveda para continuar.
+                </p>
+            </form>
+            <p class="am-hint"><i class="fas fa-door-closed"></i><span>Orden del cierre: primero los turnos de caja, después la bóveda.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarCerrarTesoreria()"
+                [disabled]="cerrarTesoreriaForm.invalid || !bovedaListaParaCerrar">
+                <i class="fas fa-door-closed"></i><span>Cerrar Bóveda</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Reponer Boveda -->
 <ng-template #modalReponerTesoreria let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--reponer">
-        <h5 class="modal-title">
-            <i class="fas fa-arrow-up"></i>
-            <span>Reponer Efectivo</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication">
-            <i class="fas fa-arrow-up"></i>
-            <span>Agrega efectivo a la bóveda desde una fuente externa. Aumenta el saldo disponible de la
-                bóveda.</span>
-        </div>
-        <form [formGroup]="reponerTesoreriaForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Boveda <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box [dataSource]="listaTesoreriaReponer" displayExpr="text" valueExpr="id"
-                            formControlName="idTesoreria" placeholder="Selecciona boveda abierta..."
-                            searchEnabled="true" searchMode="contains" [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-boveda">
-                        </dx-select-box>
-                        <div *ngIf="listaTesoreriaReponer.length === 0" class="text-muted small mt-1">No hay bovedas
-                            abiertas</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input #inpMontoReponer class="sleek-control" type="text" inputmode="decimal"
-                                autocomplete="off" placeholder="0.00" (input)="onMontoReponerInput($event)"
-                                (blur)="onMontoReponerBlur($event)" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Referencia</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-hashtag"></i>
-                            <input formControlName="referencia" class="sleek-control" type="text"
-                                placeholder="Opcional" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Observaciones</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-comment-alt"></i>
-                            <input formControlName="observaciones" class="sleek-control" type="text"
-                                placeholder="Opcional" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
+    <div class="am am--form am--blue">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-up"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Reponer Efectivo</h5>
+                <span class="am-desc">Agrega efectivo a la bóveda desde una fuente externa</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--reponer-boveda" (click)="guardarReponerTesoreria()"
-            [disabled]="reponerTesoreriaForm.invalid">
-            <i class="fas fa-arrow-up"></i><span>Reponer</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="reponerTesoreriaForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Bóveda <span class="field-req" aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaTesoreriaReponer" displayExpr="text" valueExpr="id"
+                                formControlName="idTesoreria" placeholder="Selecciona bóveda abierta..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-boveda">
+                            </dx-select-box>
+                            <div *ngIf="listaTesoreriaReponer.length === 0" class="text-muted small mt-1">No hay bóvedas
+                                abiertas</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input #inpMontoReponer class="sleek-control" type="text" inputmode="decimal"
+                                    autocomplete="off" placeholder="0.00" (input)="onMontoReponerInput($event)"
+                                    (blur)="onMontoReponerBlur($event)" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Referencia</span>
+                            <div class="input-sleek">
+                                <i class="fas fa-hashtag"></i>
+                                <input formControlName="referencia" class="sleek-control" type="text"
+                                    placeholder="Opcional" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Observaciones</span>
+                            <div class="input-sleek">
+                                <i class="fas fa-comment-alt"></i>
+                                <input formControlName="observaciones" class="sleek-control" type="text"
+                                    placeholder="Opcional" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-arrow-up"></i><span>Agrega efectivo a la bóveda desde una fuente externa. Aumenta el saldo disponible de la bóveda.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarReponerTesoreria()"
+                [disabled]="reponerTesoreriaForm.invalid">
+                <i class="fas fa-arrow-up"></i><span>Reponer</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Retirar Boveda -->
 <ng-template #modalRetirarTesoreria let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--retirar">
-        <h5 class="modal-title">
-            <i class="fas fa-arrow-down"></i>
-            <span>Retirar Efectivo</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-arrow-down"></i>
-            <span>Retira efectivo de la bóveda. Requiere saldo suficiente en bóveda.</span>
-        </div>
-        <form [formGroup]="retirarTesoreriaForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Boveda <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box [dataSource]="listaTesoreriaRetirar" displayExpr="text" valueExpr="id"
-                            formControlName="idTesoreria" placeholder="Selecciona boveda abierta..."
-                            searchEnabled="true" searchMode="contains" [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-boveda">
-                        </dx-select-box>
-                        <div *ngIf="listaTesoreriaRetirar.length === 0" class="text-muted small mt-1">No hay bovedas
-                            abiertas</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input #inpMontoRetirar class="sleek-control" type="text" inputmode="decimal"
-                                autocomplete="off" placeholder="0.00" (input)="onMontoRetirarInput($event)"
-                                (blur)="onMontoRetirarBlur($event)" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Referencia</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-hashtag"></i>
-                            <input formControlName="referencia" class="sleek-control" type="text"
-                                placeholder="Opcional" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Observaciones</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-comment-alt"></i>
-                            <input formControlName="observaciones" class="sleek-control" type="text"
-                                placeholder="Opcional" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
+    <div class="am am--form am--gold">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-down"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Retirar Efectivo</h5>
+                <span class="am-desc">Extrae efectivo de la bóveda (requiere saldo suficiente)</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--retirar-boveda" (click)="guardarRetirarTesoreria()"
-            [disabled]="retirarTesoreriaForm.invalid">
-            <i class="fas fa-arrow-down"></i><span>Retirar</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="retirarTesoreriaForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Bóveda <span class="field-req" aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaTesoreriaRetirar" displayExpr="text" valueExpr="id"
+                                formControlName="idTesoreria" placeholder="Selecciona bóveda abierta..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-boveda">
+                            </dx-select-box>
+                            <div *ngIf="listaTesoreriaRetirar.length === 0" class="text-muted small mt-1">No hay bóvedas
+                                abiertas</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input #inpMontoRetirar class="sleek-control" type="text" inputmode="decimal"
+                                    autocomplete="off" placeholder="0.00" (input)="onMontoRetirarInput($event)"
+                                    (blur)="onMontoRetirarBlur($event)" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Referencia</span>
+                            <div class="input-sleek">
+                                <i class="fas fa-hashtag"></i>
+                                <input formControlName="referencia" class="sleek-control" type="text"
+                                    placeholder="Opcional" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Observaciones</span>
+                            <div class="input-sleek">
+                                <i class="fas fa-comment-alt"></i>
+                                <input formControlName="observaciones" class="sleek-control" type="text"
+                                    placeholder="Opcional" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-arrow-down"></i><span>Retira efectivo de la bóveda. Requiere saldo suficiente en bóveda.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarRetirarTesoreria()"
+                [disabled]="retirarTesoreriaForm.invalid">
+                <i class="fas fa-arrow-down"></i><span>Retirar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>

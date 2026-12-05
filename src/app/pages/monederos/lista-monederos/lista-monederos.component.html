@@ -1,288 +1,297 @@
 <div class="container-fluid ap-page" [@fadeInRight]>
 
-  <!-- ================= Encabezado ================= -->
-  <section class="ap-hero mb-4">
-    <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
-    <div class="row g-4 align-items-center">
-      <div class="col-12 col-xl-7">
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <div class="ap-hero-icon"><i class="fas fa-wallet"></i></div>
-          <div class="min-w-0 flex-grow-1">
-            <nav class="ap-crumbs mb-1" aria-label="Ruta">
-              <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i><span class="now">Monederos</span>
-            </nav>
-            <h1 class="ap-title mb-1">Apartado de Monederos</h1>
-            <p class="ap-sub mb-0">Administración de los monederos de los afiliados</p>
-          </div>
-          <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
-            <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
-            <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Monedero</span><span class="ap-btn-desc">Registrar un monedero</span></span>
-          </button>
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-sitemap"></i>Estructura</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Monederos</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Apartado De Monederos</h1>
+                        <p class="ap-sub mb-0">Administración de los monederos de los afiliados</p>
+                    </div>
+                    <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
+                        <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
+                        <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Monedero</span><span
+                                class="ap-btn-desc">Registrar un monedero</span></span>
+                    </button>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red"
+                            [value]="totalRegistros"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green"
+                            [value]="activosPagina"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div class="col-12 col-xl-5">
-        <div class="row g-2 g-sm-3">
-          <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green" [value]="activosPagina"></app-stat-card></div>
-          <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
-        </div>
-      </div>
-    </div>
 
-                
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <div class="action-buttons-card promo-acciones-card">
-                            <div class="action-buttons-header">
-                                <h5 class="action-buttons-title">
-                                    <i class="fas fa-th-large"></i>
-                                    <span>Centro de Operaciones</span>
-                                </h5>
-                            </div>
 
-                            <nav class="promo-tabs-nav w-100" role="tablist" aria-label="Acciones de monederos agrupadas">
-                                <div class="row row-cols-1 row-cols-sm-2 g-2 mx-0 w-100 promo-tabs-row">
-                                    <div class="col d-flex">
-                                        <button
-                                            type="button"
-                                            role="tab"
-                                            [attr.aria-selected]="esTabAcciones('administracion')"
-                                            class="promo-tab w-100"
-                                            [class.promo-tab--active]="esTabAcciones('administracion')"
-                                            (click)="setTabAcciones('administracion')"
-                                            title="Consultas por afiliado, traspaso y ajustes"
-                                        >
-                                            <span class="promo-tab-inner">
-                                                <i class="fas fa-user-cog" aria-hidden="true"></i>
-                                                <span class="promo-tab-caption">Consultas y ajustes</span>
-                                            </span>
-                                        </button>
-                                    </div>
-                                    <div class="col d-flex">
-                                        <button
-                                            type="button"
-                                            role="tab"
-                                            [attr.aria-selected]="esTabAcciones('movimientos')"
-                                            class="promo-tab w-100"
-                                            [class.promo-tab--active]="esTabAcciones('movimientos')"
-                                            (click)="setTabAcciones('movimientos')"
-                                            title="Cargar, descargar y consultar saldo"
-                                        >
-                                            <span class="promo-tab-inner">
-                                                <i class="fas fa-wallet" aria-hidden="true"></i>
-                                                <span class="promo-tab-caption">Movimientos de saldo</span>
-                                            </span>
-                                        </button>
-                                    </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="co">
+                    <div class="co-head">
+                        <span class="co-head-ico"><i class="fas fa-th-large"></i></span>
+                        <div class="co-head-txt">
+                            <h5 class="co-title">Centro De Operaciones</h5>
+                            <span class="co-sub">Elige un grupo y luego la operación</span>
+                        </div>
+
+                        <nav class="co-tabs" role="tablist" aria-label="Acciones de monederos agrupadas">
+                            <span class="co-tabs-ind" [class.co-tabs-ind--2]="esTabAcciones('movimientos')"></span>
+                            <span class="co-tabs-swap" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+                            <button type="button" role="tab" class="co-tab"
+                                [attr.aria-selected]="esTabAcciones('administracion')"
+                                [class.co-tab--on]="esTabAcciones('administracion')"
+                                (click)="setTabAcciones('administracion')"
+                                title="Consultas por afiliado, traspaso y ajustes">
+                                <i class="fas fa-user-cog" aria-hidden="true"></i>
+                                <span>Consultas Y Ajustes</span>
+                                <b class="co-tab-num">3</b>
+                            </button>
+                            <button type="button" role="tab" class="co-tab"
+                                [attr.aria-selected]="esTabAcciones('movimientos')"
+                                [class.co-tab--on]="esTabAcciones('movimientos')"
+                                (click)="setTabAcciones('movimientos')" title="Cargar, descargar y consultar saldo">
+                                <i class="fas fa-wallet" aria-hidden="true"></i>
+                                <span>Movimientos De Saldo</span>
+                                <b class="co-tab-num">3</b>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="promo-tab-panel-outer">
+                        <div class="promo-tab-panel" [@promoTabPanel]="tabAcciones">
+                            <ng-container [ngSwitch]="tabAcciones">
+                                <div *ngSwitchCase="'movimientos'" class="co-grid">
+                                    <button (click)="descargarMonedero()" type="button" class="co-op co-op--orange"
+                                        [disabled]="abriendoModalDescargar">
+                                        <i class="fas fa-arrow-down co-op-mark"></i>
+                                        <span class="co-op-ico">
+                                            <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalDescargar"></i>
+                                            <i class="fas fa-arrow-down" *ngIf="!abriendoModalDescargar"></i>
+                                        </span>
+                                        <span class="co-op-txt">
+                                            <b>{{ abriendoModalDescargar ? 'Cargando...' : 'Descargar Efectivo' }}</b>
+                                            <small>Retirar saldo de monedero</small>
+                                        </span>
+                                        <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                    </button>
+                                    <button (click)="traspasoMonedero()" type="button" class="co-op co-op--cyan"
+                                        [disabled]="abriendoModalTraspaso">
+                                        <i class="fas fa-exchange-alt co-op-mark"></i>
+                                        <span class="co-op-ico">
+                                            <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalTraspaso"></i>
+                                            <i class="fas fa-exchange-alt" *ngIf="!abriendoModalTraspaso"></i>
+                                        </span>
+                                        <span class="co-op-txt">
+                                            <b>{{ abriendoModalTraspaso ? 'Cargando...' : 'Traspasar Saldo' }}</b>
+                                            <small>Entre monederos del mismo afiliado</small>
+                                        </span>
+                                        <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                    </button>
+                                    <button (click)="ajusteMonedero()" type="button" class="co-op co-op--gold"
+                                        [disabled]="abriendoModalAjuste">
+                                        <i class="fas fa-balance-scale co-op-mark"></i>
+                                        <span class="co-op-ico">
+                                            <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalAjuste"></i>
+                                            <i class="fas fa-balance-scale" *ngIf="!abriendoModalAjuste"></i>
+                                        </span>
+                                        <span class="co-op-txt">
+                                            <b>{{ abriendoModalAjuste ? 'Cargando...' : 'Ajustar Saldo' }}</b>
+                                            <small>Ajuste manual (solo Gerente)</small>
+                                        </span>
+                                        <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                    </button>
                                 </div>
-                            </nav>
 
-                            <div class="promo-tab-panel-outer">
-                                <div class="promo-tab-panel" [@promoTabPanel]="tabAcciones">
-                                    <ng-container [ngSwitch]="tabAcciones">
-                                        <div *ngSwitchCase="'movimientos'" class="row g-3 promo-tab-cards">
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="descargarMonedero()" type="button" class="btn-action-large btn-monederos-descargar w-100 align-self-stretch" [disabled]="abriendoModalDescargar">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalDescargar"></i>
-                                                        <i class="fas fa-arrow-down" *ngIf="!abriendoModalDescargar"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">{{ abriendoModalDescargar ? 'Cargando...' : 'Descargar Efectivo' }}</span>
-                                                        <span class="btn-action-desc">Retirar saldo de monedero</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="traspasoMonedero()" type="button" class="btn-action-large btn-monederos-traspaso w-100 align-self-stretch" [disabled]="abriendoModalTraspaso">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalTraspaso"></i>
-                                                        <i class="fas fa-exchange-alt" *ngIf="!abriendoModalTraspaso"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">{{ abriendoModalTraspaso ? 'Cargando...' : 'Traspasar Saldo' }}</span>
-                                                        <span class="btn-action-desc">Entre monederos del mismo afiliado</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="ajusteMonedero()" type="button" class="btn-action-large btn-monederos-ajuste w-100 align-self-stretch" [disabled]="abriendoModalAjuste">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalAjuste"></i>
-                                                        <i class="fas fa-balance-scale" *ngIf="!abriendoModalAjuste"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">{{ abriendoModalAjuste ? 'Cargando...' : 'Ajustar Saldo' }}</span>
-                                                        <span class="btn-action-desc">Ajuste manual (solo Gerente)</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div *ngSwitchCase="'administracion'" class="row g-3 promo-tab-cards">
-                                            
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="consultarSaldo()" type="button" class="btn-action-large btn-monederos-consultar w-100 align-self-stretch">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-search-dollar"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">Consultar Saldo</span>
-                                                        <span class="btn-action-desc">Ver saldo por número</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button (click)="verMonederosPorAfiliado()" type="button" class="btn-action-large btn-monederos-afiliado w-100 align-self-stretch" [disabled]="abriendoModalMonederosAfiliado">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas fa-spinner fa-spin" *ngIf="abriendoModalMonederosAfiliado"></i>
-                                                        <i class="fas fa-users" *ngIf="!abriendoModalMonederosAfiliado"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">{{ abriendoModalMonederosAfiliado ? 'Cargando...' : 'Monederos por Afiliado' }}</span>
-                                                        <span class="btn-action-desc">Ver monederos de un afiliado</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                            <div class="col-12 col-md-6 col-xl-4 d-flex">
-                                                <button
-                                                    type="button"
-                                                    class="btn-action-large btn-monederos-filtro-estatus w-100 align-self-stretch"
-                                                    [class.btn-monederos-filtro-estatus--on]="mostrarTodosEstatus"
-                                                    [attr.aria-pressed]="mostrarTodosEstatus"
-                                                    (click)="toggleMostrarTodosEstatus()"
-                                                    ngbTooltip="Incluye monederos en todos los estatus"
-                                                    placement="top">
-                                                    <div class="btn-action-icon">
-                                                        <i class="fas" [ngClass]="mostrarTodosEstatus ? 'fa-layer-group' : 'fa-filter'"></i>
-                                                    </div>
-                                                    <div class="btn-action-text">
-                                                        <span class="btn-action-label">{{ mostrarTodosEstatus ? 'Listado ampliado' : 'Ampliar por estatus' }}</span>
-                                                        <span class="btn-action-desc">Alterna qué monederos aparecen en la tabla según su estatus</span>
-                                                    </div>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </ng-container>
+                                <div *ngSwitchCase="'administracion'" class="co-grid">
+                                    <button (click)="consultarSaldo()" type="button" class="co-op co-op--emerald">
+                                        <i class="fas fa-search-dollar co-op-mark"></i>
+                                        <span class="co-op-ico"><i class="fas fa-search-dollar"></i></span>
+                                        <span class="co-op-txt">
+                                            <b>Consultar Saldo</b>
+                                            <small>Ver saldo por número</small>
+                                        </span>
+                                        <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                    </button>
+                                    <button (click)="verMonederosPorAfiliado()" type="button"
+                                        class="co-op co-op--violet" [disabled]="abriendoModalMonederosAfiliado">
+                                        <i class="fas fa-users co-op-mark"></i>
+                                        <span class="co-op-ico">
+                                            <i class="fas fa-spinner fa-spin"
+                                                *ngIf="abriendoModalMonederosAfiliado"></i>
+                                            <i class="fas fa-users" *ngIf="!abriendoModalMonederosAfiliado"></i>
+                                        </span>
+                                        <span class="co-op-txt">
+                                            <b>{{ abriendoModalMonederosAfiliado ? 'Cargando...' : 'Monederos Por
+                                                Afiliado' }}</b>
+                                            <small>Ver monederos de un afiliado</small>
+                                        </span>
+                                        <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                                    </button>
+                                    <button type="button" class="co-op co-op--blue co-op--toggle"
+                                        [class.co-op--on]="mostrarTodosEstatus"
+                                        [attr.aria-pressed]="mostrarTodosEstatus" (click)="toggleMostrarTodosEstatus()"
+                                        ngbTooltip="Incluye monederos en todos los estatus" placement="top">
+                                        <i class="fas co-op-mark"
+                                            [ngClass]="mostrarTodosEstatus ? 'fa-layer-group' : 'fa-filter'"></i>
+                                        <span class="co-op-ico"><i class="fas"
+                                                [ngClass]="mostrarTodosEstatus ? 'fa-layer-group' : 'fa-filter'"></i></span>
+                                        <span class="co-op-txt">
+                                            <b>{{ mostrarTodosEstatus ? 'Listado Ampliado' : 'Ampliar Por Estatus'
+                                                }}</b>
+                                            <small>{{ mostrarTodosEstatus
+                                                ? 'Viendo todos los estatus. Apágalo para ver solo activos y bloqueados'
+                                                : 'Muestra también extraviados, robados, reemplazados y cancelados' }}</small>
+                                        </span>
+                                        <span class="co-switch" aria-hidden="true"><span></span></span>
+                                    </button>
                                 </div>
-                            </div>
+                            </ng-container>
                         </div>
                     </div>
-                </div>
-                <div class="ap-grid-wrap mt-4">
-                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
-                        [showColumnLines]="false" [dataSource]="listaMonederos" [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'"
-                        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" 
-                        [pager]="{ 
+        <div class="ap-grid-wrap co-grid-wrap">
+            <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer"
+                [columnHidingEnabled]="true" [showBorders]="'true'" [showColumnLines]="false"
+                [dataSource]="listaMonederos" [showRowLines]="true" [rowAlternationEnabled]="'true'" [keyExpr]="'id'"
+                [width]="'100%'" [remoteOperations]="{ paging: true, filtering: true }"
+                [paging]="{ pageSize: pageSize }" [pager]="{ 
                             showPageSizeSelector: true, 
                             allowedPageSizes: [20], 
                             showInfo: true,
                             infoText: 'Página {0} de {1}', 
                             visible: true 
-                        }" (onPageIndexChanged)=" onPageIndexChanged($event)" (onOptionChanged)="onGridOptionChanged($event)">
-                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
-                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-                        <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
-                        <dxo-toolbar>
-                            <dxi-item name="groupPanel" location="before"></dxi-item>
-                            <dxi-item location="after" template="tbContraer"></dxi-item>
-                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
-                            <dxi-item name="searchPanel" location="after"></dxi-item>
-                        </dxo-toolbar>
-                        <div *dxTemplate="let t of 'tbContraer'">
-                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
-                            </button>
-                        </div>
-                        <div *dxTemplate="let t of 'tbRestablecer'">
-                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
-                            </button>
-                        </div>
-                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string" [width]="270"></dxi-column>
-                        <dxi-column dataField="numeroMonedero" caption="Número Monedero" alignment="center" dataType="string" [width]="200"></dxi-column>
-                        <dxi-column caption="Estatus Monedero" cellTemplate="EstatusMonedero" alignment="center" dataType="string" [width]="150"></dxi-column>
-                        <dxi-column dataField="codigoRFID" caption="Código RFID" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="alias" caption="Alias" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="nombreCompletoAfiliado" caption="Afiliado" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="esPrincipalTexto" caption="Es Principal" [width]="150" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column caption="PIN" cellTemplate="TienePin" alignment="center" dataType="string" [width]="110"></dxi-column>
-                        <dxi-column dataField="idEstatusMonedero" caption="ID Estatus Monedero" alignment="center" dataType="number" [visible]="false"></dxi-column>
-                        <dxi-column dataField="nombreEstatusMonedero" caption="Nombre Estatus Monedero" alignment="center" dataType="string" [visible]="false"></dxi-column>
-                        <div *dxTemplate="let row of 'TienePin'" class="d-flex justify-content-center">
-                            <span [style.color]="row.data.tienePin ? '#34d399' : '#ffc94d'" [ngbTooltip]="row.data.tienePin ? 'El monedero tiene PIN' : 'Sin PIN: asígnalo antes de operar'">
-                                <i class="fas" [class.fa-lock]="row.data.tienePin" [class.fa-lock-open]="!row.data.tienePin"></i> {{ row.data.tienePin ? 'Asignado' : 'Sin PIN' }}
-                            </span>
-                        </div>
-                        <div *dxTemplate="let row of 'EstatusMonedero'" class="d-flex justify-content-center">
-                            <span class="estatus-afiliado-pill" [ngClass]="obtenerClaseEstatusMonedero(row.data)">
-                                {{ row.data.estatusMonederoTexto }}
-                            </span>
-                        </div>
-                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="string">
-                            <div *dxTemplate="let f of 'est'">
-                                <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
-                                    Activo
-                                </span>
-                                <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
-                                    Inactivo
-                                </span>
-                            </div>
-                        </dxi-column>
-                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
-                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
-                        </dxo-export>
-                        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
-                            <div>
-                                <button valueExpr="id" id="actualizarButton" class="btnAcciones"
-                                    (click)="actualizarMonedero(row.data.id)"
-                                    ngbTooltip="Editar monedero" placement="top">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" id="historialMonederoButton" class="btnAcciones"
-                                    (click)="verHistorialMonedero(row.data.id, row.data)"
-                                    [disabled]="cargandoHistorialMonederoId === row.data.id"
-                                    ngbTooltip="Ver historial de movimientos" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="cargandoHistorialMonederoId === row.data.id"></i>
-                                    <i class="fa fa-history" *ngIf="cargandoHistorialMonederoId !== row.data.id"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" class="btnAcciones btnAcciones--monederos-consultar-saldo-grid"
-                                    (click)="consultarSaldoDesdeAccionesFila(row.data)"
-                                    ngbTooltip="Consultar saldo de este monedero" placement="top"
-                                    aria-label="Consultar saldo de este monedero">
-                                    <i class="fas fa-search-dollar" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" id="cambiarEstatusButton" class="btnAcciones"
-                                    (click)="abrirCambiarEstatus(row.data)"
-                                    ngbTooltip="Cambiar estatus del monedero (Activo/Inactivo)" placement="top">
-                                    <i class="fa fa-exchange-alt"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" class="btnAcciones btnAcciones--digital"
-                                    (click)="abrirMonederoDigital(row.data)"
-                                    ngbTooltip="Monedero digital: vincular y ver teléfonos" placement="top">
-                                    <i class="fas fa-mobile-alt"></i>
-                                </button>
-                            </div>
-                            <div>
-                                <button type="button" id="reemplazarMonederoButton" class="btnAcciones"
-                                    (click)="abrirReemplazarMonedero(row.data)"
-                                    ngbTooltip="Reemplazar monedero (ej: extraviado)" placement="top">
-                                    <i class="fa fa-sync-alt"></i>
-                                </button>
-                            </div>
-                            <!-- <div>
+                        }" (onPageIndexChanged)=" onPageIndexChanged($event)"
+                (onOptionChanged)="onGridOptionChanged($event)">
+                <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+                <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+                <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+                <dxo-load-panel [enabled]="false"></dxo-load-panel>
+                <dxo-grouping #expand [autoExpandAll]="autoExpandAllGroups"></dxo-grouping>
+                <dxo-toolbar>
+                    <dxi-item name="groupPanel" location="before"></dxi-item>
+                    <dxi-item location="after" template="tbContraer"></dxi-item>
+                    <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                    <dxi-item name="searchPanel" location="after"></dxi-item>
+                </dxo-toolbar>
+                <div *dxTemplate="let t of 'tbContraer'">
+                    <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                        ngbTooltip="Abrir o cerrar grupos" placement="top">
+                        <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span
+                            class="ap-tool-label">Contraer Grid</span>
+                    </button>
+                </div>
+                <div *dxTemplate="let t of 'tbRestablecer'">
+                    <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                        ngbTooltip="Quitar agrupación y recargar" placement="top">
+                        <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+                            class="ap-tool-label">Restablecer</span>
+                    </button>
+                </div>
+                <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string"
+                    [width]="350"></dxi-column>
+                <dxi-column dataField="numeroMonedero" caption="Número Monedero" alignment="center" dataType="string"
+                    [width]="200"></dxi-column>
+                <dxi-column caption="Estatus Monedero" cellTemplate="EstatusMonedero" alignment="center"
+                    dataType="string" [width]="150"></dxi-column>
+                <dxi-column dataField="codigoRFID" caption="Código RFID" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="alias" caption="Alias" alignment="center" dataType="string"></dxi-column>
+                <dxi-column dataField="nombreCompletoAfiliado" caption="Afiliado" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column dataField="esPrincipalTexto" caption="Es Principal" [width]="150" alignment="center"
+                    dataType="string"></dxi-column>
+                <dxi-column caption="PIN" cellTemplate="TienePin" alignment="center" dataType="string"
+                    [width]="110"></dxi-column>
+                <dxi-column dataField="idEstatusMonedero" caption="ID Estatus Monedero" alignment="center"
+                    dataType="number" [visible]="false"></dxi-column>
+                <dxi-column dataField="nombreEstatusMonedero" caption="Nombre Estatus Monedero" alignment="center"
+                    dataType="string" [visible]="false"></dxi-column>
+                <div *dxTemplate="let row of 'TienePin'" class="d-flex justify-content-center">
+                    <span [style.color]="row.data.tienePin ? '#34d399' : '#ffc94d'"
+                        [ngbTooltip]="row.data.tienePin ? 'El monedero tiene PIN' : 'Sin PIN: asígnalo antes de operar'">
+                        <i class="fas" [class.fa-lock]="row.data.tienePin"
+                            [class.fa-lock-open]="!row.data.tienePin"></i> {{ row.data.tienePin ? 'Asignado' : 'Sin PIN'
+                        }}
+                    </span>
+                </div>
+                <div *dxTemplate="let row of 'EstatusMonedero'" class="d-flex justify-content-center">
+                    <span class="st-tag" [attr.data-tono]="obtenerClaseEstatusMonedero(row.data)">
+                        <span class="st-tag-dot" aria-hidden="true"></span>
+                        <span class="st-tag-text">{{ row.data.estatusMonederoTexto }}</span>
+                    </span>
+                </div>
+                <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est"
+                    dataType="string">
+                    <div *dxTemplate="let f of 'est'">
+                        <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
+                            Activo
+                        </span>
+                        <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
+                            Inactivo
+                        </span>
+                    </div>
+                </dxi-column>
+                <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+                    [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+                </dxo-export>
+                <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
+                    <div>
+                        <button valueExpr="id" id="actualizarButton" class="btnAcciones"
+                            (click)="actualizarMonedero(row.data.id)" ngbTooltip="Editar monedero" placement="top">
+                            <i class="fa fa-edit"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" id="historialMonederoButton" class="btnAcciones"
+                            (click)="verHistorialMonedero(row.data.id, row.data)"
+                            [disabled]="cargandoHistorialMonederoId === row.data.id"
+                            ngbTooltip="Ver historial de movimientos" placement="top">
+                            <i class="fa fa-spinner fa-spin" *ngIf="cargandoHistorialMonederoId === row.data.id"></i>
+                            <i class="fa fa-history" *ngIf="cargandoHistorialMonederoId !== row.data.id"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" class="btnAcciones btnAcciones--monederos-consultar-saldo-grid"
+                            (click)="consultarSaldoDesdeAccionesFila(row.data)"
+                            ngbTooltip="Consultar saldo de este monedero" placement="top"
+                            aria-label="Consultar saldo de este monedero">
+                            <i class="fas fa-search-dollar" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" id="cambiarEstatusButton" class="btnAcciones"
+                            (click)="abrirCambiarEstatus(row.data)"
+                            ngbTooltip="Cambiar estatus del monedero (Activo/Inactivo)" placement="top">
+                            <i class="fa fa-exchange-alt"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" class="btnAcciones btnAcciones--digital"
+                            (click)="abrirMonederoDigital(row.data)"
+                            ngbTooltip="Monedero digital: vincular y ver teléfonos" placement="top">
+                            <i class="fas fa-mobile-alt"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" id="reemplazarMonederoButton" class="btnAcciones"
+                            (click)="abrirReemplazarMonedero(row.data)"
+                            ngbTooltip="Reemplazar monedero (ej: extraviado)" placement="top">
+                            <i class="fa fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <!-- <div>
                                 <button *ngIf="row.data.estatus === 0" id="pinButton" class="btnAcciones"
                                     (click)="activar(row.data)"
                                     ngbTooltip="Activar monedero" placement="top">
@@ -294,1050 +303,1050 @@
                                     <i class="fa fa-arrow-down"></i>
                                 </button>
                             </div> -->
-                        </div>
-                    </dx-data-grid>
                 </div>
-            
-  </section>
+            </dx-data-grid>
+        </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
 </div>
 
 
 <!-- Modal Cargar Monedero -->
 <ng-template #modalCargarMonedero let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--cargar">
-        <h5 class="modal-title">
-            <i class="fas fa-arrow-up"></i>
-            <span>Cargar Efectivo a Monedero</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication">
-            <i class="fas fa-arrow-up"></i>
-            <span>Agrega efectivo al monedero desde una caja.</span>
-        </div>
-        <form [formGroup]="cargarMonederoForm">
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaCajasCargar"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idCaja"
-                            placeholder="Selecciona una caja..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-turno">
-                        </dx-select-box>
-                        <div *ngIf="listaCajasCargar.length === 0" class="text-muted small mt-1">No hay cajas disponibles</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMonederosDisponibles"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idMonedero"
-                            placeholder="Selecciona un monedero..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-monedero">
-                        </dx-select-box>
-                        <div *ngIf="listaMonederosDisponibles.length === 0" class="text-muted small mt-1">No hay monederos disponibles</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"
-                                (focus)="onMontoModalFocus($event, cargarMonederoForm.get('monto'))"
-                                (input)="onMontoModalInput($event, cargarMonederoForm.get('monto'))"
-                                (blur)="onMontoModalBlur($event, cargarMonederoForm.get('monto'))" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
+    <div class="am am--form am--green">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-up"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cargar Efectivo A Monedero</h5>
+                <span class="am-desc">Agrega efectivo al monedero desde una caja</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--cargar-monedero" (click)="guardarCargarMonedero()" [disabled]="cargarMonederoForm.invalid || guardandoCargarMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoCargarMonedero"></i>
-            <i class="fas fa-arrow-up" *ngIf="!guardandoCargarMonedero"></i>
-            <span>{{ guardandoCargarMonedero ? 'Cargando...' : 'Cargar' }}</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="cargarMonederoForm">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Caja <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaCajasCargar" noDataText="No hay cajas con turno abierto. Abre un turno en la caja para poder usarla." displayExpr="text" valueExpr="id"
+                                formControlName="idCaja" placeholder="Selecciona una caja..." searchEnabled="true"
+                                searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-turno">
+                            </dx-select-box>
+                            <div *ngIf="listaCajasCargar.length === 0" class="text-muted small mt-1">No hay cajas
+                                disponibles</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monedero <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMonederosDisponibles" displayExpr="text" valueExpr="id"
+                                formControlName="idMonedero" placeholder="Selecciona un monedero..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-monedero">
+                            </dx-select-box>
+                            <div *ngIf="listaMonederosDisponibles.length === 0" class="text-muted small mt-1">No hay
+                                monederos disponibles</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="0.00"
+                                    (focus)="onMontoModalFocus($event, cargarMonederoForm.get('monto'))"
+                                    (input)="onMontoModalInput($event, cargarMonederoForm.get('monto'))"
+                                    (blur)="onMontoModalBlur($event, cargarMonederoForm.get('monto'))" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-arrow-up"></i><span>Agrega efectivo al monedero desde una caja.</span>
+            </p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarCargarMonedero()"
+                [disabled]="cargarMonederoForm.invalid || guardandoCargarMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoCargarMonedero"></i>
+                <i class="fas fa-arrow-up" *ngIf="!guardandoCargarMonedero"></i>
+                <span>{{ guardandoCargarMonedero ? 'Cargando...' : 'Cargar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Descargar Monedero -->
 <ng-template #modalDescargarMonedero let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--descargar">
-        <h5 class="modal-title">
-            <i class="fas fa-arrow-down"></i>
-            <span>Descargar Efectivo de Monedero</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-arrow-down"></i>
-            <span>Retira efectivo del monedero hacia la caja. Solo se descarga el saldo en efectivo y se pide el PIN del monedero.</span>
-        </div>
-        <form [formGroup]="descargarMonederoForm">
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Caja <small class="text-muted">(Opcional: sale de tu turno)</small></span>
-                        <dx-select-box
-                            [dataSource]="listaCajasDescargar"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idCaja"
-                            placeholder="Selecciona una caja..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-turno">
-                        </dx-select-box>
-                        <div *ngIf="listaCajasDescargar.length === 0" class="text-muted small mt-1">No hay cajas con turno activo disponibles</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMonederosDisponiblesDescargar"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idMonedero"
-                            placeholder="Selecciona un monedero..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-monedero">
-                        </dx-select-box>
-                        <div *ngIf="listaMonederosDisponiblesDescargar.length === 0" class="text-muted small mt-1">No hay monederos disponibles</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"
-                                (focus)="onMontoModalFocus($event, descargarMonederoForm.get('monto'))"
-                                (input)="onMontoModalInput($event, descargarMonederoForm.get('monto'))"
-                                (blur)="onMontoModalBlur($event, descargarMonederoForm.get('monto'))" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <ng-container *ngIf="exigePin">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">PIN del Monedero <span class="field-req" aria-hidden="true" *ngIf="exigePin">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-key"></i>
-                            <input formControlName="pin" class="sleek-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off"
-                                placeholder="4 a 6 dígitos" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                </ng-container>
+    <div class="am am--form am--orange">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-down"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Descargar Efectivo De Monedero</h5>
+                <span class="am-desc">Retira efectivo del monedero hacia la caja</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--descargar-monedero" (click)="guardarDescargarMonedero()" [disabled]="descargarMonederoForm.invalid || guardandoDescargarMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoDescargarMonedero"></i>
-            <i class="fas fa-arrow-down" *ngIf="!guardandoDescargarMonedero"></i>
-            <span>{{ guardandoDescargarMonedero ? 'Descargando...' : 'Descargar' }}</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="descargarMonederoForm">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Caja <small class="text-muted">(Opcional: sale de tu
+                                    turno)</small></span>
+                            <dx-select-box [dataSource]="listaCajasDescargar" noDataText="No hay cajas con turno abierto. Abre un turno en la caja para poder usarla." displayExpr="text" valueExpr="id"
+                                formControlName="idCaja" placeholder="Selecciona una caja..." searchEnabled="true"
+                                searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-turno">
+                            </dx-select-box>
+                            <div *ngIf="listaCajasDescargar.length === 0" class="text-muted small mt-1">No hay cajas con
+                                turno activo disponibles</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monedero <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMonederosDisponiblesDescargar" displayExpr="text"
+                                valueExpr="id" formControlName="idMonedero" placeholder="Selecciona un monedero..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-monedero">
+                            </dx-select-box>
+                            <div *ngIf="listaMonederosDisponiblesDescargar.length === 0" class="text-muted small mt-1">
+                                No hay monederos disponibles</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="0.00"
+                                    (focus)="onMontoModalFocus($event, descargarMonederoForm.get('monto'))"
+                                    (input)="onMontoModalInput($event, descargarMonederoForm.get('monto'))"
+                                    (blur)="onMontoModalBlur($event, descargarMonederoForm.get('monto'))" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <ng-container *ngIf="exigePin">
+                        <div class="col-12 col-md-6">
+                            <label class="field">
+                                <span class="field-label text-white">PIN Del Monedero <span class="field-req"
+                                        aria-hidden="true" *ngIf="exigePin">*</span></span>
+                                <app-pin-cajas formControlName="pin"></app-pin-cajas>
+                            </label>
+                        </div>
+                    </ng-container>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-arrow-down"></i><span>Retira efectivo del monedero hacia la caja. Solo
+                    se descarga el saldo en efectivo y se pide el PIN del monedero.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarDescargarMonedero()"
+                [disabled]="descargarMonederoForm.invalid || guardandoDescargarMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoDescargarMonedero"></i>
+                <i class="fas fa-arrow-down" *ngIf="!guardandoDescargarMonedero"></i>
+                <span>{{ guardandoDescargarMonedero ? 'Descargando...' : 'Descargar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Cambiar Estatus Monedero -->
 <ng-template #modalCambiarEstatus let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--cambiar-estatus">
-        <h5 class="modal-title">
-            <i class="fas fa-exchange-alt"></i>
-            <span>Cambiar estatus de monedero</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication">
-            <i class="fas fa-exchange-alt"></i>
-            <span>Cambia el estado del monedero (ej.: Activo, Extraviado, Robado, Cancelado). Indica el motivo del cambio.</span>
-        </div>
-        <form [formGroup]="cambiarEstatusForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero</span>
-                        <div class="readonly-field">
-                            {{ monederoSeleccionadoCambio?.numeroMonedero || monederoSeleccionadoCambio?.alias || '—' }}
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Nuevo estatus <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaEstatusMonederoOpciones"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idEstatusMonedero"
-                            placeholder="Seleccione estatus..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                        <div class="col-12">
-                            <label class="field">
-                                <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
-                                <div class="input-sleek">
-                                    <i class="fas fa-comment-alt"></i>
-                                    <input formControlName="motivo" class="sleek-control" type="text"
-                                        placeholder="Ej: Monedero reportado como extraviado por el cliente" />
-                                    <span class="sleek-line"></span>
-                                </div>
-                            </label>
-                        </div>
+    <div class="am am--form am--violet">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-exchange-alt"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cambiar Estatus De Monedero</h5>
+                <span class="am-desc">Marca el monedero como activo, extraviado, robado o cancelado</span>
+                <span class="am-sub" *ngIf="monederoSeleccionadoCambio?.numeroMonedero || monederoSeleccionadoCambio?.alias"><i class="fas fa-wallet"></i>{{ monederoSeleccionadoCambio?.numeroMonedero || monederoSeleccionadoCambio?.alias }}</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--estatus-monedero" (click)="guardarCambiarEstatus()" [disabled]="cambiarEstatusForm.invalid || guardandoCambiarEstatusMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoCambiarEstatusMonedero"></i>
-            <i class="fas fa-exchange-alt" *ngIf="!guardandoCambiarEstatusMonedero"></i>
-            <span>{{ guardandoCambiarEstatusMonedero ? 'Guardando...' : 'Cambiar estatus' }}</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="cambiarEstatusForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Nuevo Estatus <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="opcionesEstatusCambio" displayExpr="text" valueExpr="id"
+                                formControlName="idEstatusMonedero" placeholder="Seleccione estatus..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-ico dx-ico--estatus">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Motivo <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-comment-alt"></i>
+                                <input formControlName="motivo" class="sleek-control" type="text"
+                                    placeholder="Ej: Monedero reportado como extraviado por el cliente" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-exchange-alt"></i><span>Cambia el estado del monedero (ej.: Activo,
+                    Extraviado, Robado, Cancelado). Indica el motivo del cambio.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarCambiarEstatus()"
+                [disabled]="cambiarEstatusForm.invalid || guardandoCambiarEstatusMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoCambiarEstatusMonedero"></i>
+                <i class="fas fa-exchange-alt" *ngIf="!guardandoCambiarEstatusMonedero"></i>
+                <span>{{ guardandoCambiarEstatusMonedero ? 'Guardando...' : 'Cambiar Estatus' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Historial Movimientos Monedero -->
 <ng-template #modalHistorialMonedero let-modal>
-    <div class="modal-header modal-header-info modal-header-info--morado">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-history"></i>
-                <span>Historial de Movimientos</span>
-            </h5>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="header-badge">{{ historialData.length }} movimiento{{ historialData.length !== 1 ? 's' : '' }}</span>
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarHistorialMonedero()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-body-historial">
-        <div class="modal-afiliado-nombre-autoexclusion" *ngIf="monederoSeleccionadoHistorial">
-            {{ monederoSeleccionadoHistorial.numeroMonedero || monederoSeleccionadoHistorial.alias || 'Monedero' }}
-        </div>
-        <div *ngIf="historialData.length === 0" class="empty-state">
-            <div class="empty-icon">
-                <i class="fas fa-inbox"></i>
-            </div>
-            <div class="empty-text">No hay movimientos registrados para este monedero.</div>
-        </div>
-        <div *ngIf="historialData.length > 0" class="movimientos-list">
-            <div class="movimiento-item" *ngFor="let m of historialData">
-                <div class="movimiento-icon" [ngClass]="getIconoMovimientoItem(m).class">
-                    <i class="fas" [ngClass]="getIconoMovimientoItem(m).icon"></i>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-history"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Historial De Movimientos</h5>
+                    <span class="am-desc">Cargas, descargas y ajustes registrados en el monedero</span>
+                    <span class="am-sub" *ngIf="monederoSeleccionadoHistorial?.numeroMonedero || monederoSeleccionadoHistorial?.alias"><i class="fas fa-wallet"></i>{{ monederoSeleccionadoHistorial?.numeroMonedero || monederoSeleccionadoHistorial?.alias }}</span>
                 </div>
-                <div class="movimiento-content">
-                    <div class="movimiento-tipo">{{ etiquetaTipoMovimientoHistorial(m) }}</div>
-                    <div class="movimiento-concepto" *ngIf="m.concepto">{{ m.concepto }}</div>
-                    <div class="movimiento-meta">
-                        <span class="movimiento-fecha" *ngIf="m.fechaMovimiento">
-                            <i class="fas fa-clock"></i>
-                            {{ formatearFechaHoraMovimientoHistorial(m.fechaMovimiento) }}
-                        </span>
-                        <span class="movimiento-usuario" *ngIf="m.contextoOperacion?.nombre">
-                            <i class="fas fa-cash-register"></i>
-                            {{ m.contextoOperacion.nombre }}
-                        </span>
-                        <span class="movimiento-referencia" *ngIf="m.referencia">
-                            <i class="fas fa-link"></i>
-                            {{ m.referencia }}
-                        </span>
+                <span class="am-chip"><i class="fas fa-list"></i>{{ historialData.length }} movimiento{{
+                    historialData.length !== 1 ? 's' : '' }}</span>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarHistorialMonedero()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+            <div *ngIf="historialData.length === 0" class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <div class="empty-text">No hay movimientos registrados para este monedero.</div>
+            </div>
+            <div *ngIf="historialData.length > 0" class="movimientos-list">
+                <div class="movimiento-item" *ngFor="let m of historialData">
+                    <div class="movimiento-icon" [ngClass]="getIconoMovimientoItem(m).class">
+                        <i class="fas" [ngClass]="getIconoMovimientoItem(m).icon"></i>
                     </div>
+                    <div class="movimiento-content">
+                        <div class="movimiento-tipo">{{ etiquetaTipoMovimientoHistorial(m) }}</div>
+                        <div class="movimiento-concepto" *ngIf="m.concepto">{{ m.concepto }}</div>
+                        <div class="movimiento-meta">
+                            <span class="movimiento-fecha" *ngIf="m.fechaMovimiento">
+                                <i class="fas fa-clock"></i>
+                                {{ formatearFechaHoraMovimientoHistorial(m.fechaMovimiento) }}
+                            </span>
+                            <span class="movimiento-usuario" *ngIf="m.contextoOperacion?.nombre">
+                                <i class="fas fa-cash-register"></i>
+                                {{ m.contextoOperacion.nombre }}
+                            </span>
+                            <span class="movimiento-referencia" *ngIf="m.referencia">
+                                <i class="fas fa-link"></i>
+                                {{ m.referencia }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="movimiento-monto" [style.color]="(m.monto || 0) < 0 ? '#f46a6a' : '#34c38f'">{{
+                        formatearMoneda(m.monto) }}</div>
                 </div>
-                <div class="movimiento-monto" [style.color]="(m.monto || 0) < 0 ? '#f46a6a' : '#34c38f'">{{ formatearMoneda(m.monto) }}</div>
             </div>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarHistorialMonedero()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarHistorialMonedero()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Ajuste Saldo Monedero -->
 <ng-template #modalAjusteMonedero let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--ajuste">
-        <h5 class="modal-title">
-            <i class="fas fa-balance-scale"></i>
-            <span>Ajustar saldo de monedero</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--info">
-            <i class="fas fa-info-circle"></i>
-            <span>Ajuste manual de saldo (solo Gerente). Requiere motivo del catálogo y justificación. Arriba del tope se pide una segunda autorización.</span>
-        </div>
-        <form [formGroup]="ajusteMonederoForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMonederosDisponiblesAjuste"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idMonedero"
-                            placeholder="Selecciona un monedero..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Tipo de ajuste <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="[{ id: 'positivo', text: 'Agregar' }, { id: 'negativo', text: 'Quitar' }]"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="tipoAjuste"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Tipo de saldo <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaTipoSaldoAjuste"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idTipoSaldo"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"
-                                (focus)="onMontoModalFocus($event, ajusteMonederoForm.get('monto'))"
-                                (input)="onMontoModalInput($event, ajusteMonederoForm.get('monto'))"
-                                (blur)="onMontoModalBlur($event, ajusteMonederoForm.get('monto'))" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMotivosAjuste"
-                            displayExpr="nombre"
-                            valueExpr="codigo"
-                            formControlName="motivo"
-                            placeholder="Selecciona el motivo..."
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Justificación <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-comment-alt"></i>
-                            <input formControlName="justificacion" class="sleek-control" type="text"
-                                placeholder="Ej: Corrección de error en carga manual - Ticket #12345" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <ng-container *ngIf="requiereAutorizacionAjuste">
-                    <div class="col-12">
-                        <div class="form-indication form-indication--warning">
-                            <i class="fas fa-user-shield"></i>
-                            <span>El ajuste supera el tope. <strong>Otro</strong> Gerente o Administrador debe autorizarlo aquí mismo.</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="field">
-                            <span class="field-label text-white">Usuario que Autoriza <span class="field-req" aria-hidden="true">*</span></span>
-                            <div class="input-sleek">
-                                <i class="fas fa-user-check"></i>
-                                <input formControlName="autUserName" class="sleek-control" type="text" autocomplete="off" placeholder="correo@dominio.com" />
-                                <span class="sleek-line"></span>
-                            </div>
-                        </label>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="field">
-                            <span class="field-label text-white">Contraseña de quien Autoriza <span class="field-req" aria-hidden="true">*</span></span>
-                            <div class="input-sleek">
-                                <i class="fas fa-lock"></i>
-                                <input formControlName="autPassword" class="sleek-control" type="password" autocomplete="off" placeholder="••••••••" />
-                                <span class="sleek-line"></span>
-                            </div>
-                        </label>
-                    </div>
-                    <div class="col-12 col-md-6" *ngIf="requiereCodigoAutorizacion">
-                        <label class="field">
-                            <span class="field-label text-white">Código de su App <span class="field-req" aria-hidden="true">*</span></span>
-                            <div class="input-sleek">
-                                <i class="fas fa-shield-alt"></i>
-                                <input formControlName="autCodigo" class="sleek-control" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" />
-                                <span class="sleek-line"></span>
-                            </div>
-                        </label>
-                    </div>
-                </ng-container>
+    <div class="am am--form am--gold">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-balance-scale"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Ajustar Saldo De Monedero</h5>
+                <span class="am-desc">Ajuste manual de saldo con motivo y justificación</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--ajuste-monedero" (click)="guardarAjusteMonedero()" [disabled]="ajusteMonederoForm.invalid || guardandoAjusteMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoAjusteMonedero"></i>
-            <i class="fas fa-balance-scale" *ngIf="!guardandoAjusteMonedero"></i>
-            <span>{{ guardandoAjusteMonedero ? 'Ajustando...' : 'Ajustar' }}</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="ajusteMonederoForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Monedero <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMonederosDisponiblesAjuste" displayExpr="text"
+                                valueExpr="id" formControlName="idMonedero" placeholder="Selecciona un monedero..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-ico dx-ico--monedero">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Tipo De Ajuste <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box
+                                [dataSource]="[{ id: 'positivo', text: 'Agregar' }, { id: 'negativo', text: 'Quitar' }]"
+                                displayExpr="text" valueExpr="id" formControlName="tipoAjuste"
+                                class="dx-select-box-custom dx-ico dx-ico--ajuste">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Tipo De Saldo <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaTipoSaldoAjuste" displayExpr="text" valueExpr="id"
+                                formControlName="idTipoSaldo" class="dx-select-box-custom dx-ico dx-ico--saldo">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="0.00"
+                                    (focus)="onMontoModalFocus($event, ajusteMonederoForm.get('monto'))"
+                                    (input)="onMontoModalInput($event, ajusteMonederoForm.get('monto'))"
+                                    (blur)="onMontoModalBlur($event, ajusteMonederoForm.get('monto'))" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Motivo <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMotivosAjuste" displayExpr="nombre" valueExpr="codigo"
+                                formControlName="motivo" placeholder="Selecciona el motivo..."
+                                class="dx-select-box-custom dx-ico dx-ico--motivo">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Justificación <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-comment-alt"></i>
+                                <input formControlName="justificacion" class="sleek-control" type="text"
+                                    placeholder="Ej: Corrección de error en carga manual - Ticket #12345" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <ng-container *ngIf="requiereAutorizacionAjuste">
+                        <div class="col-12">
+                            <div class="form-indication form-indication--warning">
+                                <i class="fas fa-user-shield"></i>
+                                <span>El ajuste supera el tope. <strong>Otro</strong> Gerente o Administrador debe
+                                    autorizarlo aquí mismo.</span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="field">
+                                <span class="field-label text-white">Usuario Que Autoriza <span class="field-req"
+                                        aria-hidden="true">*</span></span>
+                                <div class="input-sleek">
+                                    <i class="fas fa-user-check"></i>
+                                    <input formControlName="autUserName" class="sleek-control" type="text"
+                                        autocomplete="off" placeholder="correo@dominio.com" />
+                                    <span class="sleek-line"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="field">
+                                <span class="field-label text-white">Contraseña De Quien Autoriza <span
+                                        class="field-req" aria-hidden="true">*</span></span>
+                                <div class="input-sleek">
+                                    <i class="fas fa-lock"></i>
+                                    <input formControlName="autPassword" class="sleek-control" type="password"
+                                        autocomplete="off" placeholder="••••••••" />
+                                    <span class="sleek-line"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-6" *ngIf="requiereCodigoAutorizacion">
+                            <label class="field">
+                                <span class="field-label text-white">Código De Su App <span class="field-req"
+                                        aria-hidden="true">*</span></span>
+                                <div class="input-sleek">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <input formControlName="autCodigo" class="sleek-control" type="text"
+                                        inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" />
+                                    <span class="sleek-line"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </ng-container>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-info-circle"></i><span>Ajuste manual de saldo (solo Gerente). Requiere
+                    motivo del catálogo y justificación. Arriba del tope se pide una segunda autorización.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarAjusteMonedero()"
+                [disabled]="ajusteMonederoForm.invalid || guardandoAjusteMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoAjusteMonedero"></i>
+                <i class="fas fa-balance-scale" *ngIf="!guardandoAjusteMonedero"></i>
+                <span>{{ guardandoAjusteMonedero ? 'Ajustando...' : 'Ajustar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Reemplazar Monedero -->
 <ng-template #modalReemplazarMonedero let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--reemplazar">
-        <h5 class="modal-title">
-            <i class="fas fa-sync-alt"></i>
-            <span>Reemplazar monedero</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication form-indication--warning">
-            <i class="fas fa-sync-alt"></i>
-            <span>Reemplaza un monedero por uno nuevo (ej: extraviado). Se transfieren saldos y promociones activas. El monedero anterior queda marcado como REEMPLAZADO.</span>
-        </div>
-        <form [formGroup]="reemplazarMonederoForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero a reemplazar</span>
-                        <div class="readonly-field">
-                            {{ monederoSeleccionadoReemplazar?.numeroMonedero || monederoSeleccionadoReemplazar?.alias || '—' }}
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Número monedero nuevo <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-wallet"></i>
-                            <input formControlName="numeroMonederoNuevo" class="sleek-control" type="text"
-                                placeholder="Ej: RFID-NEW-001234" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-comment-alt"></i>
-                            <input formControlName="motivo" class="sleek-control" type="text"
-                                placeholder="Ej: Monedero extraviado, se reemplaza por uno nuevo" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <ng-container *ngIf="exigePin">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">PIN del Monedero Anterior <span class="field-req" aria-hidden="true" *ngIf="exigePin">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-key"></i>
-                            <input formControlName="pinActual" class="sleek-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off"
-                                placeholder="4 a 6 dígitos" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                </ng-container>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">PIN Nuevo (Opcional: si no, se conserva)</span>
-                        <div class="input-sleek">
-                            <i class="fas fa-key"></i>
-                            <input formControlName="pinNuevo" class="sleek-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off"
-                                placeholder="4 a 6 dígitos" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-12">
-                    <div class="reemplazar-transfer-highlight" role="group" aria-labelledby="lbl-transferir-saldo-reemplazo">
-                        <span class="reemplazar-transfer-pill"><i class="fas fa-eye"></i>Lee con atención</span>
-                        <label class="reemplazar-transfer-check" for="transferSaldoReemplazoMonedero" id="lbl-transferir-saldo-reemplazo">
-                            <input type="checkbox" formControlName="transferirSaldo" class="reemplazar-transfer-check__input" id="transferSaldoReemplazoMonedero" />
-                            <span class="reemplazar-transfer-check__box" aria-hidden="true"></span>
-                            <span class="reemplazar-transfer-check__copy">
-                                <span class="reemplazar-transfer-check__lead">Se transfiere todo el saldo al monedero nuevo</span>
-                                <span class="reemplazar-transfer-check__detail">El reemplazo siempre mueve <strong>efectivo</strong>, saldo <strong>promocional</strong> y <strong>puntos</strong>.</span>
-                            </span>
-                        </label>
+    <div class="am am--form am--blue">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-sync-alt"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Reemplazar Monedero</h5>
+                <span class="am-desc">Pasa saldos y promociones a un monedero nuevo</span>
+                <span class="am-sub" *ngIf="monederoSeleccionadoReemplazar?.numeroMonedero || monederoSeleccionadoReemplazar?.alias"><i class="fas fa-wallet"></i>{{ monederoSeleccionadoReemplazar?.numeroMonedero || monederoSeleccionadoReemplazar?.alias }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="reemplazarMonederoForm" class="rz">
+                <!-- Flujo: anterior → nuevo -->
+                <div class="rz-flujo">
+                    <div class="rz-tarjeta rz-tarjeta--vieja">
+                        <span class="rz-tarjeta-tag">Anterior</span>
+                        <span class="rz-chip"></span>
+                        <b>{{ monederoSeleccionadoReemplazar?.numeroMonedero || monederoSeleccionadoReemplazar?.alias || '—' }}</b>
+                        <small><i class="fas fa-ban"></i>Quedará Reemplazado</small>
+                    </div>
+                    <div class="rz-flecha" aria-hidden="true">
+                        <span class="rz-flecha-linea"><i></i><i></i><i></i></span>
+                        <span class="rz-flecha-ico"><i class="fas fa-sync-alt"></i></span>
+                    </div>
+                    <div class="rz-tarjeta rz-tarjeta--nueva" [class.rz-tarjeta--lista]="reemplazarMonederoForm.get('numeroMonederoNuevo')?.value">
+                        <span class="rz-tarjeta-tag">Nuevo</span>
+                        <span class="rz-chip"></span>
+                        <b>{{ reemplazarMonederoForm.get('numeroMonederoNuevo')?.value || 'Captura el número' }}</b>
+                        <small><i class="fas fa-check"></i>Recibe Todo El Saldo</small>
                     </div>
                 </div>
-            </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--reemplazar-monedero" (click)="guardarReemplazarMonedero()" [disabled]="reemplazarMonederoForm.invalid || guardandoReemplazarMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoReemplazarMonedero"></i>
-            <i class="fas fa-sync-alt" *ngIf="!guardandoReemplazarMonedero"></i>
-            <span>{{ guardandoReemplazarMonedero ? 'Reemplazando...' : 'Reemplazar' }}</span>
-        </button>
+
+                <!-- Lo que se mueve -->
+                <div class="rz-mueve">
+                    <span class="rz-mueve-tit"><i class="fas fa-exchange-alt"></i>Se Pasa Al Monedero Nuevo</span>
+                    <div class="rz-mueve-items">
+                        <span class="rz-item rz-item--efe"><i class="fas fa-money-bill-wave"></i>Efectivo</span>
+                        <span class="rz-item rz-item--pro"><i class="fas fa-gift"></i>Promocional</span>
+                        <span class="rz-item rz-item--pts"><i class="fas fa-star"></i>Puntos</span>
+                        <span class="rz-item rz-item--promo"><i class="fas fa-tags"></i>Promociones Activas</span>
+                    </div>
+                    <p class="rz-auto"><i class="fas fa-info-circle"></i>Todo el saldo pasa automáticamente al monedero nuevo.</p>
+                </div>
+
+                <!-- Datos del monedero nuevo -->
+                <section class="rz-sec">
+                    <h6 class="rz-sec-tit"><span>1</span>Monedero Nuevo</h6>
+                    <div class="row g-3">
+                        <div class="col-12" [class.col-md-6]="true">
+                            <label class="field">
+                                <span class="field-label text-white">Número Monedero Nuevo <span class="field-req" aria-hidden="true">*</span></span>
+                                <div class="input-sleek">
+                                    <i class="fas fa-wallet"></i>
+                                    <input formControlName="numeroMonederoNuevo" class="sleek-control" type="text"
+                                        placeholder="Ej: RFID-NEW-001234" />
+                                    <span class="sleek-line"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="field">
+                                <span class="field-label text-white">PIN Nuevo <small class="rz-opc">Opcional: si no, se conserva</small></span>
+                                <app-pin-cajas formControlName="pinNuevo"></app-pin-cajas>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Autorización -->
+                <section class="rz-sec">
+                    <h6 class="rz-sec-tit"><span>2</span>Autorización</h6>
+                    <div class="row g-3">
+                        <div class="col-12" [class.col-md-6]="exigePin">
+                            <label class="field">
+                                <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                                <div class="input-sleek">
+                                    <i class="fas fa-comment-alt"></i>
+                                    <input formControlName="motivo" class="sleek-control" type="text"
+                                        placeholder="Ej: Monedero extraviado" />
+                                    <span class="sleek-line"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-6" *ngIf="exigePin">
+                            <label class="field">
+                                <span class="field-label text-white">PIN Del Monedero Anterior <span class="field-req" aria-hidden="true">*</span></span>
+                                <app-pin-cajas formControlName="pinActual"></app-pin-cajas>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </form>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarReemplazarMonedero()"
+                [disabled]="reemplazarMonederoForm.invalid || guardandoReemplazarMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoReemplazarMonedero"></i>
+                <i class="fas fa-sync-alt" *ngIf="!guardandoReemplazarMonedero"></i>
+                <span>{{ guardandoReemplazarMonedero ? 'Reemplazando...' : 'Reemplazar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Consultar Saldo -->
 <ng-template #modalConsultarSaldo let-modal>
-    <div class="modal-header modal-header-info modal-header-info--morado">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-search-dollar"></i>
-                <span>Consultar Saldo de Monedero</span>
-            </h5>
+    <div class="am am--info am--emerald">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-search-dollar"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Consultar Saldo De Monedero</h5>
+                    <span class="am-desc">Saldos, datos del monedero y promociones activas</span>
+                    <span class="am-sub" *ngIf="saldoData?.monedero?.numero"><i class="fas fa-wallet"></i>{{ saldoData?.monedero?.numero }}</span>
+                </div>
+
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+            <div *ngIf="cargandoConsultaSaldoFila" class="saldo-consulta-fila-loading text-center py-5 px-3">
+                <i class="fas fa-spinner fa-spin fa-2x saldo-consulta-fila-loading__icon mb-3" aria-hidden="true"></i>
+                <p class="text-white-50 mb-0">Consultando saldo del monedero…</p>
+            </div>
+            <div *ngIf="!saldoData && !cargandoConsultaSaldoFila">
+                <div class="form-indication form-indication--info">
+                    <i class="fas fa-search-dollar"></i>
+                    <span>Consulta el saldo disponible (efectivo, promocional, puntos) y los datos del monedero
+                        seleccionándolo del listado.</span>
+                </div>
+                <form [formGroup]="consultarSaldoForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="field">
+                                <span class="field-label text-white">Monedero <span class="field-req"
+                                        aria-hidden="true">*</span></span>
+                                <dx-select-box [dataSource]="listaMonederosConsultaSaldo" displayExpr="text"
+                                    valueExpr="numeroMonedero" formControlName="numero"
+                                    placeholder="Selecciona un monedero..." [disabled]="cargandoMonederosConsultaSaldo"
+                                    searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                    [searchExpr]="['text', 'numeroMonedero']"
+                                    class="dx-select-box-custom dx-ico dx-ico--monedero">
+                                </dx-select-box>
+                                <span
+                                    class="consulta-saldo-cargando small text-white-50 mt-1 d-inline-flex align-items-center gap-2"
+                                    *ngIf="cargandoMonederosConsultaSaldo">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Cargando monederos…
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div *ngIf="saldoData" class="ar ar--saldo">
+                <!-- Perfil del monedero -->
+                <aside class="ar-side">
+                    <div class="ar-avatar">
+                        <span class="ar-avatar-ring"></span>
+                        <span class="ar-avatar-core">{{ inicialesSaldo(saldoData.afiliado?.nombre) }}</span>
+                        <span class="ar-avatar-dot"
+                            [class.ar-avatar-dot--ok]="saldoData.monedero?.estatus === 'Activo'"></span>
+                    </div>
+                    <h3 class="ar-name">{{ saldoData.afiliado?.nombre || 'Sin registro' }}</h3>
+                    <span class="am-status" [class.am-status--ok]="saldoData.monedero?.estatus === 'Activo'">
+                        <span class="am-status-dot"></span>{{ saldoData.monedero?.estatus || 'Sin registro' }}
+                    </span>
+                    <div class="mw-card mw-card--mini">
+                        <div class="mw-card-top">
+                            <span class="mw-card-chip"></span>
+                            <span class="mw-card-star" *ngIf="saldoData.monedero?.esPrincipal"><i
+                                    class="fas fa-star"></i>Principal</span>
+                        </div>
+                        <span class="mw-card-num">{{ saldoData.monedero?.numero || 'Sin registro' }}</span>
+                    </div>
+                    <div class="ar-mini">
+                        <div><b>{{ saldoData.saldos?.puntos?.toLocaleString('es-MX') || '0' }}</b><span>Puntos</span>
+                        </div>
+                        <div><b>{{ saldoData.promocionesActivas?.length || 0 }}</b><span>Promociones</span></div>
+                    </div>
+                </aside>
+
+                <div class="ar-main">
+                    <!-- Total jugable + composición -->
+                    <section class="ar-balance" *ngIf="saldoData.saldos">
+                        <div class="ar-donut" [style.background]="donaSaldo()">
+                            <div class="ar-donut-hole">
+                                <span>Efectivo</span>
+                                <b>{{ pctEfectivoSaldo() }}%</b>
+                            </div>
+                        </div>
+                        <div class="ar-balance-txt">
+                            <span class="ar-kicker"><i class="fas fa-gamepad"></i>Total Jugable</span>
+                            <strong class="ar-big">{{ formatearMoneda(saldoData.saldos?.totalJugable) }}</strong>
+                            <div class="ar-legend">
+                                <div class="ar-legend-row"><i class="ar-sw ar-sw--efe"></i><span>Efectivo</span><b>{{
+                                        formatearMoneda(saldoData.saldos?.efectivo) }}</b></div>
+                                <div class="ar-legend-row"><i class="ar-sw ar-sw--pro"></i><span>Promocional</span><b>{{
+                                        formatearMoneda(saldoData.saldos?.promocional) }}</b></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="ar-neto" *ngIf="saldoData.saldos">
+                        <span class="ar-neto-ico"><i class="fas fa-exchange-alt"></i></span>
+                        <div>
+                            <span>Redimible (se puede retirar)</span>
+                            <b>{{ formatearMoneda(saldoData.saldos?.redimible) }}</b>
+                        </div>
+                    </div>
+
+                    <!-- Promociones activas -->
+                    <h4 class="am-sec"><i class="fas fa-tags"></i>Promociones Activas</h4>
+                    <div class="ar-promos-act" *ngIf="saldoData.promocionesActivas?.length; else sinPromosSaldo">
+                        <article class="ar-pa" *ngFor="let promocion of saldoData.promocionesActivas">
+                            <div class="ar-pa-head">
+                                <span class="ar-pa-ico"><i class="fas fa-percentage"></i></span>
+                                <b>{{ promocion.nombre }}</b>
+                                <span class="ar-pa-pct">{{ promocion.porcentajeCompletado || 0 }}%</span>
+                            </div>
+                            <div class="ar-bar-track"><span class="ar-bar-fill ar-bar-fill--a"
+                                    [style.width.%]="promocion.porcentajeCompletado || 0"></span></div>
+                            <div class="ar-pa-datos">
+                                <div><span>Monto Del Bono</span><b>{{ formatearMoneda(promocion.montoBono) }}</b></div>
+                                <div><span>Rollover</span><b>{{ formatearMoneda(promocion.rolloverAcumulado) }} / {{
+                                        formatearMoneda(promocion.rolloverRequerido) }}</b></div>
+                                <div><span>Vence</span><b>{{ formatearFechaHoraCompleta(promocion.fechaVencimiento)
+                                        }}</b></div>
+                            </div>
+                        </article>
+                    </div>
+                    <ng-template #sinPromosSaldo>
+                        <div class="am-empty am-empty--mini">
+                            <span><i class="fas fa-inbox"></i></span>
+                            <p>No hay promociones activas para este monedero</p>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-                <i class="fas fa-times"></i>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="onPieIzquierdoModalConsultarSaldo()">
+                <i class="fas" [ngClass]="iconoPieIzquierdoConsultarSaldo()" aria-hidden="true"></i>
+                <span>{{ etiquetaPieIzquierdoConsultarSaldo() }}</span>
             </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body modal-body-resumen">
-        <div *ngIf="cargandoConsultaSaldoFila" class="saldo-consulta-fila-loading text-center py-5 px-3">
-            <i class="fas fa-spinner fa-spin fa-2x saldo-consulta-fila-loading__icon mb-3" aria-hidden="true"></i>
-            <p class="text-white-50 mb-0">Consultando saldo del monedero…</p>
-        </div>
-        <div *ngIf="!saldoData && !cargandoConsultaSaldoFila">
-            <div class="form-indication form-indication--info">
-                <i class="fas fa-search-dollar"></i>
-                <span>Consulta el saldo disponible (efectivo, promocional, puntos) y los datos del monedero seleccionándolo del listado.</span>
-            </div>
-            <form [formGroup]="consultarSaldoForm">
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="field">
-                            <span class="field-label text-white">Monedero <span class="field-req" aria-hidden="true">*</span></span>
-                            <dx-select-box
-                                [dataSource]="listaMonederosConsultaSaldo"
-                                displayExpr="text"
-                                valueExpr="numeroMonedero"
-                                formControlName="numero"
-                                placeholder="Selecciona un monedero..."
-                                [disabled]="cargandoMonederosConsultaSaldo"
-                                searchEnabled="true"
-                                searchMode="contains"
-                                [showClearButton]="true"
-                                [searchExpr]="['text', 'numeroMonedero']"
-                                class="dx-select-box-custom">
-                            </dx-select-box>
-                            <span class="consulta-saldo-cargando small text-white-50 mt-1 d-inline-flex align-items-center gap-2" *ngIf="cargandoMonederosConsultaSaldo">
-                                <i class="fas fa-spinner fa-spin"></i>
-                                Cargando monederos…
-                            </span>
-                        </label>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Vista de resultados -->
-        <div *ngIf="saldoData" class="saldo-result-content saldo-consultar-resultados">
-            <!-- Información del Monedero -->
-            <div class="saldo-section">
-                <h5 class="saldo-section-title">
-                    <i class="fas fa-wallet"></i>
-                    <span>Información del Monedero</span>
-                </h5>
-                <div class="saldo-info-grid">
-                    <div class="saldo-info-item">
-                        <div class="saldo-info-label">Número</div>
-                        <div class="saldo-info-value">{{ saldoData.monedero?.numero || 'Sin registro' }}</div>
-                    </div>
-                    <div class="saldo-info-item">
-                        <div class="saldo-info-label">Estatus</div>
-                        <div class="saldo-info-value">
-                            <span class="estatus-badge" [ngClass]="saldoData.monedero?.estatus === 'Activo' ? 'estatus-activo-badge' : 'estatus-inactivo-badge'">
-                                {{ saldoData.monedero?.estatus || 'Sin registro' }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="saldo-info-item">
-                        <div class="saldo-info-label">Principal</div>
-                        <div class="saldo-info-value">
-                            <span class="estatus-badge" [ngClass]="saldoData.monedero?.esPrincipal ? 'estatus-activo-badge' : 'estatus-inactivo-badge'">
-                                {{ saldoData.monedero?.esPrincipal ? 'Sí' : 'No' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Información del Afiliado -->
-            <div class="saldo-section" *ngIf="saldoData.afiliado">
-                <h5 class="saldo-section-title">
-                    <i class="fas fa-user"></i>
-                    <span>Información del Afiliado</span>
-                </h5>
-                <div class="saldo-info-grid">
-                    <div class="saldo-info-item">
-                        <div class="saldo-info-label">Nombre</div>
-                        <div class="saldo-info-value">{{ saldoData.afiliado?.nombre || 'Sin registro' }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Saldos -->
-            <div class="saldo-section" *ngIf="saldoData.saldos">
-                <h5 class="saldo-section-title">
-                    <i class="fas fa-coins"></i>
-                    <span>Saldos</span>
-                </h5>
-                <div class="saldo-cards-grid">
-                    <div class="saldo-card saldo-card-efectivo">
-                        <div class="saldo-card-icon">
-                            <i class="fas fa-dollar-sign"></i>
-                        </div>
-                        <div class="saldo-card-content">
-                            <div class="saldo-card-label">Efectivo</div>
-                            <div class="saldo-card-value">{{ formatearMoneda(saldoData.saldos?.efectivo) }}</div>
-                        </div>
-                    </div>
-                    <div class="saldo-card saldo-card-promocional">
-                        <div class="saldo-card-icon">
-                            <i class="fas fa-gift"></i>
-                        </div>
-                        <div class="saldo-card-content">
-                            <div class="saldo-card-label">Promocional</div>
-                            <div class="saldo-card-value">{{ formatearMoneda(saldoData.saldos?.promocional) }}</div>
-                        </div>
-                    </div>
-                    <div class="saldo-card saldo-card-puntos">
-                        <div class="saldo-card-icon">
-                            <i class="fas fa-star"></i>
-                        </div>
-                        <div class="saldo-card-content">
-                            <div class="saldo-card-label">Puntos</div>
-                            <div class="saldo-card-value">{{ saldoData.saldos?.puntos?.toLocaleString('es-MX') || '0' }}</div>
-                        </div>
-                    </div>
-                    <div class="saldo-card saldo-card-total">
-                        <div class="saldo-card-icon">
-                            <i class="fas fa-gamepad"></i>
-                        </div>
-                        <div class="saldo-card-content">
-                            <div class="saldo-card-label">Total Jugable</div>
-                            <div class="saldo-card-value">{{ formatearMoneda(saldoData.saldos?.totalJugable) }}</div>
-                        </div>
-                    </div>
-                    <div class="saldo-card saldo-card-redimible">
-                        <div class="saldo-card-icon">
-                            <i class="fas fa-exchange-alt"></i>
-                        </div>
-                        <div class="saldo-card-content">
-                            <div class="saldo-card-label">Redimible</div>
-                            <div class="saldo-card-value">{{ formatearMoneda(saldoData.saldos?.redimible) }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Promociones Activas -->
-            <div class="saldo-section" *ngIf="saldoData.promocionesActivas && saldoData.promocionesActivas.length > 0">
-                <h5 class="saldo-section-title">
-                    <i class="fas fa-tags"></i>
-                    <span>Promociones Activas</span>
-                </h5>
-                <div class="promociones-list">
-                    <div class="promocion-item" *ngFor="let promocion of saldoData.promocionesActivas">
-                        <div class="promocion-header">
-                            <div class="promocion-icon">
-                                <i class="fas fa-percentage"></i>
-                            </div>
-                            <div class="promocion-title">{{ promocion.nombre }}</div>
-                        </div>
-                        <div class="promocion-body">
-                            <div class="promocion-info-row">
-                                <span class="promocion-label">Monto del Bono:</span>
-                                <span class="promocion-value">{{ formatearMoneda(promocion.montoBono) }}</span>
-                            </div>
-                            <div class="promocion-info-row">
-                                <span class="promocion-label">Rollover Requerido:</span>
-                                <span class="promocion-value">{{ formatearMoneda(promocion.rolloverRequerido) }}</span>
-                            </div>
-                            <div class="promocion-info-row">
-                                <span class="promocion-label">Rollover Acumulado:</span>
-                                <span class="promocion-value">{{ formatearMoneda(promocion.rolloverAcumulado) }}</span>
-                            </div>
-                            <div class="promocion-progress">
-                                <div class="promocion-progress-label">
-                                    <span>Progreso: {{ promocion.porcentajeCompletado || 0 }}%</span>
-                                </div>
-                                <div class="promocion-progress-bar">
-                                    <div class="promocion-progress-fill" [style.width.%]="promocion.porcentajeCompletado || 0"></div>
-                                </div>
-                            </div>
-                            <div class="promocion-info-row">
-                                <span class="promocion-label">Fecha de Vencimiento:</span>
-                                <span class="promocion-value">{{ formatearFechaHoraCompleta(promocion.fechaVencimiento) }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mensaje si no hay promociones -->
-            <div class="saldo-section" *ngIf="saldoData.promocionesActivas && saldoData.promocionesActivas.length === 0">
-                <div class="empty-promociones">
-                    <i class="fas fa-inbox"></i>
-                    <p>No hay promociones activas para este monedero</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="onPieIzquierdoModalConsultarSaldo()">
-            <i class="fas" [ngClass]="iconoPieIzquierdoConsultarSaldo()" aria-hidden="true"></i>
-            <span>{{ etiquetaPieIzquierdoConsultarSaldo() }}</span>
-        </button>
-        <button *ngIf="!saldoData && !cargandoConsultaSaldoFila" type="button" class="btn-alt btn-alt--consultar" (click)="buscarSaldo()" [disabled]="consultarSaldoForm.invalid || consultandoSaldo || cargandoMonederosConsultaSaldo">
-            <i class="fas fa-spinner fa-spin" *ngIf="consultandoSaldo"></i>
-            <i class="fas fa-search" *ngIf="!consultandoSaldo"></i>
-            <span>{{ consultandoSaldo ? 'Consultando...' : 'Consultar' }}</span>
-        </button>
+            <button *ngIf="!saldoData && !cargandoConsultaSaldoFila" type="button" class="am-btn am-btn--main"
+                (click)="buscarSaldo()"
+                [disabled]="consultarSaldoForm.invalid || consultandoSaldo || cargandoMonederosConsultaSaldo">
+                <i class="fas fa-spinner fa-spin" *ngIf="consultandoSaldo"></i>
+                <i class="fas fa-search" *ngIf="!consultandoSaldo"></i>
+                <span>{{ consultandoSaldo ? 'Consultando...' : 'Consultar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Traspasar Saldo -->
 <ng-template #modalTraspaso let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--traspaso">
-        <h5 class="modal-title">
-            <i class="fas fa-exchange-alt"></i>
-            <span>Traspasar Saldo entre Monederos</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="form-indication">
-            <i class="fas fa-exchange-alt"></i>
-            <span>Traspasa saldo EFECTIVO entre dos monederos del mismo afiliado desde una caja.</span>
-        </div>
-        <form [formGroup]="traspasoMonederoForm">
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Afiliado <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaAfiliadosTraspaso"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idAfiliado"
-                            placeholder="Selecciona un afiliado..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            (onValueChanged)="onAfiliadoChangeTraspaso($event)"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaCajasTraspaso"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idTurnoCaja"
-                            placeholder="Selecciona una caja..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-turno">
-                        </dx-select-box>
-                        <div *ngIf="listaCajasTraspaso.length === 0" class="text-muted small mt-1">No hay cajas con turno activo disponibles</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero Origen <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMonederosTraspaso"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idMonederoOrigen"
-                            placeholder="Monedero de origen..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-monedero">
-                        </dx-select-box>
-                        <div *ngIf="listaMonederosTraspaso.length === 0 && traspasoMonederoForm.get('idAfiliado')?.value" class="text-muted small mt-1">No hay monederos para este afiliado</div>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monedero Destino <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaMonederosTraspaso"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idMonederoDestino"
-                            placeholder="Monedero de destino..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            class="dx-select-box-custom dx-select-box-monedero">
-                        </dx-select-box>
-                    </label>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-dollar-sign"></i>
-                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"
-                                (focus)="onMontoModalFocus($event, traspasoMonederoForm.get('monto'))"
-                                (input)="onMontoModalInput($event, traspasoMonederoForm.get('monto'))"
-                                (blur)="onMontoModalBlur($event, traspasoMonederoForm.get('monto'))" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                <ng-container *ngIf="exigePin">
-                <div class="col-12 col-md-6">
-                    <label class="field">
-                        <span class="field-label text-white">PIN del Monedero Origen <span class="field-req" aria-hidden="true" *ngIf="exigePin">*</span></span>
-                        <div class="input-sleek">
-                            <i class="fas fa-key"></i>
-                            <input formControlName="pin" class="sleek-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off"
-                                placeholder="4 a 6 dígitos" />
-                            <span class="sleek-line"></span>
-                        </div>
-                    </label>
-                </div>
-                </ng-container>
+    <div class="am am--form am--cyan">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-exchange-alt"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Traspasar Saldo Entre Monederos</h5>
+                <span class="am-desc">Mueve efectivo entre dos monederos del mismo afiliado</span>
             </div>
-        </form>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cancelar</span>
-        </button>
-        <button type="button" class="btn-alt btn-alt--traspaso-monedero" (click)="guardarTraspasoMonedero()" [disabled]="traspasoMonederoForm.invalid || guardandoTraspasoMonedero">
-            <i class="fas fa-spinner fa-spin" *ngIf="guardandoTraspasoMonedero"></i>
-            <i class="fas fa-exchange-alt" *ngIf="!guardandoTraspasoMonedero"></i>
-            <span>{{ guardandoTraspasoMonedero ? 'Traspasando...' : 'Traspasar' }}</span>
-        </button>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <form [formGroup]="traspasoMonederoForm">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Afiliado <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaAfiliadosTraspaso" displayExpr="text" valueExpr="id"
+                                formControlName="idAfiliado" placeholder="Selecciona un afiliado..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                (onValueChanged)="onAfiliadoChangeTraspaso($event)"
+                                class="dx-select-box-custom dx-ico dx-ico--usuario">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Caja <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaCajasTraspaso" noDataText="No hay cajas con turno abierto. Abre un turno en la caja para poder usarla." displayExpr="text" valueExpr="id"
+                                formControlName="idTurnoCaja" placeholder="Selecciona una caja..." searchEnabled="true"
+                                searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-turno">
+                            </dx-select-box>
+                            <div *ngIf="listaCajasTraspaso.length === 0" class="text-muted small mt-1">No hay cajas con
+                                turno activo disponibles</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monedero Origen <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMonederosTraspaso" displayExpr="text" valueExpr="id"
+                                formControlName="idMonederoOrigen" placeholder="Monedero de origen..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-monedero">
+                            </dx-select-box>
+                            <div *ngIf="listaMonederosTraspaso.length === 0 && traspasoMonederoForm.get('idAfiliado')?.value"
+                                class="text-muted small mt-1">No hay monederos para este afiliado</div>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monedero Destino <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaMonederosTraspaso" displayExpr="text" valueExpr="id"
+                                formControlName="idMonederoDestino" placeholder="Monedero de destino..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-monedero">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="field">
+                            <span class="field-label text-white">Monto <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <div class="input-sleek">
+                                <i class="fas fa-dollar-sign"></i>
+                                <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off"
+                                    placeholder="0.00"
+                                    (focus)="onMontoModalFocus($event, traspasoMonederoForm.get('monto'))"
+                                    (input)="onMontoModalInput($event, traspasoMonederoForm.get('monto'))"
+                                    (blur)="onMontoModalBlur($event, traspasoMonederoForm.get('monto'))" />
+                                <span class="sleek-line"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <ng-container *ngIf="exigePin">
+                        <div class="col-12 col-md-6">
+                            <label class="field">
+                                <span class="field-label text-white">PIN Del Monedero Origen <span class="field-req"
+                                        aria-hidden="true" *ngIf="exigePin">*</span></span>
+                                <app-pin-cajas formControlName="pin"></app-pin-cajas>
+                            </label>
+                        </div>
+                    </ng-container>
+                </div>
+            </form>
+            <p class="am-hint"><i class="fas fa-exchange-alt"></i><span>Traspasa saldo EFECTIVO entre dos monederos del
+                    mismo afiliado desde una caja.</span></p>
+        </div>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cancelar</span>
+            </button>
+            <button type="button" class="am-btn am-btn--main" (click)="guardarTraspasoMonedero()"
+                [disabled]="traspasoMonederoForm.invalid || guardandoTraspasoMonedero">
+                <i class="fas fa-spinner fa-spin" *ngIf="guardandoTraspasoMonedero"></i>
+                <i class="fas fa-exchange-alt" *ngIf="!guardandoTraspasoMonedero"></i>
+                <span>{{ guardandoTraspasoMonedero ? 'Traspasando...' : 'Traspasar' }}</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Monederos por Afiliado -->
 <ng-template #modalMonederosPorAfiliado let-modal>
-    <div class="modal-header modal-header-info modal-header-info--teal">
-        <div class="modal-header-left d-flex align-items-center gap-3">
-            <h5 class="modal-title mb-0">
-                <i class="fas fa-users"></i>
-                <span>Monederos por Afiliado</span>
-            </h5>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <form [formGroup]="monederosPorAfiliadoForm">
-            <div class="row g-3">
-                <div class="col-12">
-                    <label class="field">
-                        <span class="field-label text-white">Afiliado <span class="field-req" aria-hidden="true">*</span></span>
-                        <dx-select-box
-                            [dataSource]="listaAfiliadosMonederos"
-                            displayExpr="text"
-                            valueExpr="id"
-                            formControlName="idAfiliado"
-                            placeholder="Selecciona un afiliado..."
-                            searchEnabled="true"
-                            searchMode="contains"
-                            [showClearButton]="true"
-                            (onValueChanged)="onAfiliadoChangeMonederos($event)"
-                            class="dx-select-box-custom">
-                        </dx-select-box>
-                    </label>
+    <div class="am am--info am--teal">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-users"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Monederos Por Afiliado</h5>
+                    <span class="am-desc">Elige un afiliado para ver todos sus monederos</span>
                 </div>
+
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-        </form>
-        <div *ngIf="listaMonederosAfiliado.length > 0" class="mt-4 monederos-por-afiliado-info-resultados">
-            <h6 class="modal-info-moned-section-title mb-3"><i class="fas fa-wallet"></i> Monederos del afiliado</h6>
-            <div class="monederos-afiliado-list">
-                <div class="monedero-afiliado-item" *ngFor="let m of listaMonederosAfiliado">
-                    <div class="monedero-afiliado-card-head">
-                        <div class="monedero-afiliado-title">{{ monederoAfiliadoTitulo(m) }}</div>
-                        <div class="monedero-afiliado-badges">
-                            <span *ngIf="monederoAfiliadoEsPrincipal(m)" class="estatus-badge estatus-principal-badge">Principal</span>
-                            <span class="estatus-badge" [ngClass]="monederoAfiliadoEstatusActivo(m) ? 'estatus-activo-badge' : 'estatus-inactivo-badge'">
-                                {{ monederoAfiliadoEstatusTexto(m) }}
+        </header>
+        <div class="am-body">
+            <form [formGroup]="monederosPorAfiliadoForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Afiliado <span class="field-req"
+                                    aria-hidden="true">*</span></span>
+                            <dx-select-box [dataSource]="listaAfiliadosMonederos" displayExpr="text" valueExpr="id"
+                                formControlName="idAfiliado" placeholder="Selecciona un afiliado..."
+                                searchEnabled="true" searchMode="contains" [showClearButton]="true"
+                                (onValueChanged)="onAfiliadoChangeMonederos($event)"
+                                class="dx-select-box-custom dx-ico dx-ico--usuario">
+                            </dx-select-box>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <div *ngIf="cargandoMonederosAfiliado" class="am-loading">
+                <span class="am-spinner"></span>
+                <span>Cargando monederos...</span>
+            </div>
+
+            <div *ngIf="!cargandoMonederosAfiliado && listaMonederosAfiliado.length > 0" class="pl">
+                <div class="pl-head">
+                    <span><i class="fas fa-wallet"></i>Monederos Del Afiliado</span>
+                    <small>{{ listaMonederosAfiliado.length }} en total · {{ monederosAfiliadoActivos() }} activo{{ monederosAfiliadoActivos() !== 1 ? 's' : '' }}</small>
+                </div>
+                <ul class="pl-lista">
+                    <li *ngFor="let m of listaMonederosAfiliado; let i = index" [style.--i]="i"
+                        [class.pl-off]="!monederoAfiliadoEstatusActivo(m)">
+                        <div class="pl-fila">
+                            <span class="pl-ico"><i class="fas fa-wallet"></i></span>
+                            <div class="pl-nom">
+                                <b>{{ m?.numeroMonedero || m?.numero || 'Monedero' }}</b>
+                                <small>{{ m?.alias || 'Sin alias' }}
+                                    <ng-container *ngFor="let row of monederoAfiliadoFilasDetalle(m).slice(0, 1)"> · Alta {{ row.value }}</ng-container>
+                                </small>
+                            </div>
+                            <span class="pl-tag pl-tag--oro" *ngIf="monederoAfiliadoEsPrincipal(m)"><i class="fas fa-star"></i>Principal</span>
+                            <span class="am-status" [class.am-status--ok]="monederoAfiliadoEstatusActivo(m)">
+                                <span class="am-status-dot"></span>{{ monederoAfiliadoEstatusTexto(m) }}
                             </span>
                         </div>
-                    </div>
-                    <dl class="monedero-afiliado-dl">
-                        <ng-container *ngFor="let row of monederoAfiliadoFilasDetalle(m)">
-                            <dt>{{ row.label }}</dt>
-                            <dd>{{ row.value }}</dd>
-                        </ng-container>
-                    </dl>
-                </div>
+                        <div class="pl-saldos">
+                            <span *ngFor="let row of monederoAfiliadoFilasDetalle(m).slice(1)">{{ row.label }} <b>{{ row.value }}</b></span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div *ngIf="monederosPorAfiliadoForm.get('idAfiliado')?.value && listaMonederosAfiliado.length === 0 && !cargandoMonederosAfiliado" class="am-empty">
+                <span><i class="fas fa-inbox"></i></span>
+                <p>Este afiliado no tiene monederos</p>
+            </div>
+
+            <div *ngIf="!monederosPorAfiliadoForm.get('idAfiliado')?.value" class="am-empty am-empty--mini">
+                <span><i class="fas fa-user-check"></i></span>
+                <p>Elige un afiliado para ver sus monederos</p>
             </div>
         </div>
-        <div *ngIf="monederosPorAfiliadoForm.get('idAfiliado')?.value && listaMonederosAfiliado.length === 0 && !cargandoMonederosAfiliado" class="mt-4 text-center text-muted">
-            <i class="fas fa-inbox fa-2x mb-2"></i>
-            <p>Este afiliado no tiene monederos</p>
-        </div>
-        <div *ngIf="cargandoMonederosAfiliado" class="mt-4 text-center">
-            <i class="fas fa-spinner fa-spin fa-2x"></i>
-            <p class="text-muted mt-2">Cargando monederos...</p>
-        </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 
 <!-- Modal Monedero Digital (§13.7) -->
 <ng-template #modalDigital let-modal>
-    <div class="modal-header modal-accion-header modal-accion-header--digital">
-        <h5 class="modal-title">
-            <i class="fas fa-mobile-alt"></i>
-            <span>Monedero Digital · {{ monederoDigital?.numeroMonedero || monederoDigital?.alias }}</span>
-        </h5>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModal()">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    <div class="modal-body modal-accion-body">
-        <div class="md-grid">
-            <section class="md-box">
-                <h6 class="md-title"><i class="fas fa-link"></i>Vincular Teléfono</h6>
-                <ng-container *ngIf="!vinculacion">
-                    <p class="md-text">El afiliado abre la app AuraNet Wallet y captura el código o escanea el QR.</p>
-                    <ng-container *ngIf="puedeVincularTelefono; else sinPermisoVincular">
-                        <label class="field" *ngIf="exigePin">
-                            <span class="field-label text-white">PIN del Monedero <span class="field-req">*</span></span>
-                            <div class="input-sleek">
-                                <i class="fas fa-key"></i>
-                                <input class="sleek-control" type="password" inputmode="numeric" maxlength="6" autocomplete="off"
-                                    [(ngModel)]="pinVinculacion" [ngModelOptions]="{ standalone: true }" placeholder="4 a 6 dígitos" />
-                                <span class="sleek-line"></span>
-                            </div>
-                        </label>
-                        <button type="button" class="btn-alt btn-alt--ajuste-monedero w-100 mt-3" (click)="generarVinculacion()"
-                            [disabled]="generandoVinculacion || (exigePin && !(pinVinculacion?.length >= 4))">
-                            <i class="fas" [class.fa-qrcode]="!generandoVinculacion" [class.fa-spinner]="generandoVinculacion" [class.fa-spin]="generandoVinculacion"></i>
-                            <span>{{ generandoVinculacion ? 'Generando...' : 'Generar Código' }}</span>
-                        </button>
-                    </ng-container>
-                    <ng-template #sinPermisoVincular><p class="md-text md-text--muted">La vinculación la hace el Cajero.</p></ng-template>
-                </ng-container>
-                <div class="md-codigo" *ngIf="vinculacion">
-                    <app-qr-code *ngIf="vinculacion.urlVinculacion" [data]="vinculacion.urlVinculacion" [size]="150"></app-qr-code>
-                    <span class="md-codigo-txt">{{ vinculacion.codigo }}</span>
-                    <span class="md-expira" [class.md-expira--fin]="segundosVinculacion <= 0">
-                        <i class="fas fa-hourglass-half"></i>{{ segundosVinculacion > 0 ? 'Vence en ' + cuentaRegresivaVinculacion : 'Código vencido' }}
-                    </span>
-                    <button type="button" class="btn-alt btn-alt--cancel" (click)="vinculacion = null"><i class="fas fa-redo"></i><span>Generar Otro</span></button>
-                </div>
-            </section>
+    <div class="am am--form am--pink">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-mobile-alt"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Monedero Digital</h5>
+                <span class="am-desc">Liga el celular del afiliado para usarlo como monedero</span>
+                <span class="am-sub" *ngIf="monederoDigital?.numeroMonedero || monederoDigital?.alias"><i class="fas fa-wallet"></i>{{ monederoDigital?.numeroMonedero || monederoDigital?.alias }}</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+            <div class="dg">
+                <!-- ===== Vincular ===== -->
+                <section class="dg-panel dg-panel--vincular">
+                    <header class="dg-head">
+                        <span class="dg-head-ico"><i class="fas fa-link"></i></span>
+                        <div>
+                            <h6>Vincular Teléfono</h6>
+                            <small>Conecta el celular del afiliado a este monedero</small>
+                        </div>
+                    </header>
 
-            <section class="md-box">
-                <h6 class="md-title"><i class="fas fa-mobile"></i>Teléfonos Vinculados</h6>
-                <div *ngIf="cargandoDispositivos" class="md-text"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>
-                <div *ngIf="!cargandoDispositivos && !dispositivosDigitales.length" class="md-text md-text--muted">Sin teléfonos vinculados.</div>
-                <div class="md-disp" *ngFor="let d of dispositivosDigitales" [class.md-disp--off]="d.revocado || d.estatus === 0">
-                    <i class="fas fa-mobile-alt"></i>
-                    <div class="md-disp-txt">
-                        <strong>{{ d.nombre || d.modelo || d.dispositivo || ('Teléfono #' + (d.id ?? d.idDispositivo)) }}</strong>
-                        <small>{{ (d.fechaVinculacion || d.fechaCreacion) ? ((d.fechaVinculacion || d.fechaCreacion) | date: 'dd/MM/yyyy HH:mm') : '' }}{{ (d.revocado || d.estatus === 0) ? ' · Revocado' : '' }}</small>
+                    <!-- Sin código generado -->
+                    <ng-container *ngIf="!vinculacion">
+                        <ol class="dg-pasos">
+                            <li><span>1</span><div><b>Genera El Código</b><small>Se crea un código y un QR temporales</small></div></li>
+                            <li><span>2</span><div><b>Abre AuraNet Wallet</b><small>El afiliado abre la app en su celular</small></div></li>
+                            <li><span>3</span><div><b>Captura O Escanea</b><small>Escribe el código o escanea el QR</small></div></li>
+                        </ol>
+
+                        <ng-container *ngIf="puedeVincularTelefono; else sinPermisoVincular">
+                            <label class="field mt-3" *ngIf="exigePin">
+                                <span class="field-label text-white">PIN Del Monedero <span class="field-req">*</span></span>
+                                <app-pin-cajas [(ngModel)]="pinVinculacion" [ngModelOptions]="{ standalone: true }"></app-pin-cajas>
+                            </label>
+                            <button type="button" class="am-btn am-btn--main dg-generar"
+                                (click)="generarVinculacion()"
+                                [disabled]="generandoVinculacion || (exigePin && !(pinVinculacion?.length >= 4))">
+                                <i class="fas" [class.fa-qrcode]="!generandoVinculacion"
+                                    [class.fa-spinner]="generandoVinculacion" [class.fa-spin]="generandoVinculacion"></i>
+                                <span>{{ generandoVinculacion ? 'Generando...' : 'Generar Código' }}</span>
+                            </button>
+                        </ng-container>
+                        <ng-template #sinPermisoVincular>
+                            <div class="dg-aviso">
+                                <span class="dg-aviso-ico"><i class="fas fa-user-lock"></i></span>
+                                <div>
+                                    <b>La Vinculación La Hace El Cajero</b>
+                                    <small>Tu rol puede consultar los teléfonos, pero no generar el código.</small>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </ng-container>
+
+                    <!-- Código generado -->
+                    <div class="dg-codigo" *ngIf="vinculacion" [class.dg-codigo--fin]="segundosVinculacion <= 0">
+                        <span class="dg-listo"><i class="fas fa-check-circle"></i>Código Listo Para Vincular</span>
+                        <div class="dg-qr" *ngIf="vinculacion.urlVinculacion">
+                            <span class="dg-qr-esq dg-qr-esq--1"></span><span class="dg-qr-esq dg-qr-esq--2"></span>
+                            <span class="dg-qr-esq dg-qr-esq--3"></span><span class="dg-qr-esq dg-qr-esq--4"></span>
+                            <span class="dg-qr-scan"></span>
+                            <app-qr-code [data]="vinculacion.urlVinculacion" [size]="150"></app-qr-code>
+                        </div>
+                        <div class="dg-digitos">
+                            <span *ngFor="let ch of (vinculacion.codigo || '').split(''); let i = index" [style.--i]="i">{{ ch }}</span>
+                        </div>
+                        <div class="dg-tiempo">
+                            <div class="dg-tiempo-barra"><span [style.width.%]="pctVinculacion"></span></div>
+                            <span class="dg-tiempo-txt">
+                                <i class="fas" [ngClass]="segundosVinculacion > 0 ? 'fa-hourglass-half' : 'fa-times-circle'"></i>
+                                {{ segundosVinculacion > 0 ? 'Vence en ' + cuentaRegresivaVinculacion : 'Código vencido' }}
+                            </span>
+                        </div>
+                        <div class="dg-donde">
+                            <b><i class="fas fa-question-circle"></i>¿Dónde Va Este Código?</b>
+                            <ol>
+                                <li><i class="fas fa-mobile-alt"></i>El afiliado abre <strong>AuraNet Wallet</strong> en su celular</li>
+                                <li><i class="fas fa-link"></i>Entra a la opción para <strong>vincular monedero</strong></li>
+                                <li><i class="fas fa-keyboard"></i>Escribe este código {{ vinculacion.urlVinculacion ? 'o escanea el QR' : '' }} antes de que venza</li>
+                            </ol>
+                        </div>
+                        <button type="button" class="am-btn am-btn--ghost" (click)="vinculacion = null">
+                            <i class="fas fa-redo"></i><span>Generar Otro</span>
+                        </button>
                     </div>
-                    <button type="button" class="btnAcciones" *ngIf="puedeRevocarTelefono && !(d.revocado || d.estatus === 0)" (click)="revocarDispositivo(d)" ngbTooltip="Revocar teléfono">
-                        <i class="fas fa-ban"></i>
-                    </button>
-                </div>
-            </section>
+                </section>
+
+                <!-- ===== Teléfonos ===== -->
+                <section class="dg-panel">
+                    <header class="dg-head">
+                        <span class="dg-head-ico dg-head-ico--2"><i class="fas fa-mobile-alt"></i></span>
+                        <div>
+                            <h6>Teléfonos Vinculados</h6>
+                            <small>Celulares con acceso a este monedero</small>
+                        </div>
+                        <span class="dg-cuenta" *ngIf="!cargandoDispositivos">{{ telefonosActivos }} activo{{ telefonosActivos !== 1 ? 's' : '' }}</span>
+                    </header>
+
+                    <div *ngIf="cargandoDispositivos" class="dg-cargando">
+                        <span class="am-spinner"></span><span>Cargando teléfonos...</span>
+                    </div>
+
+                    <div *ngIf="!cargandoDispositivos && !dispositivosDigitales.length" class="dg-vacio">
+                        <div class="dg-vacio-tel">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span class="dg-vacio-ondas"></span>
+                        </div>
+                        <b>Sin Teléfonos Vinculados</b>
+                        <small>Cuando el afiliado vincule su celular, aparecerá aquí.</small>
+                    </div>
+
+                    <div class="dg-lista" *ngIf="!cargandoDispositivos && dispositivosDigitales.length">
+                        <div class="dg-tel" *ngFor="let d of dispositivosDigitales; let i = index" [style.--i]="i"
+                            [class.dg-tel--off]="d.revocado || d.estatus === 0">
+                            <span class="dg-tel-ico"><i class="fas fa-mobile-alt"></i></span>
+                            <div class="dg-tel-txt">
+                                <b>{{ d.nombre || d.modelo || d.dispositivo || ('Teléfono #' + (d.id ?? d.idDispositivo)) }}</b>
+                                <small>
+                                    <i class="fas fa-calendar-alt"></i>
+                                    {{ (d.fechaVinculacion || d.fechaCreacion) ? ((d.fechaVinculacion || d.fechaCreacion) | date: 'dd/MM/yyyy HH:mm') : 'Sin fecha' }}
+                                </small>
+                            </div>
+                            <span class="am-status" [class.am-status--ok]="!(d.revocado || d.estatus === 0)">
+                                <span class="am-status-dot"></span>{{ (d.revocado || d.estatus === 0) ? 'Revocado' : 'Activo' }}
+                            </span>
+                            <button type="button" class="btnAcciones" *ngIf="puedeRevocarTelefono && !(d.revocado || d.estatus === 0)"
+                                (click)="revocarDispositivo(d)" ngbTooltip="Revocar teléfono">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
-    </div>
-    <div class="modal-footer modal-accion-footer">
-        <button type="button" class="btn-alt btn-alt--cancel" (click)="cerrarModal()">
-            <i class="fas fa-times"></i><span>Cerrar</span>
-        </button>
+        <footer class="am-foot">
+            <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+                <i class="fas fa-times"></i><span>Cerrar</span>
+            </button>
+        </footer>
     </div>
 </ng-template>
 

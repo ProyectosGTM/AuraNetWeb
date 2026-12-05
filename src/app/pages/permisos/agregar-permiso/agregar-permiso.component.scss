@@ -32,11 +32,11 @@
       }
     }
 
-    .dx-textbox-container {
+    .dx-texteditor-container {
       position: relative;
     }
 
-    &.dx-select-box-modulo .dx-textbox-container::before {
+    &.dx-select-box-modulo .dx-texteditor-container::before {
       content: '\f3ed';
       font-family: 'Font Awesome 5 Free';
       font-weight: 900;

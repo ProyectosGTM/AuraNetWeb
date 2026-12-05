@@ -110,7 +110,7 @@
                     <span class="mfa-alerta-ico"><i class="fas fa-times"></i></span>
                     <span class="mfa-alerta-txt"><b>No Pudimos Verificarte</b>{{ errorMfa }}</span>
                   </div>
-                  <button class="btn-jackpot w-100 mt-auto" type="submit" [disabled]="!codigoMfaValido || loading">
+                  <button class="btn-jackpot w-100 mfa-verificar" type="submit" [disabled]="!codigoMfaValido || loading">
                     <ng-container *ngIf="!loading"><span>Verificar</span><i class="fas fa-check ms-2"></i></ng-container>
                     <ng-container *ngIf="loading"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Verificando...</ng-container>
                   </button>
@@ -125,8 +125,8 @@
                     <span class="mfa-op-txt">
                       <b class="mfa-op-tit">App de Autenticación</b>
                       <span class="mfa-op-desc">Abre Google o Microsoft Authenticator y escribe el código que aparece.</span>
+                      <span class="mfa-op-chip"><i class="fas fa-hashtag"></i>6 Dígitos</span>
                     </span>
-                    <span class="mfa-op-chip"><i class="fas fa-hashtag"></i>6 Dígitos</span>
                   </div>
                   <span class="mfa-o" aria-hidden="true"><span>o</span></span>
                   <div class="mfa-op mfa-op--oro" role="button" tabindex="0" [class.mfa-op--on]="mfaModo === 'respaldo'" (click)="cambiarModoMfa('respaldo')" (keydown.enter)="cambiarModoMfa('respaldo')">
@@ -134,8 +134,8 @@
                     <span class="mfa-op-txt">
                       <b class="mfa-op-tit">Código de Respaldo</b>
                       <span class="mfa-op-desc">Si no tienes tu teléfono a la mano, usa uno de tus códigos guardados.</span>
+                      <span class="mfa-op-chip"><i class="fas fa-key"></i>XXXX-XXXX</span>
                     </span>
-                    <span class="mfa-op-chip"><i class="fas fa-key"></i>XXXX-XXXX</span>
                   </div>
                 </section>
               </div>

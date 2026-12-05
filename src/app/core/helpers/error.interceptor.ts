@@ -12,7 +12,7 @@ import { ApiError, MENSAJES_CODIGO_ERROR, textoDeError } from 'src/app/shared/ut
  * - El mensaje llega como texto plano.
  * - Un 401 de las rutas de login (contraseña o código incorrecto) NO cierra la sesión.
  * - 403 `SEGUNDO_FACTOR_PENDIENTE` lleva a la pantalla de alta del segundo factor.
- * - 404 se muestra como "No encontrado" (también cuando es de otra sala u otro cliente).
+ * - 404 muestra el mensaje del servicio; "No encontrado" solo si el servicio no manda texto.
  */
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
@@ -36,7 +36,7 @@ export class ErrorInterceptor implements HttpInterceptor {
 
       let mensaje = textoDeError(err.error);
       if (codigo && MENSAJES_CODIGO_ERROR[codigo]) mensaje = MENSAJES_CODIGO_ERROR[codigo];
-      if (err.status === 404) mensaje = 'No encontrado.';
+      if (err.status === 404 && !mensaje) mensaje = 'No encontrado.';
       if (err.status === 0) mensaje = 'No hay conexión con el servidor. Intenta de nuevo.';
       if (!mensaje) mensaje = err.message || err.statusText || 'Error desconocido';
 

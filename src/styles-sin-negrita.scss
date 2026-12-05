@@ -1,0 +1,9 @@
+/* ===== Sin negritas en todo el sistema =====
+   Para volver a permitir negritas, quita el @import 'styles-sin-negrita' al final de styles.scss.
+   Los íconos (Font Awesome, Boxicons, DevExtreme) se excluyen porque su peso define el glifo. */
+html body *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.bx):not(.bxs):not(.bxl):not(.dx-icon):not([class^="mdi"]):not([class*=" mdi"]):not([class^="ri-"]):not([class*=" ri-"]) {
+  font-weight: 400 !important;
+}
+html body :is(h1, h2, h3, h4, h5, h6, b, strong, th, label, button, .btn, .dx-button-text, .dx-datagrid-headers .dx-header-row td):not(#sn) {
+  font-weight: 500 !important;
+}

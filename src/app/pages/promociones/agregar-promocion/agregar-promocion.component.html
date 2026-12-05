@@ -1,345 +1,314 @@
-<div class="container-fluid" [@fadeInRight]>
-  <div class="row">
-    <div class="col-12">
-      <div class="title-banner-card shadow-sm">
-        <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
-          <div class="d-flex align-items-center gap-3">
-            <div class="title-icon">
-              <i class="fas fa-plus"></i>
-            </div>
-            <div>
-              <h4 class="title-title">{{ title }}</h4>
-              <p class="title-subtitle">Captura la información requerida para el registro.</p>
-            </div>
-          </div>
-          <div class="title-actions">
-            <div class="title-tagline">
-              <span class="line"></span>
-              <span class="text">Control y configuración centralizada</span>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-3 gy-4">
-          <form [formGroup]="promocionForm">
-            <div class="col-12">
-              <div class="row mt-0">
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Código <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                      <i class="fas fa-barcode"></i>
-                      <input formControlName="codigo" class="sleek-control" type="text" placeholder="Ej. PROMO-2026-01" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Nombre <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                      <i class="fas fa-tag"></i>
-                      <input formControlName="nombre" class="sleek-control" type="text" placeholder="Nombre visible" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Tipo de promoción <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <dx-select-box [dataSource]="listaTiposPromocion" displayExpr="text" valueExpr="id"
-                      formControlName="idTipoPromocion" placeholder="Selecciona un tipo..." searchEnabled="true"
-                      searchMode="contains" [showClearButton]="false"
-                      class="dx-select-box-custom dx-select-box-promocion-tipo">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Sala</span>
-                    <dx-select-box [dataSource]="listaSalas" displayExpr="text" valueExpr="id" formControlName="idSala"
-                      placeholder="Selecciona una sala..." searchEnabled="true" searchMode="contains"
-                      [showClearButton]="true" class="dx-select-box-custom dx-select-box-sala">
-                    </dx-select-box>
-                  </label>
-                </div>
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
 
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Descripción</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-comment-alt"></i>
-                      <input formControlName="descripcion" class="sleek-control" type="text"
-                        placeholder="Ingresa la descripción..." />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Bono por porcentaje <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id"
-                      formControlName="esPorcentaje" placeholder="Selecciona..." searchEnabled="false"
-                      [showClearButton]="false" class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Porcentaje bono (%)</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-percent"></i>
-                      <input formControlName="porcentajeBono" class="sleek-control" type="number" min="0" step="0.01"
-                        placeholder="Opcional" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Monto fijo</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-dollar-sign"></i>
-                      <input #inpMontoFijo class="sleek-control" type="text" placeholder="0.00"
-                        (input)="onMontoInput('montoFijo', $event)" (blur)="onMontoBlur('montoFijo', $event)" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Monto mín. depósito</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-dollar-sign"></i>
-                      <input #inpMontoMinDeposito class="sleek-control" type="text" placeholder="0.00"
-                        (input)="onMontoInput('montoMinDeposito', $event)"
-                        (blur)="onMontoBlur('montoMinDeposito', $event)" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Monto máx. bono</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-dollar-sign"></i>
-                      <input #inpMontoMaxBono class="sleek-control" type="text" placeholder="0.00"
-                        (input)="onMontoInput('montoMaxBono', $event)" (blur)="onMontoBlur('montoMaxBono', $event)" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Multiplicador rollover <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                      <i class="fas fa-times"></i>
-                      <input formControlName="multiplicadorRollover" class="sleek-control" type="number" min="0.0001"
-                        step="0.01" placeholder="Ej. 35" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Días para completar <span class="text-danger"
-                        aria-hidden="true">*</span></span>
-                    <div class="input-sleek">
-                      <i class="fas fa-calendar-day"></i>
-                      <input formControlName="diasParaCompletar" class="sleek-control" type="number" min="1" step="1"
-                        placeholder="Ej. 30" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Fecha inicio</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-calendar"></i>
-                      <input formControlName="fechaInicio" class="sleek-control" type="date" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Fecha fin</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-calendar"></i>
-                      <input formControlName="fechaFin" class="sleek-control" type="date" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Hora inicio</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-clock"></i>
-                      <input formControlName="horaInicio" class="sleek-control" type="time" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Hora fin</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-clock"></i>
-                      <input formControlName="horaFin" class="sleek-control" type="time" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Días aplica</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-calendar-week"></i>
-                      <input formControlName="diasAplica" class="sleek-control" type="text"
-                        placeholder="Ej. 1,2,3 o formato definido" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Solo nuevos afiliados</span>
-                    <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id"
-                      formControlName="soloNuevosAfiliados" placeholder="Selecciona..." searchEnabled="false"
-                      [showClearButton]="false" class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Límite usos por afiliado</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-user"></i>
-                      <input formControlName="limiteUsosPorAfiliado" class="sleek-control" type="number" min="0"
-                        step="1" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Límite usos total</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-users"></i>
-                      <input formControlName="limiteUsosTotal" class="sleek-control" type="number" min="0" step="1" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Límite usos por día</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-sun"></i>
-                      <input formControlName="limiteUsosPorDia" class="sleek-control" type="number" min="0" step="1" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Nivel VIP mínimo</span>
-                    <dx-select-box [dataSource]="listaNivelesVip" displayExpr="text" valueExpr="id"
-                      formControlName="idNivelVIPMinimo" placeholder="Opcional..." searchEnabled="true"
-                      searchMode="contains" [showClearButton]="true"
-                      class="dx-select-box-custom dx-select-box-afiliado">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Días máx. antigüedad</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-history"></i>
-                      <input formControlName="diasMaxAntiguedad" class="sleek-control" type="number" min="0" step="1" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Visible</span>
-                    <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id" formControlName="visible"
-                      placeholder="Selecciona..." searchEnabled="false" [showClearButton]="false"
-                      class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
-                  </label>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Activa</span>
-                    <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id" formControlName="activa"
-                      placeholder="Selecciona..." searchEnabled="false" [showClearButton]="false"
-                      class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Requiere código promo</span>
-                    <dx-select-box [dataSource]="listaSiNo" displayExpr="text" valueExpr="id"
-                      formControlName="requiereCodigoPromo" placeholder="Selecciona..." searchEnabled="false"
-                      [showClearButton]="false" class="dx-select-box-custom dx-select-box-estatus">
-                    </dx-select-box>
-                  </label>
-                </div>
-                <div class="col-12 col-md-6 col-lg-3">
-                  <label class="field">
-                    <span class="field-label text-white">Código promo</span>
-                    <div class="input-sleek">
-                      <i class="fas fa-key"></i>
-                      <input formControlName="codigoPromo" class="sleek-control" type="text" placeholder="Si aplica" />
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="col-12">
-                  <label class="field">
-                    <span class="field-label text-white">Términos y condiciones</span>
-                    <div class="input-sleek input-sleek--textarea">
-                      <i class="fas fa-file-contract"></i>
-                      <textarea formControlName="terminosCondiciones" class="sleek-control sleek-control--textarea" rows="4"
-                        placeholder="Texto legal o condiciones"></textarea>
-                      <span class="sleek-line"></span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <!-- Botones de acción -->
-              <div class="row mt-4">
-                <div class="col-12 d-flex justify-content-start gap-3 flex-wrap">
-                  <button (click)="submit()" type="button" class="btn-alt btn-alt--success" [disabled]="loading">
-                    <i class="fas fa-check"></i>
-                    <span>{{ submitButton }}</span>
-                  </button>
-                  <button (click)="cancelar()" type="button" class="btn-alt btn-alt--cancel" [disabled]="loading">
-                    <i class="fas fa-times"></i>
-                    <span>Cancelar</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">K<br>♦</span><span class="ap-corner br">K<br>♦</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idPromocion ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-store"></i>Gestión Comercial</span><i class="fas fa-chevron-right sep"></i>
+          <span>Promociones</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idPromocion ? 'Editar' : 'Nueva' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Define cuánto bono se da, cuánto debe apostar el jugador y cuándo aplica.</p>
       </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-gift"></i>Información De La Promoción</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div class="pf-cargando" *ngIf="cargando"><i class="fas fa-spinner fa-spin"></i>Cargando promoción…</div>
+        <form [formGroup]="promocionForm" autocomplete="off" novalidate [class.d-none]="cargando">
+
+          <!-- Datos generales -->
+          <div class="cs cs--red">
+            <span class="cs-suit" aria-hidden="true">♠</span>
+            <div class="cs-head">
+              <div class="cs-ico"><i class="fas fa-tag"></i></div>
+              <h5 class="cs-title">Datos Generales</h5>
+              <div class="cs-line"><span aria-hidden="true">♠</span></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Código <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-barcode"></i>
+                    <input formControlName="codigo" class="sleek-control" type="text" maxlength="30" placeholder="Ej. BIENVENIDA-100" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Nombre <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-gift"></i>
+                    <input formControlName="nombre" class="sleek-control" type="text" maxlength="100" placeholder="Ej. Bono Bienvenida 100%" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="field mb-2">
+                  <span class="field-label text-white">Tipo</span>
+                  <dx-select-box [dataSource]="tiposSugeridos" formControlName="tipoNombre" [acceptCustomValue]="true"
+                    [searchEnabled]="true" [showClearButton]="true" placeholder="Elige o escribe un tipo…"
+                    (onCustomItemCreating)="crearTipo($event)" class="dx-select-box-custom dx-ico pf-ico--tipo">
+                  </dx-select-box>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="field mb-2">
+                  <span class="field-label text-white">Salas Donde Aplica</span>
+                  <dx-tag-box [dataSource]="listaSalas" displayExpr="text" valueExpr="id" formControlName="idSalas"
+                    [searchEnabled]="true" [showSelectionControls]="true" [showClearButton]="true" applyValueMode="instantly" [multiline]="false"
+                    selectAllText="Todas Las Salas" [dropDownOptions]="opcionesSalas"
+                    placeholder="Todas las salas" noDataText="Sin salas" class="dx-select-box-custom dx-ico dx-ico--sala pf-tags">
+                  </dx-tag-box>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Descripción</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-comment-alt"></i>
+                    <input formControlName="descripcion" class="sleek-control" type="text" maxlength="500" placeholder="Ej. Duplicamos tu primera carga hasta $5,000." />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bono y rollover -->
+          <div class="cs cs--gold">
+            <span class="cs-suit" aria-hidden="true">♣</span>
+            <div class="cs-head">
+              <div class="cs-ico"><i class="fas fa-coins"></i></div>
+              <h5 class="cs-title">Bono Y Rollover</h5>
+              <div class="cs-line"><span aria-hidden="true">♣</span></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Tipo De Bono <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="pf-seg" role="tablist">
+                    <button type="button" role="tab" [class.is-on]="esPct" (click)="setEsPorcentaje(1)"><i class="fas fa-percent"></i>Por Porcentaje</button>
+                    <button type="button" role="tab" [class.is-on]="!esPct" (click)="setEsPorcentaje(0)"><i class="fas fa-dollar-sign"></i>Monto Fijo</button>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4" *ngIf="esPct">
+                <label class="field">
+                  <span class="field-label text-white">Porcentaje Del Bono <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-percent"></i>
+                    <input formControlName="porcentajeBono" class="sleek-control" type="text" appMonto="porcentaje" placeholder="%100" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4" *ngIf="!esPct">
+                <label class="field">
+                  <span class="field-label text-white">Monto Del Bono <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-dollar-sign"></i>
+                    <input formControlName="montoFijo" class="sleek-control" type="text" appMonto placeholder="$0.00" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Carga Mínima</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-arrow-down"></i>
+                    <input formControlName="montoMinDeposito" class="sleek-control" type="text" appMonto placeholder="Sin mínimo" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Tope Del Bono</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-arrow-up"></i>
+                    <input formControlName="montoMaxBono" class="sleek-control" type="text" appMonto placeholder="Sin tope" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Multiplicador Rollover <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-redo"></i>
+                    <input formControlName="multiplicadorRollover" class="sleek-control" type="number" min="1" max="100" step="1" placeholder="Ej. 5" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Días Para Completar <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-calendar-day"></i>
+                    <input formControlName="diasParaCompletar" class="sleek-control" type="number" min="1" max="365" step="1" placeholder="Ej. 30" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="pf-ejemplo">
+              <span class="pf-ej-ico"><i class="fas fa-lightbulb"></i></span>
+              <span class="pf-ej-txt" *ngIf="ej as e; else sinEjemplo">
+                Si el jugador carga <span class="pf-v pf-v--carga">{{ e.carga }}</span>, recibe
+                <span class="pf-v pf-v--bono">{{ e.bono }}</span> de bono y debe apostar
+                <span class="pf-v pf-v--apuesta">{{ e.apostar }}</span><ng-container *ngIf="e.dias"> en
+                <span class="pf-v pf-v--dias">{{ e.dias }}</span></ng-container> para volverlo efectivo.
+              </span>
+              <ng-template #sinEjemplo><span class="pf-ej-txt">Captura el bono y el multiplicador para ver un ejemplo.</span></ng-template>
+            </div>
+          </div>
+
+          <!-- Vigencia y reglas -->
+          <div class="cs cs--blue">
+            <span class="cs-suit" aria-hidden="true">♦</span>
+            <div class="cs-head">
+              <div class="cs-ico"><i class="fas fa-calendar-alt"></i></div>
+              <h5 class="cs-title">Vigencia Y Reglas</h5>
+              <div class="cs-line"><span aria-hidden="true">♦</span></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Fecha De Inicio</span>
+                  <dx-date-box formControlName="fechaInicio" type="date" displayFormat="dd/MM/yyyy" dateSerializationFormat="yyyy-MM-dd"
+                    [showClearButton]="true" [openOnFieldClick]="true" placeholder="Desde hoy" class="dx-select-box-custom dx-ico dx-ico--fecha"></dx-date-box>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Fecha De Fin</span>
+                  <dx-date-box formControlName="fechaFin" type="date" displayFormat="dd/MM/yyyy" dateSerializationFormat="yyyy-MM-dd"
+                    [showClearButton]="true" [openOnFieldClick]="true" placeholder="Sin fin" [min]="promocionForm.value.fechaInicio"
+                    class="dx-select-box-custom dx-ico dx-ico--fecha"></dx-date-box>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Usos Por Afiliado</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-user-clock"></i>
+                    <input formControlName="limiteUsosPorAfiliado" class="sleek-control" type="number" min="1" step="1" placeholder="Sin límite" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="field">
+                  <span class="field-label text-white">Usos Totales</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-users"></i>
+                    <input formControlName="limiteUsosTotal" class="sleek-control" type="number" min="1" step="1" placeholder="Sin límite" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="field mb-2">
+                  <span class="field-label text-white">Nivel VIP Mínimo</span>
+                  <dx-select-box [dataSource]="listaNivelesVip" displayExpr="text" valueExpr="id" formControlName="idNivelVIPMinimo"
+                    placeholder="Cualquier nivel" [searchEnabled]="true" searchMode="contains" [showClearButton]="true"
+                    class="dx-select-box-custom dx-ico dx-ico--vip"></dx-select-box>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-lg-4">
+                <span class="field-label text-white d-block">Solo Afiliados Nuevos</span>
+                <button type="button" class="pf-switch" [class.is-on]="promocionForm.value.soloNuevosAfiliados" (click)="alternar('soloNuevosAfiliados')" [attr.aria-pressed]="!!promocionForm.value.soloNuevosAfiliados">
+                  <span class="pf-switch__ico"><i class="fas fa-user-plus"></i></span>
+                  <span class="pf-switch__txt">{{ promocionForm.value.soloNuevosAfiliados ? 'Solo para nuevos' : 'Para todos' }}</span>
+                  <span class="pf-switch__track"><span></span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Publicación -->
+          <div class="cs cs--pink">
+            <span class="cs-suit" aria-hidden="true">♥</span>
+            <div class="cs-head">
+              <div class="cs-ico"><i class="fas fa-bullhorn"></i></div>
+              <h5 class="cs-title">Publicación</h5>
+              <div class="cs-line"><span aria-hidden="true">♥</span></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-xl-3">
+                <span class="field-label text-white d-block">Activa</span>
+                <button type="button" class="pf-switch" [class.is-on]="promocionForm.value.activa" (click)="alternar('activa')" [attr.aria-pressed]="!!promocionForm.value.activa">
+                  <span class="pf-switch__ico"><i class="fas fa-play-circle"></i></span>
+                  <span class="pf-switch__txt">{{ promocionForm.value.activa ? 'Se puede otorgar' : 'Pausada' }}</span>
+                  <span class="pf-switch__track"><span></span></span>
+                </button>
+              </div>
+              <div class="col-12 col-md-6 col-xl-3">
+                <span class="field-label text-white d-block">Visible</span>
+                <button type="button" class="pf-switch" [class.is-on]="promocionForm.value.visible" (click)="alternar('visible')" [attr.aria-pressed]="!!promocionForm.value.visible">
+                  <span class="pf-switch__ico"><i class="fas fa-eye"></i></span>
+                  <span class="pf-switch__txt">{{ promocionForm.value.visible ? 'Se muestra al jugador' : 'Oculta' }}</span>
+                  <span class="pf-switch__track"><span></span></span>
+                </button>
+              </div>
+              <div class="col-12 col-md-6 col-xl-3">
+                <span class="field-label text-white d-block">Requiere Código</span>
+                <button type="button" class="pf-switch" [class.is-on]="promocionForm.value.requiereCodigoPromo" (click)="alternar('requiereCodigoPromo')" [attr.aria-pressed]="!!promocionForm.value.requiereCodigoPromo">
+                  <span class="pf-switch__ico"><i class="fas fa-key"></i></span>
+                  <span class="pf-switch__txt">{{ promocionForm.value.requiereCodigoPromo ? 'Pide código al otorgar' : 'Sin código' }}</span>
+                  <span class="pf-switch__track"><span></span></span>
+                </button>
+              </div>
+              <div class="col-12 col-md-6 col-xl-3">
+                <label class="field">
+                  <span class="field-label text-white">Términos Y Condiciones</span>
+                  <div class="input-sleek">
+                    <i class="fas fa-file-contract"></i>
+                    <input formControlName="terminosCondiciones" class="sleek-control" type="text" maxlength="500" placeholder="Ej. Válido una vez por persona." />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-12 col-md-6 col-xl-3" *ngIf="promocionForm.value.requiereCodigoPromo">
+                <label class="field">
+                  <span class="field-label text-white">Código Promocional <span class="field-req" aria-hidden="true">*</span></span>
+                  <div class="input-sleek">
+                    <i class="fas fa-key"></i>
+                    <input formControlName="codigoPromo" class="sleek-control" type="text" maxlength="50" placeholder="Ej. BIENVENIDA2026" />
+                    <span class="sleek-line"></span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <footer class="ap-form-foot">
+          <button (click)="cancelar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading || cargando">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idPromocion ? 'Aplicar los cambios' : 'Registrar la promoción' }}</span></span>
+          </button>
+        </footer>
+      </section>
     </div>
   </div>
 </div>

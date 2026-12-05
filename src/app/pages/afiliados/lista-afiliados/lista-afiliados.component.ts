@@ -114,7 +114,8 @@ export class ListaAfiliadosComponent implements OnInit {
   /** Último `tipo` confirmado para la carga del grid (hoy | mes). */
   cumpleanerosTipoActivo: CumpleanerosTipo | null = null;
   cumpleanerosTotal = 0;
-
+  /** La tarjeta de vista solo se enciende cuando el usuario la elige (no en la carga por defecto). */
+  vistaElegida = false;
   /** Filtros para GET /afiliados/buscar (nombres de query alineados al backend). */
   filtroTexto = '';
   filtroNombre = '';
@@ -123,6 +124,8 @@ export class ListaAfiliadosComponent implements OnInit {
   filtroNumeroIdentificacion = '';
   /** idSala para búsqueda; null = sin filtrar por sala (lista desde GET /salas/list). */
   filtroIdSala: number | null = null;
+  /** Mismo texto que mostraba el select nativo del filtro de sala. */
+  textoSalaFiltro = (s: any): string => (s ? s.nombreSala || s.nombreComercialSala || `Sala ${s.id}` : '');
   salasParaFiltro: { id: number; nombreSala?: string; nombreComercialSala?: string }[] = [];
 
   /** Búsqueda rápida por GET /afiliados/numero/{numero} */
@@ -140,7 +143,18 @@ export class ListaAfiliadosComponent implements OnInit {
     this.showHeaderFilter = true;
   }
 
+  /** Resalta toda la fila del afiliado que cumple años hoy. */
+  marcarFilaCumple(e: any): void {
+    if (e?.rowType === 'data' && this.esCumpleaneroHoy(e.data)) {
+      e.rowElement?.classList.add('fila-cumple-hoy');
+    }
+  }
+
   ngOnInit(): void {
+    if (this.rolAcceso.puedeRealizarAccion('verCumpleanerosAfiliados', this.rolAcceso.obtenerRolUsuarioLogueado())) {
+      this.modoLista = 'cumpleaneros';
+      this.cumpleanerosTipoActivo = 'hoy';
+    }
     this.setupDataSource();
     this.cargarSalasParaFiltro();
   }
@@ -230,6 +244,7 @@ export class ListaAfiliadosComponent implements OnInit {
   }
 
   setModoLista(modo: ModoLista) {
+    this.vistaElegida = true;
     if (modo !== 'cumpleaneros') {
       this.cumpleanerosTipoActivo = null;
       this.cumpleanerosTotal = 0;
@@ -251,7 +266,7 @@ export class ListaAfiliadosComponent implements OnInit {
         : null;
     this.modalCumpleanerosRef = this.modalService.open(this.modalCumpleanerosTipo, {
       size: 'md',
-      windowClass: 'modal-holder modal-afiliados-cumpleaneros-tipo',
+      windowClass: 'modal-holder modal-afiliados-cumpleaneros-tipo am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -277,7 +292,7 @@ export class ListaAfiliadosComponent implements OnInit {
     }
     if (this.cumpleanerosTipoSeleccion == null) {
       Swal.fire({
-        title: 'Selecciona un período',
+        title: '¡Selecciona Un Período!',
         text: 'Elige si deseas ver cumpleañeros del día de hoy o de todo el mes.',
         icon: 'info',
         background: '#0d121d',
@@ -340,7 +355,7 @@ export class ListaAfiliadosComponent implements OnInit {
     this.bloqueoEnProceso = false;
     this.modalBloquearRef = this.modalService.open(this.modalBloquearAfiliado, {
       size: 'lg',
-      windowClass: 'modal-holder modal-afiliados-bloquear',
+      windowClass: 'modal-holder modal-afiliados-bloquear am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -378,7 +393,7 @@ export class ListaAfiliadosComponent implements OnInit {
     this.autoexclusionEnProceso = false;
     this.modalAutoexclusionRef = this.modalService.open(this.modalAutoexclusionAfiliado, {
       size: 'lg',
-      windowClass: 'modal-holder modal-afiliados-autoexclusion',
+      windowClass: 'modal-holder modal-afiliados-autoexclusion am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -427,7 +442,7 @@ export class ListaAfiliadosComponent implements OnInit {
           }));
         if (!this.nivelesVipOpciones.length) {
           Swal.fire({
-            title: 'Sin niveles VIP',
+            title: '¡Sin Niveles VIP!',
             text: 'No se recibieron niveles desde el catálogo.',
             icon: 'warning',
             background: '#0d121d',
@@ -437,7 +452,7 @@ export class ListaAfiliadosComponent implements OnInit {
         }
         this.modalNivelVipRef = this.modalService.open(this.modalNivelVipAfiliado, {
           size: 'lg',
-          windowClass: 'modal-holder modal-afiliados-nivel-vip',
+          windowClass: 'modal-holder modal-afiliados-nivel-vip am-win',
           centered: true,
           backdrop: 'static',
           keyboard: true,
@@ -445,7 +460,7 @@ export class ListaAfiliadosComponent implements OnInit {
       },
       error: () => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: 'No se pudo cargar el catálogo de niveles VIP.',
           icon: 'error',
           background: '#0d121d',
@@ -474,7 +489,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const motivo = (this.vipMotivo || '').trim();
     if (!motivo) {
       Swal.fire({
-        title: 'Motivo requerido',
+        title: '¡Motivo Requerido!',
         text: 'Indica el motivo del cambio de nivel VIP.',
         icon: 'info',
         background: '#0d121d',
@@ -484,7 +499,7 @@ export class ListaAfiliadosComponent implements OnInit {
     }
     if (this.vipIdNivelSeleccionado == null || !Number.isFinite(Number(this.vipIdNivelSeleccionado))) {
       Swal.fire({
-        title: 'Nivel VIP',
+        title: '¡Nivel VIP!',
         text: 'Selecciona un nivel VIP del catálogo.',
         icon: 'info',
         background: '#0d121d',
@@ -506,7 +521,7 @@ export class ListaAfiliadosComponent implements OnInit {
           this.vipEnProceso = false;
           this.cerrarModalNivelVipAfiliado();
           alertaTrasCargando({
-            title: 'Nivel VIP actualizado',
+            title: '¡Nivel VIP Actualizado!',
             text: 'El cambio se registró según el servidor.',
             icon: 'success',
             background: '#0d121d',
@@ -525,7 +540,7 @@ export class ListaAfiliadosComponent implements OnInit {
                 ? JSON.stringify(raw)
                 : 'No se pudo actualizar el nivel VIP.';
           alertaTrasCargando({
-            title: 'Error',
+            title: '¡Error!',
             text,
             icon: 'error',
             background: '#0d121d',
@@ -544,7 +559,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const motivo = (this.autoexclusionMotivo || '').trim();
     if (!motivo) {
       Swal.fire({
-        title: 'Motivo requerido',
+        title: '¡Motivo Requerido!',
         text: 'Indica el motivo de la autoexclusión.',
         icon: 'info',
         background: '#0d121d',
@@ -555,7 +570,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const dias = Math.trunc(Number(this.autoexclusionDuracionDias));
     if (!Number.isFinite(dias) || dias < 30) {
       Swal.fire({
-        title: 'Duración inválida',
+        title: '¡Duración Inválida!',
         text: 'La duración debe ser un número entero de al menos 30 días.',
         icon: 'info',
         background: '#0d121d',
@@ -569,7 +584,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const observaciones = (this.autoexclusionObservaciones || '').trim();
     if (!observaciones) {
       Swal.fire({
-        title: 'Observaciones requeridas',
+        title: '¡Observaciones Requeridas!',
         text: 'Indica observaciones (por ejemplo, constancia o formato firmado).',
         icon: 'info',
         background: '#0d121d',
@@ -592,7 +607,7 @@ export class ListaAfiliadosComponent implements OnInit {
           this.autoexclusionEnProceso = false;
           this.cerrarModalAutoexclusionAfiliado();
           alertaTrasCargando({
-            title: 'Autoexclusión registrada',
+            title: '¡Autoexclusión Registrada!',
             text: 'La solicitud fue registrada según el servidor.',
             icon: 'success',
             background: '#0d121d',
@@ -611,7 +626,7 @@ export class ListaAfiliadosComponent implements OnInit {
                 ? JSON.stringify(raw)
                 : 'No se pudo registrar la autoexclusión.';
           alertaTrasCargando({
-            title: 'Error',
+            title: '¡Error!',
             text,
             icon: 'error',
             background: '#0d121d',
@@ -630,7 +645,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const motivo = (this.bloqueoMotivo || '').trim();
     if (!motivo) {
       Swal.fire({
-        title: 'Motivo requerido',
+        title: '¡Motivo Requerido!',
         text: 'Indica el motivo del bloqueo.',
         icon: 'info',
         background: '#0d121d',
@@ -641,7 +656,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const parsedFecha = this.parseFechaFinBloqueoSwagger(this.bloqueoFechaFin || '');
     if ('error' in parsedFecha) {
       Swal.fire({
-        title: 'Fecha inválida',
+        title: '¡Fecha Inválida!',
         text: parsedFecha.error,
         icon: 'info',
         background: '#0d121d',
@@ -664,7 +679,7 @@ export class ListaAfiliadosComponent implements OnInit {
           this.bloqueoEnProceso = false;
           this.cerrarModalBloquearAfiliado();
           alertaTrasCargando({
-            title: 'Bloqueo registrado',
+            title: '¡Bloqueo Registrado!',
             text: 'El afiliado fue bloqueado según el servidor.',
             icon: 'success',
             background: '#0d121d',
@@ -683,7 +698,7 @@ export class ListaAfiliadosComponent implements OnInit {
                 ? JSON.stringify(raw)
                 : 'No se pudo completar el bloqueo.';
           alertaTrasCargando({
-            title: 'Error',
+            title: '¡Error!',
             text,
             icon: 'error',
             background: '#0d121d',
@@ -984,7 +999,7 @@ export class ListaAfiliadosComponent implements OnInit {
     const n = (this.numeroIdentificacionRapido || '').trim();
     if (!n) {
       Swal.fire({
-        title: 'Campo vacío',
+        title: '¡Campo Vacío!',
         text: 'Escribe un número de identificación.',
         icon: 'info',
         background: '#0d121d',
@@ -998,7 +1013,7 @@ export class ListaAfiliadosComponent implements OnInit {
         const id = d?.id;
         if (id != null && id !== '') {
           Swal.fire({
-            title: 'Afiliado encontrado',
+            title: '¡Afiliado Encontrado!',
             html: `<p style="color:#fff">${this.sinRegistro(d?.nombreCompleto) || [d?.nombre, d?.apellidoPaterno].filter(Boolean).join(' ') || 'ID ' + id}</p>`,
             icon: 'success',
             showCancelButton: true,
@@ -1013,7 +1028,7 @@ export class ListaAfiliadosComponent implements OnInit {
           });
         } else {
           Swal.fire({
-            title: 'Sin resultados',
+            title: '¡Sin Resultados!',
             text: 'No se encontró un afiliado con ese número.',
             icon: 'warning',
             background: '#0d121d',
@@ -1023,7 +1038,7 @@ export class ListaAfiliadosComponent implements OnInit {
       },
       error: (error) => {
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: mensajeError(error, 'No se pudo consultar.'),
           icon: 'error',
           background: '#0d121d',
@@ -1042,9 +1057,10 @@ export class ListaAfiliadosComponent implements OnInit {
       row?.nombreCompleto ||
       [row?.nombre, row?.apellidoPaterno, row?.apellidoMaterno].filter(Boolean).join(' ').trim() ||
       `Afiliado #${id}`;
+    this.resumenTab = 'actividad';
     this.modalResumenRef = this.modalService.open(this.modalResumenAfiliado, {
       size: 'xl',
-      windowClass: 'modal-holder modal-afiliados-resumen',
+      windowClass: 'modal-holder modal-afiliados-resumen am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -1058,7 +1074,7 @@ export class ListaAfiliadosComponent implements OnInit {
         this.resumenAfiliadoCargando = false;
         this.cerrarModalResumenAfiliado();
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: mensajeError(error, 'No se pudo cargar el resumen.'),
           icon: 'error',
           background: '#0d121d',
@@ -1079,7 +1095,7 @@ export class ListaAfiliadosComponent implements OnInit {
       `Afiliado #${id}`;
     this.modalMonederosRef = this.modalService.open(this.modalMonederosAfiliado, {
       size: 'lg',
-      windowClass: 'modal-holder modal-afiliados-monederos',
+      windowClass: 'modal-holder modal-afiliados-monederos am-win',
       centered: true,
       backdrop: 'static',
       keyboard: true,
@@ -1093,7 +1109,7 @@ export class ListaAfiliadosComponent implements OnInit {
         this.monederosAfiliadoCargando = false;
         this.cerrarModalMonederosAfiliado();
         Swal.fire({
-          title: 'Error',
+          title: '¡Error!',
           text: mensajeError(error, 'No se pudieron cargar los monederos.'),
           icon: 'error',
           background: '#0d121d',
@@ -1146,6 +1162,70 @@ export class ListaAfiliadosComponent implements OnInit {
     const n = Number(valor);
     if (!Number.isFinite(n)) return '0';
     return n.toLocaleString('es-MX');
+  }
+
+  /* ===== Apoyo visual de los modales informativos (solo lectura, no cambia datos) ===== */
+  resumenTab: 'actividad' | 'promos' | 'jr' = 'actividad';
+
+  numero(v: unknown): number {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  pctDe(parte: unknown, total: unknown): number {
+    const t = this.numero(total);
+    return t > 0 ? Math.max(0, Math.min(100, Math.round((this.numero(parte) / t) * 100))) : 0;
+  }
+
+  pctEfectivo(p: any): number {
+    const efe = this.numero(p?.saldos?.efectivoTotal);
+    const pro = this.numero(p?.saldos?.promocionalTotal);
+    return this.pctDe(efe, efe + pro);
+  }
+
+  donaSaldos(p: any): string {
+    const efe = this.numero(p?.saldos?.efectivoTotal);
+    const pro = this.numero(p?.saldos?.promocionalTotal);
+    if (efe + pro <= 0) return 'conic-gradient(rgba(255,255,255,.08) 0 100%)';
+    const x = this.pctDe(efe, efe + pro);
+    return `conic-gradient(#10b981 0 ${x}%, #f472b6 ${x}% 100%)`;
+  }
+
+  horasPorVisita(p: any): string {
+    const v = this.numero(p?.actividadMes?.visitas);
+    const h = this.numero(p?.actividadMes?.horasJugadas);
+    return v > 0 ? (Math.round((h / v) * 10) / 10).toLocaleString('es-MX') : '0';
+  }
+
+  barra(p: any, cual: 'apuestas' | 'ganancias'): number {
+    const a = this.numero(p?.actividadMes?.totalApuestas);
+    const g = this.numero(p?.actividadMes?.totalGanancias);
+    const max = Math.max(a, g);
+    if (max <= 0) return 0;
+    return Math.max(2, Math.round(((cual === 'apuestas' ? a : g) / max) * 100));
+  }
+
+  totalPromos(p: any): number {
+    return this.numero(p?.promociones?.activas) + this.numero(p?.promociones?.completadas) + this.numero(p?.promociones?.canceladas);
+  }
+
+  pctPromo(p: any, cual: 'activas' | 'completadas' | 'canceladas'): number {
+    return this.pctDe(p?.promociones?.[cual], this.totalPromos(p));
+  }
+
+  totalMonederos(campo: 'saldoEfectivo' | 'saldoPromocional' | 'puntos'): number {
+    return (this.monederosAfiliadoData || []).reduce((s: number, m: any) => s + this.numero(m?.[campo]), 0);
+  }
+
+  monederosActivos(): number {
+    return (this.monederosAfiliadoData || []).filter(
+      (m: any) => String(m?.estatus ?? m?.nombreEstatus ?? '').toLowerCase() === 'activo'
+    ).length;
+  }
+
+  /** Iniciales (máx. 2) para el avatar del resumen. */
+  iniciales(nombre: string): string {
+    return String(nombre || '').trim().split(/\s+/).slice(0, 2).map((p) => p[0] || '').join('');
   }
 
   safeText(valor: unknown, fallback = 'Sin registro'): string {
@@ -1341,16 +1421,40 @@ export class ListaAfiliadosComponent implements OnInit {
       return;
     }
     const nombre = rowData.nombreCompleto || rowData.numeroIdentificacion || `ID ${rowData.id}`;
+    const ini = this.iniciales(String(nombre)) || '?';
+    // Vencimiento del periodo (si viene en la fila), solo para mostrarlo
+    let vence = '';
+    const hasta = rowData?.autoexclusionHasta ? new Date(rowData.autoexclusionHasta) : null;
+    if (hasta && !isNaN(hasta.getTime())) {
+      const dias = Math.ceil((hasta.getTime() - Date.now()) / 86400000);
+      const fecha = hasta.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+      vence = dias > 0
+        ? `<span class="aex-chip"><i class="fas fa-hourglass-half"></i>Vence el ${fecha} · faltan ${dias} día${dias !== 1 ? 's' : ''}</span>`
+        : `<span class="aex-chip aex-chip--ok"><i class="fas fa-check"></i>Periodo cumplido el ${fecha}</span>`;
+    }
     Swal.fire({
       title: '¡Cancelar Autoexclusión!',
-      html:
-        `¿Cancelar la autoexclusión de <strong>${nombre}</strong>?<br><br>` +
-        '<small style="color:#94a3b8">Este procedimiento cancela la autoexclusión sin necesidad de esperar el final del periodo.</small>',
+      html: `
+        <div class="aex">
+          <div class="aex-who">
+            <span class="aex-av">${this.escapeHtml(ini)}</span>
+            <div class="aex-who-txt">
+              <b>${this.escapeHtml(String(nombre))}</b>
+              ${vence}
+            </div>
+          </div>
+          <ul class="aex-steps">
+            <li><i class="fas fa-user-check"></i><span>El afiliado vuelve a <b>Activo</b></span></li>
+            <li><i class="fas fa-wallet"></i><span>Sus monederos bloqueados se <b>reactivan</b></span></li>
+            <li class="aex-steps--warn"><i class="fas fa-bolt"></i><span>Aplica de inmediato, aunque el periodo no haya terminado</span></li>
+          </ul>
+        </div>`,
       icon: 'warning',
+      customClass: { popup: 'aex-popup' },
       showCancelButton: true,
       confirmButtonColor: '#c12a42',
       cancelButtonColor: '#6c757d',
-      confirmButtonText: 'Sí, cancelar',
+      confirmButtonText: '<i class="fas fa-unlock-alt"></i> Sí, Cancelar',
       cancelButtonText: 'Cerrar',
       background: '#0d121d',
     }).then((result) => {
@@ -1366,7 +1470,7 @@ export class ListaAfiliadosComponent implements OnInit {
               ? response.message
               : 'La autoexclusión fue cancelada.';
           alertaTrasCargando({
-            title: 'Listo',
+            title: '¡Listo!',
             text: msg,
             icon: 'success',
             background: '#0d121d',
@@ -1390,7 +1494,7 @@ export class ListaAfiliadosComponent implements OnInit {
             text = error?.message || 'No se pudo cancelar la autoexclusión.';
           }
           alertaTrasCargando({
-            title: status === 400 ? 'No permitido' : 'Error',
+            title: status === 400 ? '¡No Permitido!' : '¡Error!',
             text,
             icon: status === 400 ? 'warning' : 'error',
             background: '#0d121d',
@@ -1401,16 +1505,39 @@ export class ListaAfiliadosComponent implements OnInit {
     });
   }
 
+  /** Contenido de la alerta de activar / desactivar (solo presentación). */
+  private htmlCambioEstatus(rowData: any, activar: boolean): string {
+    const nombre = String(rowData?.nombreCompleto || rowData?.numeroIdentificacion || `ID ${rowData?.id}`);
+    const ident = rowData?.numeroIdentificacion
+      ? `<span class="aex-chip"><i class="fas fa-id-badge"></i>${this.escapeHtml(String(rowData.numeroIdentificacion))}</span>`
+      : '';
+    const nota = activar
+      ? 'Vuelve a quedar <b>activo</b> y recupera todas sus acciones.'
+      : 'Queda <b>dado de baja</b> sin borrar datos; solo podrás volver a activarlo.';
+    const de = activar ? 'fa-user-slash' : 'fa-user-check';
+    const a = activar ? 'fa-user-check' : 'fa-user-slash';
+    return `
+      <div class="aex aex--${activar ? 'on' : 'off'}">
+        <div class="aex-who">
+          <span class="aex-av">${this.escapeHtml(this.iniciales(nombre) || '?')}</span>
+          <div class="aex-who-txt"><b>${this.escapeHtml(nombre)}</b>${ident}</div>
+          <span class="aex-flow"><i class="fas ${de}"></i><i class="fas fa-long-arrow-alt-right"></i><i class="fas ${a}"></i></span>
+        </div>
+        <p class="aex-nota">${nota}</p>
+      </div>`;
+  }
+
   /** PATCH /afiliados/estatus/{id} con estatus 1 (AfiliadosEstatusService). */
   activarAfiliado(rowData: any) {
     Swal.fire({
-      title: '¡Activar!',
-      html: `¿Está seguro que requiere activar el afiliado: <strong>${rowData.nombreCompleto || rowData.numeroIdentificacion}</strong>?`,
+      title: '¡Activar Afiliado!',
+      html: this.htmlCambioEstatus(rowData, true),
       icon: 'warning',
+      customClass: { popup: 'aex-popup est-on' },
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Confirmar',
+      confirmButtonText: '<i class="fas fa-power-off"></i> Sí, Activar',
       cancelButtonText: 'Cancelar',
       background: '#0d121d',
     }).then((result) => {
@@ -1424,7 +1551,7 @@ export class ListaAfiliadosComponent implements OnInit {
           next: async () => {
             await CargandoGlobal.terminar();
             alertaTrasCargando({
-              title: '¡Confirmación realizada!',
+              title: '¡Confirmación Realizada!',
               html: `El afiliado ha sido activado.`,
               icon: 'success',
               background: '#0d121d',
@@ -1505,13 +1632,14 @@ export class ListaAfiliadosComponent implements OnInit {
 
   desactivar(rowData: any) {
     Swal.fire({
-      title: '¡Desactivar!',
-      html: `¿Está seguro que requiere desactivar el afiliado: <strong>${rowData.nombreCompleto || rowData.numeroIdentificacion}</strong>?`,
+      title: '¡Desactivar Afiliado!',
+      html: this.htmlCambioEstatus(rowData, false),
       icon: 'warning',
+      customClass: { popup: 'aex-popup est-off' },
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Confirmar',
+      confirmButtonText: '<i class="fas fa-user-slash"></i> Sí, Desactivar',
       cancelButtonText: 'Cancelar',
       background: '#0d121d'
     }).then((result) => {

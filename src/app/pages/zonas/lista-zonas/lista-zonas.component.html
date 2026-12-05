@@ -77,9 +77,9 @@
         <dxi-column dataField="nombreZona" caption="Nombre" alignment="center" dataType="string"></dxi-column>
         <dxi-column dataField="descripcionZona" caption="Descripción" alignment="center" dataType="string"></dxi-column>
         <dxi-column dataField="tamanoTexto" caption="Tamaño" alignment="center" dataType="string"></dxi-column>
-        <dxi-column dataField="areaMetrosCuadradosZona" caption="Área (m²)" alignment="center" dataType="number"></dxi-column>
-        <dxi-column dataField="capacidadMaximaPersonas" caption="Capacidad de Personas" alignment="center" dataType="number"></dxi-column>
-        <dxi-column dataField="capacidadMaximaMaquinas" caption="Capacidad de Máquinas" alignment="center" dataType="number"></dxi-column>
+        <dxi-column dataField="areaMetrosCuadradosZona" caption="Área (m²)" alignment="center" [customizeText]="txtArea" dataType="number"></dxi-column>
+        <dxi-column dataField="capacidadMaximaPersonas" caption="Capacidad de Personas" alignment="center" [customizeText]="txtPersonas" dataType="number"></dxi-column>
+        <dxi-column dataField="capacidadMaximaMaquinas" caption="Capacidad de Máquinas" alignment="center" [customizeText]="txtMaquinas" dataType="number"></dxi-column>
         <dxi-column dataField="nombreSala" caption="Sala" alignment="center" dataType="string"></dxi-column>
         <dxi-column dataField="nombreTipoZona" caption="Tipo de Zona" alignment="center" dataType="string"></dxi-column>
         <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="number">

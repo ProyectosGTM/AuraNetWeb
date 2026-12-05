@@ -1,3 +1,4 @@
+import { guardarContrasenaTemporal } from 'src/app/shared/utils/contrasena-temporal';
 import { mensajeError } from 'src/app/shared/utils/api-error';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -223,6 +224,7 @@ export class LoginComponent implements OnInit {
     this.auth.setData(result);
 
     if (result?.debeCambiarPassword) {
+      guardarContrasenaTemporal(this.credentials?.password ?? this.loginForm?.get('password')?.value);
       this.router.navigate(['/account/cambiar-contrasena']);
       return;
     }

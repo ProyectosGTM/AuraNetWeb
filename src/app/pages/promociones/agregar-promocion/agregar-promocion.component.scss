@@ -1,18 +1,87 @@
-// Mismo patrón que agregar-afiliado (textarea en input-sleek)
+@import '../../formulario-admin';
+
+// Asterisco obligatorio (marca corporativa)
+.field-req { color: #e40041; font-weight: 700; margin-left: 2px; }
+
+// Textarea alineado al patrón input-sleek
 .input-sleek--textarea {
   align-items: flex-start;
   padding-top: 10px;
   padding-bottom: 10px;
+  > i { margin-top: 6px; }
+  textarea { min-height: 80px; resize: vertical; line-height: 1.45; }
+}
 
-  > i {
-    margin-top: 6px;
+.pf-cargando { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 50px 12px; color: rgba(255, 255, 255, .6);
+  i { color: #e0587f; } }
+
+/* Tipo de bono: selector compacto y notorio */
+.pf-modo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+.pf-modo-lbl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #fff; i { color: #eab308; } }
+.pf-modo-hint { font-size: 12.5px; color: rgba(255, 255, 255, .55); }
+.pf-seg {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(234, 179, 8, .3);
+  button {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border: 0; border-radius: 9px;
+    font-size: 13px; color: rgba(255, 255, 255, .6); background: transparent; cursor: pointer; transition: all .2s;
+    &:hover { color: #fff; }
+    &.is-on { color: #1b1300; background: linear-gradient(135deg, #fde68a, #eab308); box-shadow: 0 8px 18px -8px #eab308; }
   }
 }
 
-.sleek-control--textarea {
-  min-height: 88px;
-  resize: vertical;
-  line-height: 1.45;
-  padding-top: 8px;
-  padding-bottom: 8px;
+.pf-ejemplo {
+  display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 16px; padding: 10px 16px 10px 10px; border-radius: 14px;
+  font-size: 13.5px; line-height: 1.7; color: rgba(255, 255, 255, .8);
+  background: linear-gradient(135deg, rgba(234, 179, 8, .14), rgba(234, 179, 8, .03));
+  border: 1px solid rgba(234, 179, 8, .35); box-shadow: 0 12px 26px -18px #eab308;
 }
+.pf-ej-ico {
+  width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; color: #1b1300;
+  background: linear-gradient(135deg, #fde68a, #eab308); box-shadow: 0 0 0 4px rgba(234, 179, 8, .14);
+}
+.pf-v { display: inline-block; padding: 0 8px; border-radius: 8px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-v--carga { color: #93c5fd; background: rgba(59, 130, 246, .18); border: 1px solid rgba(59, 130, 246, .35); }
+.pf-v--bono { color: #4ade80; background: rgba(34, 197, 94, .18); border: 1px solid rgba(34, 197, 94, .4); }
+.pf-v--apuesta { color: #fde68a; background: rgba(234, 179, 8, .18); border: 1px solid rgba(234, 179, 8, .4); }
+.pf-v--dias { color: #f9a8d4; background: rgba(236, 72, 153, .16); border: 1px solid rgba(236, 72, 153, .38); }
+
+/* Interruptor: mismo alto que los inputs, icono que cambia de color y riel con brillo */
+.pf-switch {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; margin-top: 6px; padding: 0 12px 0 6px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .1);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01));
+  color: rgba(255, 255, 255, .55); font-size: 13.5px; text-align: left; cursor: pointer; overflow: hidden;
+  transition: border-color .25s ease, background .25s ease, box-shadow .25s ease, color .25s ease;
+  &:hover { border-color: rgba(255, 255, 255, .22); }
+  &.is-on {
+    color: #fff; border-color: rgba(34, 197, 94, .55);
+    background: linear-gradient(135deg, rgba(34, 197, 94, .18), rgba(34, 197, 94, .03) 70%);
+    box-shadow: 0 10px 24px -16px #22c55e, inset 0 0 0 1px rgba(34, 197, 94, .12);
+  }
+}
+.pf-switch__ico {
+  width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; font-size: 14px;
+  color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .06); transition: all .25s ease;
+  .is-on & { color: #fff; background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 0 0 4px rgba(34, 197, 94, .14), 0 8px 16px -8px #22c55e; }
+}
+.pf-switch__txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-switch__track {
+  position: relative; flex: 0 0 auto; width: 46px; height: 26px; border-radius: 999px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .15); transition: background .25s ease, box-shadow .25s ease;
+  span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background .25s ease; }
+  .is-on & { background: #22c55e; border-color: transparent; box-shadow: 0 0 12px rgba(34, 197, 94, .6);
+    span { transform: translateX(20px); background: #fff; } }
+}
+
+@media (max-width: 575.98px) {
+  .pf-seg { display: flex; width: 100%; button { flex: 1; justify-content: center; padding: 0 8px; } }
+}
+
+/* Iconos en controles DevExtreme sin clase global */
+.pf-ico--tipo { --dx-ico: '\f02b'; }
+
+/* Tipo de bono como campo: mismo alto y ancho que los inputs */
+.field .pf-seg { display: flex; width: 100%; padding: 4px; button { flex: 1; justify-content: center; height: 38px; } }
+
+@import '../etiquetas-select';
