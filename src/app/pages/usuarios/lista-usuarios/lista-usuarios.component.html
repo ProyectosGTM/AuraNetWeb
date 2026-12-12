@@ -9,7 +9,8 @@
           <div class="ap-hero-icon"><i class="fas fa-users"></i></div>
           <div class="min-w-0 flex-grow-1">
             <nav class="ap-crumbs mb-1" aria-label="Ruta">
-              <span><i class="fas fa-shield-alt"></i>Administración</span><i class="fas fa-chevron-right sep"></i><span class="now">Usuarios</span>
+              <span><i class="fas fa-shield-alt"></i>Administración</span><i class="fas fa-chevron-right sep"></i><span
+                class="now">Usuarios</span>
             </nav>
             <h1 class="ap-title mb-1">Administración de Usuarios</h1>
             <p class="ap-sub mb-0">Controla el acceso y los datos de cada usuario</p>
@@ -17,20 +18,24 @@
           <!-- Acción principal junto al título -->
           <button type="button" (click)="agregar()" class="ap-btn ap-btn--primary ap-btn--cta">
             <span class="ap-btn-icon"><i class="fas fa-plus"></i></span>
-            <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Usuario</span><span class="ap-btn-desc">Registrar un usuario</span></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Nuevo Usuario</span><span class="ap-btn-desc">Registrar
+                un usuario</span></span>
           </button>
         </div>
       </div>
       <div class="col-12 col-xl-5">
         <div class="row g-2 g-sm-3">
           <div class="col-4">
-            <app-stat-card label="Registrados" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card>
+            <app-stat-card label="Registrados" icon="fas fa-database" tone="red"
+              [value]="totalRegistros"></app-stat-card>
           </div>
           <div class="col-4">
-            <app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green" [value]="activosPagina"></app-stat-card>
+            <app-stat-card label="Activos en Página" icon="fas fa-check-circle" tone="green"
+              [value]="activosPagina"></app-stat-card>
           </div>
           <div class="col-4">
-            <app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card>
+            <app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual"
+              [total]="totalPaginas"></app-stat-card>
           </div>
         </div>
       </div>
@@ -38,105 +43,106 @@
 
     <!-- ================= Listado ================= -->
     <div class="ap-grid-wrap mt-4">
-                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" id="gridContainer" [columnHidingEnabled]="true" [showBorders]="true"
-                        [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="true"
-                        [dataSource]="listaUsuarios" [keyExpr]="'Id'" [remoteOperations]="{ paging: true, filtering: true }"
-                        [width]="'100%'" [paging]="{ pageSize: pageSize }" [pager]="{ 
+      <dx-data-grid (onCellPrepared)="celdaVacia($event)" id="gridContainer" [columnHidingEnabled]="true"
+        [showBorders]="true" [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="true"
+        [dataSource]="listaUsuarios" [keyExpr]="'Id'" [remoteOperations]="{ paging: true, filtering: true }"
+        [width]="'100%'" [paging]="{ pageSize: pageSize }" [pager]="{ 
                                 showPageSizeSelector: true, 
                                 allowedPageSizes: [20], 
                                 showInfo: true,
                                 infoText: 'Página {0} de {1}', 
                                 visible: true 
                             }" (onPageIndexChanged)=" onPageIndexChanged($event)"
-                        (onOptionChanged)="onGridOptionChanged($event)">
-                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
-                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
-                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
-                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
-                        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
-                        <!-- Barra del grid: agrupación, botones propios y buscador -->
-                        <dxo-toolbar>
-                            <dxi-item name="groupPanel" location="before"></dxi-item>
-                            <dxi-item location="after" template="tbContraer"></dxi-item>
-                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
-                            <dxi-item name="searchPanel" location="after"></dxi-item>
-                        </dxo-toolbar>
-                        <div *dxTemplate="let t of 'tbContraer'">
-                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
-                                ngbTooltip="Abrir o cerrar grupos" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
-                            </button>
-                        </div>
-                        <div *dxTemplate="let t of 'tbRestablecer'">
-                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
-                                ngbTooltip="Quitar agrupación y recargar" placement="top">
-                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
-                            </button>
-                        </div>
-                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]"
-                            [showInfo]="true"></dxo-pager>
-                        <!-- <dxi-column dataField="Logotipo" caption="Logotipo" alignment="center" cellTemplate="cellTemplate">
+        (onOptionChanged)="onGridOptionChanged($event)">
+        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+        <!-- Barra del grid: agrupación, botones propios y buscador -->
+        <dxo-toolbar>
+          <dxi-item name="groupPanel" location="before"></dxi-item>
+          <dxi-item location="after" template="tbContraer"></dxi-item>
+          <dxi-item location="after" template="tbRestablecer"></dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+        <div *dxTemplate="let t of 'tbContraer'">
+          <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+            ngbTooltip="Abrir o cerrar grupos" placement="top">
+            <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer
+              Grid</span>
+          </button>
+        </div>
+        <div *dxTemplate="let t of 'tbRestablecer'">
+          <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+            ngbTooltip="Quitar agrupación y recargar" placement="top">
+            <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+              class="ap-tool-label">Restablecer</span>
+          </button>
+        </div>
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+        <!-- <dxi-column dataField="Logotipo" caption="Logotipo" alignment="center" cellTemplate="cellTemplate">
                                 <ng-template *dxTemplate="let d of 'cellTemplate'">
                                     <img [src]="d.data.Logotipo" alt="Logo" width="50">
                                 </ng-template>
                             </dxi-column> -->
-                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" [width]="260"></dxi-column>
-                        <dxi-column dataField="tieneImagen" caption="Imagen" cellTemplate="imagen" [width]="130" alignment="center">
-                            <dxo-lookup [dataSource]="['Con Imagen', 'Sin Imagen']"></dxo-lookup>
-                            <dxo-header-filter [allowSearch]="true"></dxo-header-filter>
-                        </dxi-column>
-                        <dxi-column dataField="NombreCompleto" caption="Nombre" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="Telefono" caption="Teléfono" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="UserName" caption="Correo Electrónico" alignment="center" dataType="string"></dxi-column>
-                        <dxi-column dataField="clienteNombreCompleto" caption="Cliente" alignment="center" dataType="string" [visible]="showCliente">
-                        </dxi-column>
-                        <dxi-column dataField="RolNombre" caption="Rol" alignment="center" dataType="string"></dxi-column>
-                        <div *dxTemplate="let data of 'imagen'" class="d-flex justify-content-center py-1">
-                            <app-media-avatar [size]="72" [src]="data.data?.FotoPerfil" [nombre]="data.data?.NombreCompleto" modo="persona"></app-media-avatar>
-                        </div>
-                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" dataType="number" cellTemplate="est">
-                            <dxo-lookup [dataSource]="lookupEstatus" valueExpr="valor" displayExpr="texto"></dxo-lookup>
-                            <div *dxTemplate="let f of 'est'">
-                                <span *ngIf="toNum(f.data.estatus) === 1" class="estatus estatus-activo">
-                                    Activo
-                                </span>
-                                <span *ngIf="toNum(f.data.estatus) !== 1" class="estatus estatus-inactivo">
-                                    Inactivo
-                                </span>
-                            </div>
-                        </dxi-column>
-                        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
-                            <div>
-                                <button valueExpr="id" id="actualizarButton" class="btnAcciones"
-                                    (click)="actualizarUsuario(row.data.id)"
-                                    ngbTooltip="Editar usuario" placement="top">
-                                    <i class="fa fa-edit"></i>
-                                </button>
-                            </div>
-                            <div><button type="button" class="btnAcciones btnAcciones--clave" (click)="seg.reiniciarContrasena(row.data)" ngbTooltip="Reiniciar contraseña (temporal)" placement="top"><i class="fas fa-key"></i></button></div>
-                            <div><button type="button" class="btnAcciones btnAcciones--2fa" (click)="seg.reiniciarSegundoFactor(row.data)" ngbTooltip="Reiniciar segundo factor (teléfono perdido)" placement="top"><i class="fas fa-mobile-alt"></i></button></div>
-                            <div>
-                                <button *ngIf="row.data.estatus === 0" id="pinButton" class="btnAcciones"
-                                    (click)="activar(row.data)"
-                                    [disabled]="procesandoEstatusUsuarioId === row.data.id"
-                                    ngbTooltip="Activar usuario" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusUsuarioId === row.data.id"></i>
-                                    <i class="fa fa-arrow-up" *ngIf="procesandoEstatusUsuarioId !== row.data.id"></i>
-                                </button>
-                                <button *ngIf="row.data.estatus === 1" id="deleteButton" class="btnAcciones"
-                                    (click)="desactivar(row.data)"
-                                    [disabled]="procesandoEstatusUsuarioId === row.data.id"
-                                    ngbTooltip="Desactivar usuario" placement="top">
-                                    <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusUsuarioId === row.data.id"></i>
-                                    <i class="fa fa-arrow-down" *ngIf="procesandoEstatusUsuarioId !== row.data.id"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
-                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
-                        </dxo-export>
-                    </dx-data-grid>
+        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" [width]="260"></dxi-column>
+        <dxi-column dataField="tieneImagen" caption="Imagen" cellTemplate="imagen" [width]="130" alignment="center">
+          <dxo-lookup [dataSource]="['Con Imagen', 'Sin Imagen']"></dxo-lookup>
+          <dxo-header-filter [allowSearch]="true"></dxo-header-filter>
+        </dxi-column>
+        <dxi-column dataField="NombreCompleto" caption="Nombre" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="Telefono" caption="Teléfono" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="UserName" caption="Correo Electrónico" alignment="center" dataType="string"></dxi-column>
+        <dxi-column dataField="clienteNombreCompleto" caption="Cliente" alignment="center" dataType="string"
+          [visible]="showCliente">
+        </dxi-column>
+        <dxi-column dataField="RolNombre" caption="Rol" alignment="center" dataType="string"></dxi-column>
+        <div *dxTemplate="let data of 'imagen'" class="d-flex justify-content-center py-1">
+          <app-media-avatar [size]="72" [src]="data.data?.FotoPerfil" [nombre]="data.data?.NombreCompleto"
+            modo="persona"></app-media-avatar>
+        </div>
+        <dxi-column dataField="estatus" caption="Estatus" alignment="center" dataType="number" cellTemplate="est">
+          <dxo-lookup [dataSource]="lookupEstatus" valueExpr="valor" displayExpr="texto"></dxo-lookup>
+          <div *dxTemplate="let f of 'est'">
+            <span *ngIf="toNum(f.data.estatus) === 1" class="estatus estatus-activo">
+              Activo
+            </span>
+            <span *ngIf="toNum(f.data.estatus) !== 1" class="estatus estatus-inactivo">
+              Inactivo
+            </span>
+          </div>
+        </dxi-column>
+        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
+          <div>
+            <button valueExpr="id" id="actualizarButton" class="btnAcciones" (click)="actualizarUsuario(row.data.id)"
+              ngbTooltip="Editar usuario" placement="top">
+              <i class="fa fa-edit"></i>
+            </button>
+          </div>
+          <div><button type="button" class="btnAcciones btnAcciones--clave" (click)="seg.reiniciarContrasena(row.data)"
+              ngbTooltip="Reiniciar contraseña (temporal)" placement="top"><i class="fas fa-key"></i></button></div>
+          <div><button type="button" class="btnAcciones btnAcciones--2fa" (click)="seg.reiniciarSegundoFactor(row.data)"
+              ngbTooltip="Reiniciar segundo factor (teléfono perdido)" placement="top"><i
+                class="fas fa-mobile-alt"></i></button></div>
+          <div>
+            <button *ngIf="row.data.estatus === 0" id="pinButton" class="btnAcciones" (click)="activar(row.data)"
+              [disabled]="procesandoEstatusUsuarioId === row.data.id" ngbTooltip="Activar usuario" placement="top">
+              <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusUsuarioId === row.data.id"></i>
+              <i class="fa fa-arrow-up" *ngIf="procesandoEstatusUsuarioId !== row.data.id"></i>
+            </button>
+            <button *ngIf="row.data.estatus === 1" id="deleteButton" class="btnAcciones" (click)="desactivar(row.data)"
+              [disabled]="procesandoEstatusUsuarioId === row.data.id" ngbTooltip="Desactivar usuario" placement="top">
+              <i class="fa fa-spinner fa-spin" *ngIf="procesandoEstatusUsuarioId === row.data.id"></i>
+              <i class="fa fa-arrow-down" *ngIf="procesandoEstatusUsuarioId !== row.data.id"></i>
+            </button>
+          </div>
+        </div>
+        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+          [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+        </dxo-export>
+      </dx-data-grid>
     </div>
   </section>
 </div>
